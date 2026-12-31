@@ -1,37 +1,51 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../state/auth'
-import { SectionList } from './SectionList'
+import { Group, Nav, Row, Screen, SectionTitle, Sheet } from '../components/ui'
 
 export function Finance() {
+  const nav = useNavigate()
   const { refresh } = useAuth()
+  const [plan, setPlan] = useState<string | null>(null)
+
   return (
-    <SectionList
-      title="Finance"
-      subtitle="Money in, money out, and what is committed."
-      onRefresh={() => void refresh()}
-      sections={[
-        {
-          heading: 'Money',
-          items: [
-            { label: 'Overview', sub: 'Balance, cash flow, obligations', stage: 'stage 2' },
-            { label: 'Weekly rent', sub: 'Members, rates, allocations', stage: 'stage 3' },
-            { label: 'Transactions', sub: 'Bank entries and reconciliation', stage: 'stage 2' },
-            { label: 'Expenses', sub: 'Categorised spending', stage: 'stage 2' },
-            { label: 'Reimbursements', sub: 'Money owed to members', stage: 'stage 2' },
-          ],
-        },
-        {
-          heading: 'Planning',
-          items: [
-            { label: 'Recurring bills', sub: 'Due dates and commitments', stage: 'stage 2' },
-            { label: 'Savings', sub: 'Goals and allocations', stage: 'stage 2' },
-            { label: 'Purchase approvals', sub: 'Proposed purchases', stage: 'stage 2' },
-          ],
-        },
-        {
-          heading: 'Output',
-          items: [{ label: 'Financial reports', sub: 'CSV and PDF exports', stage: 'stage 9' }],
-        },
-      ]}
-    />
+    <>
+      <Screen onRefresh={() => void refresh()}>
+        <Nav title="Finance" />
+        <div className="screen-inner">
+          <div className="large-title">Finance</div>
+          <p className="subtitle">Money in, money out, and what is committed.</p>
+
+          <SectionTitle>Money</SectionTitle>
+          <Group>
+            <Row label="Overview" sub="Balance, cash flow, commitments" onClick={() => nav('/finance/overview')} />
+            <Row label="Weekly rent" sub="Members, rates, allocations" tag="S3" onClick={() => setPlan('Weekly rent lands in stage 3, with the payment allocation engine.')} />
+            <Row label="Accounts" sub="Bank and cash balances" onClick={() => nav('/finance/accounts')} />
+            <Row label="Transactions" sub="Everything that moved" onClick={() => nav('/finance/transactions')} />
+            <Row label="Expenses" sub="Categorised spending" onClick={() => nav('/finance/expenses')} />
+            <Row label="Reimbursements" sub="Money owed to members" onClick={() => nav('/finance/reimbursements')} />
+          </Group>
+
+          <SectionTitle>Planning</SectionTitle>
+          <Group>
+            <Row label="Recurring bills" sub="Due dates and commitments" onClick={() => nav('/finance/recurring')} />
+            <Row label="Savings" sub="Goals and allocations" onClick={() => nav('/finance/savings')} />
+            <Row label="Purchase approvals" sub="Proposed purchases and votes" onClick={() => nav('/finance/approvals')} />
+          </Group>
+
+          <SectionTitle>Output</SectionTitle>
+          <Group>
+            <Row label="Financial reports" sub="CSV and PDF exports" tag="S9" onClick={() => setPlan('Reporting lands in stage 9.')} />
+          </Group>
+        </div>
+      </Screen>
+
+      <Sheet open={!!plan} onClose={() => setPlan(null)} title="Not built yet">
+        <div className="hint" style={{ padding: '0 16px 8px' }}>{plan}</div>
+        <div style={{ padding: '8px 16px 0' }}>
+          <button className="btn" onClick={() => setPlan(null)}>Close</button>
+        </div>
+      </Sheet>
+    </>
   )
 }

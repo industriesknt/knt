@@ -182,3 +182,108 @@ export function Sheet({
     </>
   )
 }
+
+export function Field({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <label className="field" style={{ display: 'block' }}>
+      {label && <div className="field-label">{label}</div>}
+      {children}
+    </label>
+  )
+}
+
+export function TextField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  inputMode,
+}: {
+  label?: string
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+  type?: string
+  inputMode?: 'text' | 'decimal' | 'numeric' | 'email'
+}) {
+  return (
+    <Field label={label}>
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} type={type} inputMode={inputMode} />
+    </Field>
+  )
+}
+
+export function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label?: string
+  value: string
+  onChange: (v: string) => void
+  options: { value: string; label: string }[]
+}) {
+  return (
+    <Field label={label}>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        style={{ appearance: 'none', background: 'transparent', padding: '2px 0' }}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </Field>
+  )
+}
+
+export function FormSheet({
+  open,
+  onClose,
+  title,
+  sub,
+  onSave,
+  saving,
+  error,
+  children,
+  saveLabel = 'Save',
+  extra,
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  sub?: string
+  onSave: () => void
+  saving?: boolean
+  error?: string | null
+  children: ReactNode
+  saveLabel?: string
+  extra?: ReactNode
+}) {
+  return (
+    <Sheet open={open} onClose={onClose} title={title} sub={sub}>
+      <div className="group" style={{ margin: '0 16px' }}>{children}</div>
+      {error && <div className="form-error">{error}</div>}
+      <div style={{ padding: '16px 16px 0', display: 'grid', gap: 10 }}>
+        <button className="btn primary" onClick={onSave} disabled={saving}>
+          {saving ? 'Saving…' : saveLabel}
+        </button>
+        {extra}
+      </div>
+    </Sheet>
+  )
+}
+
+export function Progress({ value, max }: { value: number; max: number }) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0
+  return (
+    <div style={{ height: 6, borderRadius: 3, background: 'var(--fill)', overflow: 'hidden' }}>
+      <div style={{ height: '100%', width: `${pct}%`, background: 'var(--accent)' }} />
+    </div>
+  )
+}

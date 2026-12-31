@@ -6,6 +6,13 @@ import { QuickAdd } from './components/QuickAdd'
 import { Loading } from './components/ui'
 import { SignIn } from './screens/SignIn'
 import { Home } from './screens/Home'
+import { FinanceOverview } from './screens/FinanceOverview'
+import { Accounts } from './screens/Accounts'
+import { Transactions } from './screens/Transactions'
+import { Reimbursements } from './screens/Reimbursements'
+import { Recurring } from './screens/Recurring'
+import { Savings } from './screens/Savings'
+import { Approvals } from './screens/Approvals'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -31,6 +38,14 @@ function Shell() {
       <Routes>
         <Route path="/home" element={<Home />} />
         <Route path="/finance" element={<Finance />} />
+        <Route path="/finance/overview" element={<FinanceOverview />} />
+        <Route path="/finance/accounts" element={<Accounts />} />
+        <Route path="/finance/transactions" element={<Transactions />} />
+        <Route path="/finance/expenses" element={<Transactions kind="expense" />} />
+        <Route path="/finance/reimbursements" element={<Reimbursements />} />
+        <Route path="/finance/recurring" element={<Recurring />} />
+        <Route path="/finance/savings" element={<Savings />} />
+        <Route path="/finance/approvals" element={<Approvals />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />
