@@ -113,6 +113,7 @@ export { useData }
 export function statusTone(status: string): 'ok' | 'warn' | 'bad' | 'neutral' {
   if (status === 'paid') return 'ok'
   if (status === 'partial') return 'warn'
+  if (status === 'outstanding') return 'warn'
   if (status === 'overdue') return 'bad'
   return 'neutral'
 }
