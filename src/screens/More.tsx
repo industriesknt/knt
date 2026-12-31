@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../state/auth'
 import { useTheme, type ThemeChoice } from '../state/theme'
 import { Group, Nav, Row, Screen, SectionTitle, Sheet } from '../components/ui'
@@ -12,6 +13,7 @@ const themeOptions: { value: ThemeChoice; label: string }[] = [
 ]
 
 export function More() {
+  const nav = useNavigate()
   const { profile, settings, refresh, signOut } = useAuth()
   const { choice, setChoice } = useTheme()
   const [themeOpen, setThemeOpen] = useState(false)
@@ -32,7 +34,9 @@ export function More() {
 
           <SectionTitle>Business</SectionTitle>
           <Group>
-            <Row label="Members and permissions" sub="Roles, access and contributions" tag="S4" onClick={() => setPlan({ title: 'Members and permissions', stage: 'stage 4' })} />
+            <Row label="Members" sub="Accounts, roles and contributions" onClick={() => nav('/more/members')} />
+            <Row label="Permissions" sub="What each role can do" onClick={() => nav('/more/permissions')} />
+            <Row label="Audit log" sub="Who changed what" onClick={() => nav('/more/audit')} />
             <Row label="Tasks" sub="Shared and personal" tag="S7" onClick={() => setPlan({ title: 'Tasks', stage: 'stage 7' })} />
             <Row label="Content" sub="Reels, hooks and performance" tag="S8" onClick={() => setPlan({ title: 'Content', stage: 'stage 8' })} />
             <Row label="Events" sub="Track days, meets, filming" tag="S8" onClick={() => setPlan({ title: 'Events', stage: 'stage 8' })} />

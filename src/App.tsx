@@ -17,6 +17,10 @@ import { Rent } from './screens/Rent'
 import { RentTable } from './screens/RentTable'
 import { RentPeople } from './screens/RentPeople'
 import { RentPerson } from './screens/RentPerson'
+import { Members } from './screens/Members'
+import { MemberDetail } from './screens/MemberDetail'
+import { Permissions } from './screens/Permissions'
+import { Audit } from './screens/Audit'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -54,6 +58,10 @@ function Shell() {
         <Route path="/finance/rent/table" element={<RentTable />} />
         <Route path="/finance/rent/people" element={<RentPeople />} />
         <Route path="/finance/rent/person/:id" element={<RentPerson />} />
+        <Route path="/more/members" element={<Members />} />
+        <Route path="/more/members/:id" element={<MemberDetail />} />
+        <Route path="/more/permissions" element={<Permissions />} />
+        <Route path="/more/audit" element={<Audit />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />

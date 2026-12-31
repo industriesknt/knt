@@ -1,3 +1,11 @@
+## v0.4.0.0 - stage 4: members and permissions
+
+- Members list and member profile: name, email, phone, role, joined date, ownership percentage, contribution agreement, notes, active or inactive.
+- Adding a member creates their account in the database through a guarded function, so the app never holds a service key. Temporary password is set by the admin and handed over in person.
+- Permissions screen: pick a role, toggle each of the 13 permissions. The database enforces them; the app only reflects them.
+- Audit log screen: who created, changed or reversed what, newest first.
+- Member records and role changes are audited.
+
 ## v0.3.0.0 - stage 3: weekly rent and payment allocation
 
 - Rent people and agreements with rate history. Changing a rate closes the old agreement the day before the new one starts, so past weeks keep their original rate.
