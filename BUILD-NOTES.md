@@ -1,3 +1,7 @@
+## v0.9.12.0 - rollback of 0.9.11.0
+
+- v0.9.11.0 (Quick rent payment button on Finance) shipped a blank screen: the app mounted nothing. Rolled the Finance screen back to its 0.9.10.0 state so the app works while I find the cause and rebuild the button properly. Nothing else changed.
+
 ## v0.9.11.0 - Quick rent payment on Finance
 
 - A "Quick rent payment" button sits at the top of Finance. Pick who paid, type the amount, confirm: the date defaults to today, the description writes itself as "Rent — name", the category is rent, and the bank account and the member's outstanding balance both move in the same call.

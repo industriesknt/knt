@@ -1,16 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../state/auth'
-import { listRentPeople, useData } from '../lib/rent'
-import { PaySheet } from '../components/PaySheet'
 import { Group, Nav, Row, Screen, SectionTitle, Sheet } from '../components/ui'
 
 export function Finance() {
   const nav = useNavigate()
   const { refresh } = useAuth()
   const [plan, setPlan] = useState<string | null>(null)
-  const [payOpen, setPayOpen] = useState(false)
-  const people = useData(listRentPeople, [])
 
   return (
     <>
@@ -20,44 +16,30 @@ export function Finance() {
           <div className="large-title">Finance</div>
           <p className="subtitle">Money in, money out, and what is committed.</p>
 
-          <div style={{ padding: '4px 0 0' }}>
-            <button className="btn primary" onClick={() => setPayOpen(true)}>Quick rent payment</button>
-          </div>
-
           <SectionTitle>Money</SectionTitle>
           <Group>
-            <Row label="Overview" onClick={() => nav('/finance/overview')} />
-            <Row label="Weekly rent" onClick={() => nav('/finance/rent')} />
-            <Row label="Accounts" onClick={() => nav('/finance/accounts')} />
-            <Row label="Transactions" onClick={() => nav('/finance/transactions')} />
-            <Row label="Expenses" onClick={() => nav('/finance/expenses')} />
-            <Row label="Reimbursements" onClick={() => nav('/finance/reimbursements')} />
+            <Row label="Overview" sub="Balance, cash flow, commitments" onClick={() => nav('/finance/overview')} />
+            <Row label="Weekly rent" sub="Members, rates, allocations" onClick={() => nav('/finance/rent')} />
+            <Row label="Accounts" sub="Bank and cash balances" onClick={() => nav('/finance/accounts')} />
+            <Row label="Transactions" sub="Everything that moved" onClick={() => nav('/finance/transactions')} />
+            <Row label="Expenses" sub="Categorised spending" onClick={() => nav('/finance/expenses')} />
+            <Row label="Reimbursements" sub="Money owed to members" onClick={() => nav('/finance/reimbursements')} />
           </Group>
 
           <SectionTitle>Planning</SectionTitle>
           <Group>
-            <Row label="Recurring bills" onClick={() => nav('/finance/recurring')} />
-            <Row label="Savings" onClick={() => nav('/finance/savings')} />
-            <Row label="Purchase approvals" onClick={() => nav('/finance/approvals')} />
+            <Row label="Recurring bills" sub="Due dates and commitments" onClick={() => nav('/finance/recurring')} />
+            <Row label="Savings" sub="Goals and allocations" onClick={() => nav('/finance/savings')} />
+            <Row label="Purchase approvals" sub="Proposed purchases and votes" onClick={() => nav('/finance/approvals')} />
           </Group>
 
           <SectionTitle>Output</SectionTitle>
           <Group>
-            <Row label="Financial reports" onClick={() => nav('/reports')} />
-            <Row label="Bank import" onClick={() => nav('/reports/import')} />
+            <Row label="Financial reports" sub="CSV exports and printable summary" onClick={() => nav('/reports')} />
+            <Row label="Bank import" sub="Commonwealth Bank CSV" onClick={() => nav('/reports/import')} />
           </Group>
         </div>
       </Screen>
-
-      <PaySheet
-        open={payOpen}
-        onClose={() => setPayOpen(false)}
-        people={people.data ?? []}
-        onSaved={async () => {
-          await people.reload()
-          await refresh()
-        }}
-      />
 
       <Sheet open={!!plan} onClose={() => setPlan(null)} title="Not built yet">
         <div className="hint" style={{ padding: '0 16px 8px' }}>{plan}</div>
