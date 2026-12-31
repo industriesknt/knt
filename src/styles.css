@@ -480,7 +480,8 @@ input, select, textarea {
 .undo-bar button {
   border: 0;
   background: none;
-  color: var(--accent-ink);
+  /* the brand ink is a mid grey in dark mode, too faint for a small label */
+  color: var(--text);
   font-size: 15px;
   font-weight: 700;
   padding: 4px 2px;

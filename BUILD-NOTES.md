@@ -1,5 +1,9 @@
-## v0.9.13.1 - undo bar clears the quick add button
+## v0.9.13.2 - undo label legible in dark mode
 
+- The Undo label on the undo bar used the brand ink, which is a mid grey in dark mode. It now uses the normal text colour, so it reads clearly in both themes.
+- Nothing else changed.
+
+## v0.9.13.1 - undo bar clears the quick add button
 - The undo bar was landing under the floating + button, so the tap that should undo hit + instead. It now sits above it, and the window is 8 seconds.
 - Nothing else changed.
 
