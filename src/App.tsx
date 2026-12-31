@@ -21,6 +21,10 @@ import { Members } from './screens/Members'
 import { MemberDetail } from './screens/MemberDetail'
 import { Permissions } from './screens/Permissions'
 import { Audit } from './screens/Audit'
+import { Bays } from './screens/Bays'
+import { Vehicles } from './screens/Vehicles'
+import { VehicleDetail } from './screens/VehicleDetail'
+import { Storage } from './screens/Storage'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -62,6 +66,10 @@ function Shell() {
         <Route path="/more/members/:id" element={<MemberDetail />} />
         <Route path="/more/permissions" element={<Permissions />} />
         <Route path="/more/audit" element={<Audit />} />
+        <Route path="/workshop/bays" element={<Bays />} />
+        <Route path="/workshop/vehicles" element={<Vehicles />} />
+        <Route path="/workshop/vehicles/:id" element={<VehicleDetail />} />
+        <Route path="/workshop/storage" element={<Storage />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />

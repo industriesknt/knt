@@ -1,3 +1,11 @@
+## v0.5.0.0 - stage 5a: workshop bays, vehicles, storage
+
+- Workshop overview: bays in use, weekly storage income, bay list with the car in each, links to vehicles and storage.
+- Bay management: six bays plus outside storage, tyre racks, parts storage, welding bench and wiring bench, all seeded and configurable. Tap an area to put a car in it, move it, or free it, and set the area status (available, occupied, reserved, maintenance).
+- Vehicle register: name, make, model, year, registration, VIN, engine, transmission, modifications, notes, ownership (KNT, personal, customer), location, status, and a photo stored in a private bucket.
+- Storage customers and agreements: weekly rate, start date, vehicle and area, with weekly storage income on the overview. Recording a storage payment writes it into Finance as storage income rather than a second ledger.
+- Row level security through the workshop and finance permissions.
+
 ## v0.4.0.0 - stage 4: members and permissions
 
 - Members list and member profile: name, email, phone, role, joined date, ownership percentage, contribution agreement, notes, active or inactive.
