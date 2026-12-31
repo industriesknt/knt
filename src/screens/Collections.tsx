@@ -4,7 +4,7 @@ import { listCollections, saveCollection, useData, type Collection } from '../li
 import { listProductRows } from '../lib/merch'
 import { supabase } from '../lib/supabase'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SelectField, Sheet, TextField } from '../components/ui'
+import { FormSheet, Group, Loading, Nav, Row, Screen, Sheet, TextField } from '../components/ui'
 
 export function Collections() {
   const nav = useNavigate()
