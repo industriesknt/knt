@@ -103,12 +103,20 @@ export function Row({
 }
 
 // Swipe left on a row to reveal Delete, the way the phone's own lists work.
-// Vertical movement is left alone so the page still scrolls.
+// Pointer events cover touch, mouse and pen in one path; vertical movement is
+// left alone so the page still scrolls.
 export function SwipeRow({ children, onDelete, label = 'Delete' }: { children: ReactNode; onDelete: () => void; label?: string }) {
   const [dx, setDx] = useState(0)
   const start = useRef<{ x: number; y: number; base: number } | null>(null)
   const axis = useRef<'none' | 'x' | 'y'>('none')
+  const dragged = useRef(false)
   const WIDTH = 96
+
+  const settle = () => {
+    const open = dx <= -WIDTH / 2
+    start.current = null
+    setDx(open ? -WIDTH : 0)
+  }
 
   return (
     <div className="swipe">
@@ -118,28 +126,35 @@ export function SwipeRow({ children, onDelete, label = 'Delete' }: { children: R
       <div
         className="swipe-body"
         style={{ transform: `translateX(${dx}px)`, transition: start.current ? 'none' : 'transform 0.18s ease' }}
-        onTouchStart={(e) => {
-          const t = e.touches[0]
-          start.current = { x: t.clientX, y: t.clientY, base: dx }
+        onPointerDown={(e) => {
+          start.current = { x: e.clientX, y: e.clientY, base: dx }
           axis.current = 'none'
+          dragged.current = false
         }}
-        onTouchMove={(e) => {
+        onPointerMove={(e) => {
           if (!start.current) return
-          const t = e.touches[0]
-          const mx = t.clientX - start.current.x
-          const my = t.clientY - start.current.y
+          const mx = e.clientX - start.current.x
+          const my = e.clientY - start.current.y
           if (axis.current === 'none') {
             if (Math.abs(mx) < 6 && Math.abs(my) < 6) return
             axis.current = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'
           }
           if (axis.current !== 'x') return
-          const next = Math.max(-WIDTH, Math.min(0, start.current.base + mx))
-          setDx(next)
+          dragged.current = true
+          setDx(Math.max(-WIDTH, Math.min(0, start.current.base + mx)))
         }}
-        onTouchEnd={() => {
-          const wasOpen = dx <= -WIDTH / 2
-          start.current = null
-          setDx(wasOpen ? -WIDTH : 0)
+        onPointerUp={settle}
+        onPointerCancel={settle}
+        onPointerLeave={() => {
+          if (start.current) settle()
+        }}
+        onClickCapture={(e) => {
+          // A swipe should not also open the row.
+          if (dragged.current) {
+            e.stopPropagation()
+            e.preventDefault()
+            dragged.current = false
+          }
         }}
       >
         {children}

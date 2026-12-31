@@ -455,7 +455,7 @@ input, select, textarea {
   justify-content: center;
 }
 
-.swipe-body { position: relative; background: var(--bg-grouped); touch-action: pan-y; }
+.swipe-body { position: relative; background: var(--bg-grouped); touch-action: pan-y; user-select: none; }
 
 .undo-bar {
   position: fixed;
