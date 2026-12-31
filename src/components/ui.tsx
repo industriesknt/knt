@@ -40,7 +40,7 @@ export function Screen({ children, onRefresh }: { children: ReactNode; onRefresh
         startY.current = null
       }}
     >
-      {onRefresh && (
+      {onRefresh && pull > 0 && (
         <div className="ptr" style={{ height: pull }}>
           <span>{pull > 48 ? 'Release to refresh' : 'Pull to refresh'}</span>
         </div>
