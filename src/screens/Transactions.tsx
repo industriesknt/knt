@@ -11,6 +11,7 @@ import {
   useData,
   type Txn,
 } from '../lib/api'
+import { listRentPeople } from '../lib/rent'
 import { formatDay, money } from '../lib/format'
 import { FormSheet, Group, Loading, Nav, Row, Screen, SelectField, Sheet, TextField, Empty } from '../components/ui'
 
@@ -20,6 +21,7 @@ export function Transactions({ kind }: { kind?: string }) {
   const accounts = useData(listAccounts, [])
   const cats = useData(listCategories, [])
   const members = useData(listMembers, [])
+  const rentPeople = useData(listRentPeople, [])
 
   const [open, setOpen] = useState(false)
   const [detail, setDetail] = useState<Txn | null>(null)
@@ -34,6 +36,7 @@ export function Transactions({ kind }: { kind?: string }) {
   const [categoryId, setCategoryId] = useState('')
   const [supplier, setSupplier] = useState('')
   const [paidBy, setPaidBy] = useState('')
+  const [rentPersonId, setRentPersonId] = useState('')
   const [notes, setNotes] = useState('')
 
   const openAdd = () => {
@@ -45,6 +48,7 @@ export function Transactions({ kind }: { kind?: string }) {
     setCategoryId('')
     setSupplier('')
     setPaidBy('')
+    setRentPersonId('')
     setNotes('')
     setErr(null)
     setOpen(true)
@@ -64,8 +68,9 @@ export function Transactions({ kind }: { kind?: string }) {
         direction,
         account_id: accountId,
         occurred_on: date,
-        kind: kind ?? (direction === 'in' ? 'income' : 'expense'),
+        kind: rentPersonId ? 'rent' : kind ?? (direction === 'in' ? 'income' : 'expense'),
         category_id: categoryId ? Number(categoryId) : null,
+        rent_person_id: rentPersonId || null,
         supplier: supplier.trim() || null,
         paid_by: paidBy || null,
         notes: notes.trim() || null,
@@ -161,6 +166,14 @@ export function Transactions({ kind }: { kind?: string }) {
           onChange={setCategoryId}
           options={[{ value: '', label: 'No category' }, ...(cats.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))]}
         />
+        {direction === 'in' && (
+          <SelectField
+            label="Rent from"
+            value={rentPersonId}
+            onChange={setRentPersonId}
+            options={[{ value: '', label: 'Not rent' }, ...(rentPeople.data ?? []).map((p) => ({ value: p.person_id, label: p.full_name }))]}
+          />
+        )}
         <TextField label="Supplier" value={supplier} onChange={setSupplier} />
         <SelectField
           label="Paid by"
@@ -169,6 +182,11 @@ export function Transactions({ kind }: { kind?: string }) {
           options={[{ value: '', label: 'Business account' }, ...(members.data ?? []).map((m) => ({ value: m.id, label: m.full_name }))]}
         />
         <TextField label="Notes" value={notes} onChange={setNotes} />
+        {rentPersonId && (
+          <div className="hint" style={{ padding: '10px 16px 0' }}>
+            This is recorded as a rent payment as well: it comes off their outstanding weeks and the bank balance in one go.
+          </div>
+        )}
       </FormSheet>
 
       <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail?.description} sub={detail ? formatDay(detail.occurred_on) : undefined}>

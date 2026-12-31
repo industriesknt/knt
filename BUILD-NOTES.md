@@ -1,3 +1,12 @@
+## v0.9.4.0 - hotfix: rent payments and the bank are one record
+
+- Root cause: rent payments and finance transactions were separate records with no link. Recording a payment in the rent screens moved the rent ledger but not the bank; recording an income transaction in Finance moved the bank but left the member's outstanding rent alone. A $150 rent payment entered in Finance therefore left outstanding rent at $450.
+- One call now writes both: the rent payment, its allocations to the oldest unpaid weeks, and the matching money-in transaction against the account it landed in. The two sides are linked in the database in both directions.
+- Recording a rent payment now asks which account it was paid into, and defaults to the first account.
+- Money in can be marked "Rent from" a member in the Finance form. That creates the rent payment and allocations automatically, so entering it in either place keeps the books straight.
+- Reversing a rent payment now also archives its bank transaction, so the bank balance comes back too.
+- Existing records: the payment he entered by hand on 31 Dec was linked to the member and allocated, which is what fixes the $450 that would not move.
+
 ## v0.9.3.0 - dark mode contrast, storage customers to managers
 
 - Dark mode contrast fixed at the root. The brand accent is near-black, and it was being used raw as a button fill and as text, so on the dark theme the primary button, the quick add button, the nav actions ("Add", "Book", "Edit") and the selected tab were black on black. Each accent use is now derived from the brand against the surface it sits on: a fill that clears 3:1 against the page, a label on that fill at 4.5:1, and an accent tint for text and icons at 4.5:1 on both the page and cards. Colours that already pass are untouched, so the light theme looks exactly as it did.

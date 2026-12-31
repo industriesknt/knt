@@ -76,23 +76,27 @@ export async function listPayments(personId?: string): Promise<RentPayment[]> {
   return unwrap(await q) as RentPayment[]
 }
 
+// A rent payment is money in the bank and money off the member's outstanding
+// balance at the same time. This writes both in one database call, so the two
+// can never disagree.
 export async function recordRentPayment(input: {
   personId: string
   amountCents: number
   receivedOn: string
+  accountId?: string | null
   method?: string
   reference?: string
   notes?: string
   manual?: { obligation_id: string; amount: number }[] | null
 }): Promise<void> {
-  const { error } = await supabase.rpc('rent_record_payment', {
+  const { error } = await supabase.rpc('knt_post_rent_payment', {
     p_person: input.personId,
     p_amount: input.amountCents,
     p_received_on: input.receivedOn,
+    p_account: input.accountId ?? null,
     p_method: input.method ?? 'bank',
     p_reference: input.reference ?? null,
     p_notes: input.notes ?? null,
-    p_receipt: null,
     p_manual: input.manual ?? null,
   })
   if (error) throw new Error(error.message)

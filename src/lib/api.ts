@@ -31,6 +31,8 @@ export type Txn = {
   notes: string | null
   reconciled: boolean
   archived: boolean
+  rent_person_id?: string | null
+  rent_payment_id?: string | null
 }
 
 export type Member = { id: string; full_name: string; role: string }

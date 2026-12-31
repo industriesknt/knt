@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { recordRentPayment, type RentPerson } from '../lib/rent'
-import { todayIso } from '../lib/api'
+import { listAccounts, todayIso, useData } from '../lib/api'
 import { FormSheet, SelectField, TextField } from './ui'
 
 export function PaySheet({
@@ -16,8 +16,10 @@ export function PaySheet({
   defaultPersonId?: string
   onSaved: () => void | Promise<void>
 }) {
+  const accounts = useData(listAccounts, [])
   const [personId, setPersonId] = useState(defaultPersonId ?? '')
   const [amount, setAmount] = useState('')
+  const [accountId, setAccountId] = useState('')
   const [date, setDate] = useState(todayIso())
   const [method, setMethod] = useState('bank')
   const [reference, setReference] = useState('')
@@ -26,6 +28,12 @@ export function PaySheet({
   const [err, setErr] = useState<string | null>(null)
 
   const person = people.find((p) => p.person_id === (personId || defaultPersonId))
+
+  // Default to the account the money actually landed in; the bank balance and
+  // the member's balance are updated together.
+  useEffect(() => {
+    if (!accountId && accounts.data?.length) setAccountId(accounts.data[0].id)
+  }, [accounts.data, accountId])
 
   const save = async () => {
     const pid = personId || defaultPersonId || ''
@@ -40,6 +48,7 @@ export function PaySheet({
         personId: pid,
         amountCents: Math.round(Number(amount) * 100),
         receivedOn: date,
+        accountId: accountId || null,
         method,
         reference: reference.trim() || undefined,
         notes: notes.trim() || undefined,
@@ -67,6 +76,12 @@ export function PaySheet({
       <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="250.00" />
       <TextField label="Date received" value={date} onChange={setDate} type="date" />
       <SelectField
+        label="Paid into"
+        value={accountId}
+        onChange={setAccountId}
+        options={[{ value: '', label: 'Rent only, not in an account' }, ...(accounts.data ?? []).map((a) => ({ value: a.id, label: a.name }))]}
+      />
+      <SelectField
         label="Method"
         value={method}
         onChange={setMethod}
@@ -81,7 +96,8 @@ export function PaySheet({
       <TextField label="Notes" value={notes} onChange={setNotes} placeholder="Optional" />
       <div className="hint" style={{ padding: '10px 16px 0' }}>
         {person ? `${person.full_name} currently owes ${(person.outstanding_cents / 100).toFixed(2)}. ` : ''}
-        Money goes to the oldest unpaid weeks first, and anything left over is kept as credit.
+        The bank balance and their outstanding balance move together. Money goes to the oldest unpaid weeks first,
+        and anything left over is kept as credit.
       </div>
     </FormSheet>
   )
