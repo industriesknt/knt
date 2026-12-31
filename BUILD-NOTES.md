@@ -1,3 +1,10 @@
+## v0.9.3.0 - dark mode contrast, storage customers to managers
+
+- Dark mode contrast fixed at the root. The brand accent is near-black, and it was being used raw as a button fill and as text, so on the dark theme the primary button, the quick add button, the nav actions ("Add", "Book", "Edit") and the selected tab were black on black. Each accent use is now derived from the brand against the surface it sits on: a fill that clears 3:1 against the page, a label on that fill at 4.5:1, and an accent tint for text and icons at 4.5:1 on both the page and cards. Colours that already pass are untouched, so the light theme looks exactly as it did.
+- Derived live: changing the accent in Settings, or switching between light and dark in More, recomputes the tokens, and cancelling the Settings sheet puts the saved accent back.
+- Secondary and tertiary text lifted in both themes (dark tertiary text was at 3.0:1 on the page), tile notes now use secondary text, and placeholders and keyboard focus have explicit styles.
+- Storage customer names and contact details are now owner and administrator only, in the database policy as well as the screen. Everyone else sees the agreement, the bay and the rate, with the person shown as "Storage customer".
+
 ## v0.9.2.0 - security hardening
 
 - Every database view now runs as the signed-in user (security_invoker). Before this, views ran with the owner's rights and bypassed row level security, so anyone holding the public anon key could read rent balances and financial summaries without signing in.

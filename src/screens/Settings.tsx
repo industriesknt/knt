@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSettings, onboardingState, saveSettings, uploadLogo, useData } from '../lib/settings'
 import { useAuth } from '../state/auth'
+import { applyAccentTokens } from '../lib/accent'
 import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
 
 export function Settings() {
@@ -45,7 +46,7 @@ export function Settings() {
         rent_grace_days: Number(grace || '0'),
         rent_tracking_starts_on: trackingStart,
       })
-      document.documentElement.style.setProperty('--accent', accent)
+      applyAccentTokens(accent)
       setOpen(false)
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
@@ -125,11 +126,30 @@ export function Settings() {
         </div>
       </Screen>
 
-      <FormSheet open={open} onClose={() => setOpen(false)} title="Settings" onSave={save} saving={busy} error={err}>
+      <FormSheet
+        open={open}
+        onClose={() => {
+          setOpen(false)
+          // Cancel the preview: put the saved accent back.
+          if (settings.data?.accent_colour) applyAccentTokens(settings.data.accent_colour)
+        }}
+        title="Settings"
+        onSave={save}
+        saving={busy}
+        error={err}
+      >
         <TextField label="Business name" value={business} onChange={setBusiness} />
         <label className="field" style={{ display: 'block' }}>
           <div className="field-label">Brand accent colour</div>
-          <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} style={{ width: 56, height: 36, padding: 0, border: 'none', background: 'transparent' }} />
+          <input
+            type="color"
+            value={accent}
+            onChange={(e) => {
+              setAccent(e.target.value)
+              applyAccentTokens(e.target.value)
+            }}
+            style={{ width: 56, height: 36, padding: 0, border: 'none', background: 'transparent' }}
+          />
         </label>
         <label className="field" style={{ display: 'block' }}>
           <div className="field-label">Logo</div>

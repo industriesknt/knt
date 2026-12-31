@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { applyAccentTokens } from '../lib/accent'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
 
@@ -27,6 +28,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = resolved
     document.documentElement.style.colorScheme = resolved
+    // The brand accent has to be re-derived for the new background, or a dark
+    // brand colour stays unreadable on the dark theme.
+    applyAccentTokens()
   }, [resolved])
 
   const setChoice = (c: ThemeChoice) => {

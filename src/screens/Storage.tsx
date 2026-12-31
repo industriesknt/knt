@@ -6,9 +6,14 @@ import {
 import { listAccounts, saveTransaction, todayIso } from '../lib/api'
 import { formatDay, money } from '../lib/format'
 import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, TextField, Tile } from '../components/ui'
+import { useAuth } from '../state/auth'
 
 export function Storage() {
   const nav = useNavigate()
+  const { profile } = useAuth()
+  // Customer names and contact details are for managers only, in the database
+  // policy as well as here. Everyone else sees the agreement, not the person.
+  const managesCustomers = profile?.role === 'owner' || profile?.role === 'admin'
   const storage = useData(listStorage, [])
   const customers = useData(listStorageCustomers, [])
   const vehicles = useData(listVehicles, [])
@@ -108,7 +113,7 @@ export function Storage() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([storage.reload(), customers.reload(), accounts.reload()])}>
-        <Nav title="Storage" back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpenCustomer(true) }}>Customer</button>} />
+        <Nav title="Storage" back={() => nav('/workshop')} right={managesCustomers ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpenCustomer(true) }}>Customer</button> : undefined} />
         <div className="screen-inner">
           <div className="large-title">Vehicle storage</div>
           <p className="subtitle">People paying to keep a car or gear here.</p>
@@ -126,7 +131,7 @@ export function Storage() {
             {(storage.data ?? []).map((s) => (
               <Row
                 key={s.id}
-                label={s.customer_name}
+                label={s.customer_name || 'Storage customer'}
                 sub={[s.nickname || [s.make, s.model].filter(Boolean).join(' '), s.area_name, `from ${formatDay(s.start_date)}`].filter(Boolean).join(' · ')}
                 value={`${money(Number(s.rate_cents))}/wk`}
                 onClick={() => setPaying(s.id)}
@@ -137,16 +142,24 @@ export function Storage() {
             )}
           </Group>
 
-          <div style={{ padding: '16px 0 0' }}>
-            <button className="btn" onClick={() => { setErr(null); setOpenAgreement(true) }}>New storage agreement</button>
-          </div>
+          {managesCustomers && (
+            <div style={{ padding: '16px 0 0' }}>
+              <button className="btn" onClick={() => { setErr(null); setOpenAgreement(true) }}>New storage agreement</button>
+            </div>
+          )}
 
           <SectionTitle>Customers</SectionTitle>
           <Group>
-            {(customers.data ?? []).map((c) => (
-              <Row key={c.id} label={c.name} sub={[c.phone, c.email].filter(Boolean).join(' · ') || 'No contact details'} />
-            ))}
-            {!(customers.data ?? []).length && <Row label="No customers yet" onClick={() => setOpenCustomer(true)} />}
+            {managesCustomers ? (
+              <>
+                {(customers.data ?? []).map((c) => (
+                  <Row key={c.id} label={c.name} sub={[c.phone, c.email].filter(Boolean).join(' · ') || 'No contact details'} />
+                ))}
+                {!(customers.data ?? []).length && <Row label="No customers yet" onClick={() => setOpenCustomer(true)} />}
+              </>
+            ) : (
+              <Row label="Customer names are manager only" sub="Agreements and rates are visible, contact details are not" />
+            )}
           </Group>
           <p className="hint">Rates: outside storage $50 a week, inside storage $100 a week. Payments recorded here land in Finance as storage income.</p>
         </div>

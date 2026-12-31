@@ -87,7 +87,7 @@ export function More() {
               <div className="row-main">
                 <div className="row-label">{t.label}</div>
               </div>
-              {choice === t.value && <span style={{ color: 'var(--accent)', fontSize: 17 }}>✓</span>}
+              {choice === t.value && <span style={{ color: 'var(--accent-ink)', fontSize: 17 }}>✓</span>}
             </button>
           ))}
         </div>

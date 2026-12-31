@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type { Role } from '../lib/roles'
+import { applyAccentTokens } from '../lib/accent'
 
 export type Profile = {
   id: string
@@ -79,9 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [load])
 
   useEffect(() => {
-    if (settings?.accent_colour) {
-      document.documentElement.style.setProperty('--accent', settings.accent_colour)
-    }
+    if (settings?.accent_colour) applyAccentTokens(settings.accent_colour)
   }, [settings?.accent_colour])
 
   const signOut = useCallback(async () => {
