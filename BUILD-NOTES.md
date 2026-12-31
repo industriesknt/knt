@@ -1,3 +1,9 @@
+## v0.9.1.0 - settings, onboarding, keep-alive
+
+- Settings screen (owner or administrator): business name, brand accent colour applied across the app, logo upload, how many approvals a purchase needs, which weekday rent is due, grace days before a week counts as overdue, and the date rent tracking starts.
+- Onboarding checklist: bank account, more than one member, a vehicle, equipment, a product, a storage agreement, each tapping through to where it is added.
+- Keep-alive: a database heartbeat function plus a daily GitHub Actions workflow that pings it, so the free Supabase project never pauses for inactivity.
+
 ## v0.9.0.0 - stage 9: reporting and imports
 
 - Twelve CSV reports, generated from live records: rent by week and person, outstanding rent balances, income and expenses, cash flow by week, storage revenue, outstanding reimbursements, equipment expenditure, vehicle project costs, merch sales, merch profitability, inventory, and member contributions.

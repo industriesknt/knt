@@ -47,6 +47,7 @@ import { Planning } from './screens/Planning'
 import { Reports } from './screens/Reports'
 import { ReportPrint } from './screens/ReportPrint'
 import { Import } from './screens/Import'
+import { Settings } from './screens/Settings'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -114,6 +115,7 @@ function Shell() {
         <Route path="/reports" element={<Reports />} />
         <Route path="/reports/print" element={<ReportPrint />} />
         <Route path="/reports/import" element={<Import />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />
