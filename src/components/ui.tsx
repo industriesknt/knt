@@ -63,6 +63,7 @@ export function Row({
   sub,
   value,
   tag,
+  tone,
   onClick,
   disabled,
   strong,
@@ -71,6 +72,7 @@ export function Row({
   sub?: ReactNode
   value?: ReactNode
   tag?: string
+  tone?: 'ok' | 'warn' | 'bad' | 'neutral'
   onClick?: () => void
   disabled?: boolean
   strong?: boolean
@@ -82,7 +84,7 @@ export function Row({
         {sub && <div className="row-sub">{sub}</div>}
       </div>
       {value !== undefined && <div className={`row-value${strong ? ' strong' : ''}`}>{value}</div>}
-      {tag && <span className="tag">{tag}</span>}
+      {tag && (tone ? <Pill tone={tone}>{tag}</Pill> : <span className="tag">{tag}</span>)}
       {onClick && !disabled && (
         <svg className="chevron" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden>
           <path d="M1 1l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

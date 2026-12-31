@@ -91,7 +91,7 @@ export function RentTable() {
               </tbody>
             </table>
           </div>
-          <p className="hint">Green is paid, amber part paid, red overdue. The Total column is collected against expected for that week.</p>
+          <p className="hint">The Total column is collected against expected for that week.</p>
         </div>
       </Screen>
 

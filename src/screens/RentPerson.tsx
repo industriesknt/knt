@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { listObligations, listPayments, listRentPeople, reversePayment, statusLabel, useData } from '../lib/rent'
+import { listObligations, listPayments, listRentPeople, reversePayment, statusLabel, statusTone, useData } from '../lib/rent'
 import { formatDay, money } from '../lib/format'
 import { Group, Loading, Nav, Row, Screen, SectionTitle, Sheet, Tile } from '../components/ui'
 import { PaySheet } from '../components/PaySheet'
@@ -71,6 +71,7 @@ export function RentPerson() {
                 sub={`${money(Number(o.amount_due_cents))} due · ${money(Number(o.paid_cents))} paid`}
                 value={Number(o.remaining_cents) > 0 ? money(Number(o.remaining_cents)) : '✓'}
                 tag={statusLabel(o.status)}
+                tone={statusTone(o.status)}
               />
             ))}
             {!(obligations.data ?? []).length && <Row label="No weeks yet" />}

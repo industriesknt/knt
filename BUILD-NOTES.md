@@ -1,3 +1,10 @@
+## v0.9.7.0 - status colours where the status is
+
+- Weekly rent rows now carry the status colour themselves: paid is green, part paid amber, due amber, overdue red. Before this every row was a grey tag and the only colour was in a legend at the bottom of the screen.
+- The status legend is gone from Weekly rent, and the colour sentence from the table view, because the rows now say it.
+- Same treatment on a member's own rent history.
+- The table view's own coloured cells were already right; its hint now only explains the Total column.
+
 ## v0.9.6.0 - the app picks up a new build on open
 
 - Installed on a phone, the service worker kept serving the previous build until the app was force closed, so a fix could look like it had not shipped. The app now checks for a new version every time it opens (and hourly while open) and reloads itself once when the new version takes over.

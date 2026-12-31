@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { listObligations, listRentPeople, statusLabel, statusTone, syncRent, useData } from '../lib/rent'
 import { addDays, mondayOf } from '../lib/format'
 import { money } from '../lib/format'
-import { Group, Loading, Nav, Pill, Row, Screen, SectionTitle, Tile } from '../components/ui'
+import { Group, Loading, Nav, Row, Screen, SectionTitle, Tile } from '../components/ui'
 import { PaySheet } from '../components/PaySheet'
 
 export function Rent() {
@@ -93,6 +93,7 @@ export function Rent() {
                 value={Number(o.remaining_cents) > 0 ? money(Number(o.remaining_cents)) : '—'}
                 onClick={() => nav(`/finance/rent/person/${o.person_id}`)}
                 tag={statusLabel(o.status)}
+                tone={statusTone(o.status)}
               />
             ))}
             {!rows.length && !obligations.loading && (
@@ -100,12 +101,6 @@ export function Rent() {
             )}
           </Group>
 
-          <SectionTitle>Status</SectionTitle>
-          <Group>
-            {(['paid', 'partial', 'outstanding', 'overdue'] as const).map((s) => (
-              <Row key={s} label={statusLabel(s)} value={<Pill tone={statusTone(s)}>{s === 'outstanding' ? 'Due' : s === 'partial' ? 'Part' : s === 'overdue' ? 'Late' : 'Paid'}</Pill>} />
-            ))}
-          </Group>
         </div>
       </Screen>
 
