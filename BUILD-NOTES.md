@@ -1,5 +1,9 @@
-## v0.9.13.0 - swipe to delete, undo, and Quick rent payment rebuilt
+## v0.9.13.1 - undo bar clears the quick add button
 
+- The undo bar was landing under the floating + button, so the tap that should undo hit + instead. It now sits above it, and the window is 8 seconds.
+- Nothing else changed.
+
+## v0.9.13.0 - swipe to delete, undo, and Quick rent payment rebuilt
 - Transactions swipe left to reveal Delete, the way the phone's own lists do. Vertical scrolling is untouched. Swipe works on touch and with a mouse, and a swipe does not also open the row.
 - Deleting archives the transaction rather than destroying it, and an undo bar sits above the quick-add button for eight seconds. Tapping Undo puts it back.
 - Deleting a transaction that is the bank side of a rent payment reverses the rent payment too: the member's weeks go back to unpaid and their outstanding goes up. Undo re-applies the allocation. Proven both ways against the database before shipping.
