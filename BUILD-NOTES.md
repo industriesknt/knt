@@ -1,5 +1,10 @@
 # Build notes
 
+## v0.1.0.1 - stage 1 polish
+
+- Greeting and week label calculated in Brisbane time, not the device's timezone.
+- Pull to refresh is a real gesture (pull past the threshold, release), not any tap.
+
 ## v0.1.0.0 - stage 1: foundation
 
 - Repo, Pages deploy workflow, installable PWA manifest and icons.
