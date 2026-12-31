@@ -49,14 +49,17 @@ export function Workshop() {
             <Row label="Vehicle storage" sub="Paying storage customers" onClick={() => nav('/workshop/storage')} />
           </Group>
 
-          <SectionTitle>Not built yet</SectionTitle>
+          <SectionTitle>Work</SectionTitle>
           <Group>
-            <Row label="Projects and jobs" tag="S5b" onClick={() => setPlan('Projects and jobs land in the second half of stage 5.')} />
-            <Row label="Equipment" tag="S5b" onClick={() => setPlan('Equipment and tools land in the second half of stage 5.')} />
-            <Row label="Tools" tag="S5b" onClick={() => setPlan('Borrowed tools and who has them land in the second half of stage 5.')} />
-            <Row label="Parts inventory" tag="S5b" onClick={() => setPlan('Parts inventory lands in the second half of stage 5.')} />
-            <Row label="Bookings" tag="S5b" onClick={() => setPlan('The bookings calendar lands in the second half of stage 5.')} />
-            <Row label="Maintenance" tag="S5b" onClick={() => setPlan('Maintenance history lands in the second half of stage 5.')} />
+            <Row label="Projects and jobs" sub="Builds, tasks and budgets" onClick={() => nav('/workshop/projects')} />
+            <Row label="Bookings" sub="Bays, hoist, tyre machine" onClick={() => nav('/workshop/bookings')} />
+          </Group>
+
+          <SectionTitle>Assets</SectionTitle>
+          <Group>
+            <Row label="Equipment" sub="Register, cost and service" onClick={() => nav('/workshop/equipment')} />
+            <Row label="Parts inventory" sub="Stock and consumables" onClick={() => nav('/workshop/parts')} />
+            <Row label="Maintenance" sub="Equipment service history" onClick={() => nav('/workshop/equipment')} />
           </Group>
         </div>
       </Screen>

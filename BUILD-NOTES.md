@@ -1,3 +1,12 @@
+## v0.5.1.0 - stage 5b: projects, equipment, parts, bookings
+
+- Projects: name, vehicle, status (planning, waiting for parts, ready, in progress, on hold, complete), budget, target date, notes, grouped by status.
+- Project detail with a task checklist that saves as you tap, and a status picker.
+- Equipment register: purchase price plus freight and extras, giving total acquisition cost (the hoist is $1,250 + $350 = $1,600 in the notes), supplier, serial, and a service and repair log.
+- Tool loans: what went out, who has it, one tap to mark returned.
+- Parts inventory: quantity, minimum stock, unit cost, location, low stock flagged, add or take one out.
+- Bookings: bays or equipment, start and end, with a database exclusion constraint so two confirmed bookings on the same resource cannot overlap. Cancelling keeps the record.
+
 ## v0.5.0.0 - stage 5a: workshop bays, vehicles, storage
 
 - Workshop overview: bays in use, weekly storage income, bay list with the car in each, links to vehicles and storage.

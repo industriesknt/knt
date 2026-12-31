@@ -25,6 +25,11 @@ import { Bays } from './screens/Bays'
 import { Vehicles } from './screens/Vehicles'
 import { VehicleDetail } from './screens/VehicleDetail'
 import { Storage } from './screens/Storage'
+import { Projects } from './screens/Projects'
+import { ProjectDetail } from './screens/ProjectDetail'
+import { Equipment } from './screens/Equipment'
+import { Parts } from './screens/Parts'
+import { Bookings } from './screens/Bookings'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -70,6 +75,11 @@ function Shell() {
         <Route path="/workshop/vehicles" element={<Vehicles />} />
         <Route path="/workshop/vehicles/:id" element={<VehicleDetail />} />
         <Route path="/workshop/storage" element={<Storage />} />
+        <Route path="/workshop/projects" element={<Projects />} />
+        <Route path="/workshop/projects/:id" element={<ProjectDetail />} />
+        <Route path="/workshop/equipment" element={<Equipment />} />
+        <Route path="/workshop/parts" element={<Parts />} />
+        <Route path="/workshop/bookings" element={<Bookings />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />
