@@ -5,6 +5,9 @@ import { addDays, money } from '../lib/finance'
 import { Group, Nav, Row, Screen, SectionTitle, Tile } from '../components/ui'
 import { formatDay } from '../lib/format'
 import { listObligations, listRentPeople } from '../lib/rent'
+import { listApprovals } from '../lib/tasks'
+import { listProductRows } from '../lib/merch'
+import { listBookings } from '../lib/jobs'
 
 export function Home() {
   const nav = useNavigate()
@@ -13,10 +16,14 @@ export function Home() {
   const savings = useData(listSavings, [])
   const bills = useData(listRecurring, [])
   const purchases = useData(listPurchases, [])
+  void purchases
   const week = mondayOfWeek()
   const txns = useData(() => listTransactions({ from: week, to: addDays(week, 6) }), [week])
   const rentPeople = useData(listRentPeople, [])
   const rentWeek = useData(() => listObligations({ week }), [week])
+  const approvals = useData(listApprovals, [])
+  const products = useData(listProductRows, [])
+  const bookings = useData(listBookings, [])
 
   const hour = Number(new Date().toLocaleString('en-US', { timeZone: 'Australia/Brisbane', hour: '2-digit', hour12: false }))
   const greeting = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening'
@@ -28,13 +35,16 @@ export function Home() {
   const committed = (bills.data ?? []).filter((b) => b.active && b.next_due_on <= soon).reduce((s, b) => s + Number(b.amount_cents), 0)
   const available = balance - allocated - committed
   const incomeWeek = (txns.data ?? []).filter((t) => t.direction === 'in').reduce((s, t) => s + Number(t.amount_cents), 0)
-  const pending = (purchases.data ?? []).filter((p) => p.status === 'awaiting_approval' || p.status === 'proposed').length
   const dueSoon = (bills.data ?? []).filter((b) => b.active && b.next_due_on <= addDays(week, 14))
   const rentOutstanding = (rentPeople.data ?? []).reduce((s, p) => s + Math.max(0, Number(p.outstanding_cents)), 0)
   const rentExpected = (rentWeek.data ?? []).reduce((s, o) => s + Number(o.amount_due_cents), 0)
+  const overdueRent = (rentPeople.data ?? []).reduce((s, p) => s + Math.max(0, Number(p.outstanding_cents)), 0)
+  const lowStock = (products.data ?? []).filter((p) => p.variant_count > 0 && p.available <= 0).length
+  const todayIso = new Date().toISOString().slice(0, 10)
+  const bookingsToday = (bookings.data ?? []).filter((b) => b.status === 'confirmed' && b.starts_at.slice(0, 10) === todayIso).length
 
   return (
-    <Screen onRefresh={() => void Promise.all([accounts.reload(), savings.reload(), bills.reload(), purchases.reload(), txns.reload(), rentPeople.reload(), rentWeek.reload(), refresh()])}>
+    <Screen onRefresh={() => void Promise.all([accounts.reload(), savings.reload(), bills.reload(), purchases.reload(), txns.reload(), rentPeople.reload(), rentWeek.reload(), approvals.reload(), products.reload(), bookings.reload(), refresh()])}>
       <Nav title="Home" />
       <div className="screen-inner">
         <div className="large-title">
@@ -58,10 +68,11 @@ export function Home() {
 
         <SectionTitle>Needs attention</SectionTitle>
         <Group>
-          <Row label="Pending approvals" value={pending ? String(pending) : '—'} onClick={() => nav('/finance/approvals')} />
+          <Row label="Rent outstanding" value={money(overdueRent)} onClick={() => nav('/finance/rent')} />
           <Row label="Bills due in 14 days" value={dueSoon.length ? String(dueSoon.length) : '—'} onClick={() => nav('/finance/recurring')} />
-          <Row label="Important tasks" value="—" tag="S7" onClick={() => nav('/more')} />
-          <Row label="Merch orders to fulfil" value="—" tag="S6" onClick={() => nav('/merch')} />
+          <Row label="Waiting on a decision" value={(approvals.data ?? []).length ? String((approvals.data ?? []).length) : '—'} onClick={() => nav('/tasks')} />
+          <Row label="Sold out stock" value={lowStock ? String(lowStock) : '—'} onClick={() => nav('/merch/products')} />
+          <Row label="Bookings today" value={bookingsToday ? String(bookingsToday) : '—'} onClick={() => nav('/workshop/bookings')} />
         </Group>
 
         <SectionTitle>Recent activity</SectionTitle>

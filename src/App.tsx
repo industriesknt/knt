@@ -40,6 +40,10 @@ import { Collections } from './screens/Collections'
 import { Suppliers } from './screens/Suppliers'
 import { Artwork } from './screens/Artwork'
 import { Tasks } from './screens/Tasks'
+import { Content } from './screens/Content'
+import { Events } from './screens/Events'
+import { Documents } from './screens/Documents'
+import { Planning } from './screens/Planning'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -100,6 +104,10 @@ function Shell() {
         <Route path="/merch/suppliers" element={<Suppliers />} />
         <Route path="/merch/artwork" element={<Artwork />} />
         <Route path="/tasks" element={<Tasks />} />
+        <Route path="/content" element={<Content />} />
+        <Route path="/events" element={<Events />} />
+        <Route path="/documents" element={<Documents />} />
+        <Route path="/planning" element={<Planning />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />

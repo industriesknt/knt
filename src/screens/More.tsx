@@ -38,10 +38,10 @@ export function More() {
             <Row label="Permissions" sub="What each role can do" onClick={() => nav('/more/permissions')} />
             <Row label="Audit log" sub="Who changed what" onClick={() => nav('/more/audit')} />
             <Row label="Tasks" sub="Shared, personal and approvals" onClick={() => nav('/tasks')} />
-            <Row label="Content" sub="Reels, hooks and performance" tag="S8" onClick={() => setPlan({ title: 'Content', stage: 'stage 8' })} />
-            <Row label="Events" sub="Track days, meets, filming" tag="S8" onClick={() => setPlan({ title: 'Events', stage: 'stage 8' })} />
-            <Row label="Documents" sub="Agreements, receipts, manuals" tag="S8" onClick={() => setPlan({ title: 'Documents', stage: 'stage 8' })} />
-            <Row label="Business planning" sub="Ideas and expansion" tag="S8" onClick={() => setPlan({ title: 'Business planning', stage: 'stage 8' })} />
+            <Row label="Content" sub="Reels, hooks and performance" onClick={() => nav('/content')} />
+            <Row label="Events" sub="Track days, meets, filming" onClick={() => nav('/events')} />
+            <Row label="Documents" sub="Agreements, receipts, manuals" onClick={() => nav('/documents')} />
+            <Row label="Business planning" sub="Ideas and expansion" onClick={() => nav('/planning')} />
             <Row label="Reporting" sub="CSV and PDF exports" tag="S9" onClick={() => setPlan({ title: 'Reporting', stage: 'stage 9' })} />
           </Group>
 

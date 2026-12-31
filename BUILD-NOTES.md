@@ -1,3 +1,11 @@
+## v0.8.0.0 - stage 8: content, events, documents, planning, notifications
+
+- Content planning: idea, hook, caption, post date, published flag, and hand-entered metrics (views, likes, comments, shares, saves, reach, watch time).
+- Events: track days, car meets, filming days and business events with date, location, entry fee, budget and actual spend.
+- Documents: name, folder, expiry date and a file in the private bucket, with a role restriction field.
+- Business planning: opportunities with estimated cost, expected income, research and votes, convertible into a project or a savings goal in one tap without retyping.
+- Home now has a real notification row set: rent outstanding, bills due in 14 days, items waiting on a decision, sold-out stock and bookings today, each tapping through.
+
 ## v0.7.0.0 - stage 7: tasks, approvals queue, quick add
 
 - Tasks: title, description, priority, due date, who it is assigned to, whether it repeats, done with an undo, and links to a vehicle, project, purchase, collection or piece of equipment.
