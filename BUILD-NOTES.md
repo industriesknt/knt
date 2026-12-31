@@ -1,3 +1,10 @@
+## v0.7.0.0 - stage 7: tasks, approvals queue, quick add
+
+- Tasks: title, description, priority, due date, who it is assigned to, whether it repeats, done with an undo, and links to a vehicle, project, purchase, collection or piece of equipment.
+- Overdue count on the tasks screen, completed tasks hidden behind a toggle.
+- One approvals queue pulling pending purchase approvals, pending reimbursements and storage agreements ending within 14 days.
+- Quick add now works: payment, expense, vehicle, task, product, order and booking each open the screen where you record them.
+
 ## v0.6.1.0 - stage 6b: orders, preorders, suppliers, artwork, merch financials
 
 - Orders: customer, contact, delivery method, address, one order per sale, with statuses from awaiting payment through paid, in production, ready to pack, ready for collection, shipped, completed, cancelled and refunded.
