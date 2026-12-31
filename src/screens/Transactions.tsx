@@ -96,7 +96,7 @@ export function Transactions({ kind }: { kind?: string }) {
       setDetail(null)
       if (undoTimer.current) window.clearTimeout(undoTimer.current)
       setDeleted({ id: t.id, label: t.description, rent: res.rent_reversed })
-      undoTimer.current = window.setTimeout(() => setDeleted(null), 6000)
+      undoTimer.current = window.setTimeout(() => setDeleted(null), 8000)
       await txns.reload()
       await accounts.reload()
     } catch (e) {
