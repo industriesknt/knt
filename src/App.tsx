@@ -30,6 +30,9 @@ import { ProjectDetail } from './screens/ProjectDetail'
 import { Equipment } from './screens/Equipment'
 import { Parts } from './screens/Parts'
 import { Bookings } from './screens/Bookings'
+import { Products } from './screens/Products'
+import { ProductDetail } from './screens/ProductDetail'
+import { Ideas } from './screens/Ideas'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -80,6 +83,9 @@ function Shell() {
         <Route path="/workshop/equipment" element={<Equipment />} />
         <Route path="/workshop/parts" element={<Parts />} />
         <Route path="/workshop/bookings" element={<Bookings />} />
+        <Route path="/merch/products" element={<Products />} />
+        <Route path="/merch/products/:id" element={<ProductDetail />} />
+        <Route path="/merch/ideas" element={<Ideas />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />

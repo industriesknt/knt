@@ -1,3 +1,11 @@
+## v0.6.0.0 - stage 6a: merch products, stock, ideas
+
+- Merch dashboard: stock at cost, sold out count, and the section map with what is still to come.
+- Products: name, brand, manufacturing cost, packaging cost, selling price, supplier, with margin per unit calculated from the records.
+- Variants: size and colour combinations each with their own stock count, one tap to add stock.
+- Stock value and availability are calculated in a database view from the variants, not stored.
+- Product ideas board with suggested price, estimated cost and votes from members.
+
 ## v0.5.1.0 - stage 5b: projects, equipment, parts, bookings
 
 - Projects: name, vehicle, status (planning, waiting for parts, ready, in progress, on hold, complete), budget, target date, notes, grouped by status.
