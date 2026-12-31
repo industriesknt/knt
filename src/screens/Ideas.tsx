@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { addIdea, listIdeas, setIdeaStatus, voteIdea, useData } from '../lib/merch'
+import { addIdea, listIdeas, voteIdea, useData } from '../lib/merch'
 import { useAuth } from '../state/auth'
 import { money } from '../lib/format'
 import { FormSheet, Group, Loading, Nav, Row, Screen, TextField } from '../components/ui'
