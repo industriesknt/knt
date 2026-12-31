@@ -1,3 +1,10 @@
+## app_settings read test - reverted, nothing changed
+
+- Tried limiting the business profile row to KNT members only. Tested it and it closes nothing: every account created in this project is turned into a KNT member automatically (the on_auth_user_created trigger gives each new account a profile with the member role), so "members only" and "any signed-in account" are the same set.
+- Reverted to the original policy and removed the helper function, so the app is exactly as it was. Verified after the revert: a hard reload reads the business settings and Home shows $390 bank / $350 outstanding, and Settings shows the name, accent, approval threshold and rent rules that come from that row.
+- What an account that is not his could see, tested against tables that actually hold rows: the business profile row (name, accent, timezone, currency, approval threshold, rent rules) and the staff profiles list. No transactions, no rent payments, no rent people.
+- Real options, all needing his decision: leave it (sign-ups are disabled and he creates every account); stop auto-creating a profile for new accounts so a members-only rule can bite; or give stash. its own Supabase project.
+
 ## v0.9.13.2 - undo label legible in dark mode
 
 - The Undo label on the undo bar used the brand ink, which is a mid grey in dark mode. It now uses the normal text colour, so it reads clearly in both themes.
