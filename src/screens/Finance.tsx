@@ -19,7 +19,7 @@ export function Finance() {
           <SectionTitle>Money</SectionTitle>
           <Group>
             <Row label="Overview" sub="Balance, cash flow, commitments" onClick={() => nav('/finance/overview')} />
-            <Row label="Weekly rent" sub="Members, rates, allocations" tag="S3" onClick={() => setPlan('Weekly rent lands in stage 3, with the payment allocation engine.')} />
+            <Row label="Weekly rent" sub="Members, rates, allocations" onClick={() => nav('/finance/rent')} />
             <Row label="Accounts" sub="Bank and cash balances" onClick={() => nav('/finance/accounts')} />
             <Row label="Transactions" sub="Everything that moved" onClick={() => nav('/finance/transactions')} />
             <Row label="Expenses" sub="Categorised spending" onClick={() => nav('/finance/expenses')} />

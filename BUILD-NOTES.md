@@ -1,3 +1,13 @@
+## v0.3.0.0 - stage 3: weekly rent and payment allocation
+
+- Rent people and agreements with rate history. Changing a rate closes the old agreement the day before the new one starts, so past weeks keep their original rate.
+- Weekly obligations generated every Monday by a database function, using the rate that applied that week. The six members and their rates were entered once in the live database; names and rates are not kept in this repository.
+- Week view: one week at a time, arrows and swipe, expected, collected, outstanding and credit, per person rate, paid and remaining with status.
+- Table view: weeks down, people across, frozen week column and header row, tap any cell to record a payment, weekly totals collected against expected.
+- Person view: full history, outstanding, credit, payments, reverse a payment, and a copyable plain-text payment summary.
+- Payments: one record per transfer, allocated to the oldest unpaid weeks first, partial and multi-week and advance payments all fall out of that. Allocations run in a database function so a payment and its allocations are atomic. Reversing keeps the payment in history and releases the allocations.
+- Home now shows real rent outstanding and rent expected this week.
+
 ## v0.2.0.0 - stage 2: home dashboard and finance
 
 - Finance hub with real routes: overview, accounts, transactions, expenses, reimbursements, recurring bills, savings, purchase approvals.

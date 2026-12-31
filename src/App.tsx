@@ -13,6 +13,10 @@ import { Reimbursements } from './screens/Reimbursements'
 import { Recurring } from './screens/Recurring'
 import { Savings } from './screens/Savings'
 import { Approvals } from './screens/Approvals'
+import { Rent } from './screens/Rent'
+import { RentTable } from './screens/RentTable'
+import { RentPeople } from './screens/RentPeople'
+import { RentPerson } from './screens/RentPerson'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -46,6 +50,10 @@ function Shell() {
         <Route path="/finance/recurring" element={<Recurring />} />
         <Route path="/finance/savings" element={<Savings />} />
         <Route path="/finance/approvals" element={<Approvals />} />
+        <Route path="/finance/rent" element={<Rent />} />
+        <Route path="/finance/rent/table" element={<RentTable />} />
+        <Route path="/finance/rent/people" element={<RentPeople />} />
+        <Route path="/finance/rent/person/:id" element={<RentPerson />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />
