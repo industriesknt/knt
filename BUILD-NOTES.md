@@ -1,3 +1,13 @@
+## v0.6.1.0 - stage 6b: orders, preorders, suppliers, artwork, merch financials
+
+- Orders: customer, contact, delivery method, address, one order per sale, with statuses from awaiting payment through paid, in production, ready to pack, ready for collection, shipped, completed, cancelled and refunded.
+- Stock is reserved when an order is paid and taken off the shelf when it ships or is collected, all in one database function so stock cannot drift. Refunding releases the reservation.
+- Preorders: quantities per size and colour for everything awaiting payment, paid or in production, grouped by product.
+- Collections and drops with a release date, production budget and the products attached to each.
+- Suppliers with contact and lead time, plus supplier quotes with quantity, unit cost and shipping.
+- Artwork library: original, print ready, mockup or branding, with version, print dimensions, print location and an approved flag.
+- Merch financials: revenue, cost of goods, merch and advertising spend read from finance, gross and net profit, profit per unit, break-even units and stock value.
+
 ## v0.6.0.0 - stage 6a: merch products, stock, ideas
 
 - Merch dashboard: stock at cost, sold out count, and the section map with what is still to come.

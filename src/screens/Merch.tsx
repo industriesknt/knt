@@ -31,21 +31,21 @@ export function Merch() {
           <Group>
             <Row label="Products" sub="Price, cost, margin, stock" onClick={() => nav('/merch/products')} />
             <Row label="Inventory" sub="By size and colour" onClick={() => nav('/merch/products')} />
-            <Row label="Orders" sub="Paid, packed, shipped" tag="S6b" onClick={() => setPlan('Orders and preorders land in the second half of stage 6.')} />
-            <Row label="Preorders" sub="Confirmed quantities per size" tag="S6b" onClick={() => setPlan('Preorders land in the second half of stage 6.')} />
+            <Row label="Orders" sub="Paid, packed, shipped" onClick={() => nav('/merch/orders')} />
+            <Row label="Preorders" sub="Confirmed quantities per size" onClick={() => nav('/merch/preorders')} />
           </Group>
 
           <SectionTitle>Making</SectionTitle>
           <Group>
             <Row label="Product ideas" sub="Concepts and votes" onClick={() => nav('/merch/ideas')} />
-            <Row label="Collections and drops" sub="Street Sweeper and others" tag="S6b" onClick={() => setPlan('Collections and drops land in the second half of stage 6.')} />
-            <Row label="Suppliers" sub="Quotes and lead times" tag="S6b" onClick={() => setPlan('The supplier list lands in the second half of stage 6.')} />
-            <Row label="Artwork" sub="Print files and versions" tag="S6b" onClick={() => setPlan('The artwork library lands in the second half of stage 6, with documents.')} />
+            <Row label="Collections and drops" sub="Street Sweeper and others" onClick={() => nav('/merch/collections')} />
+            <Row label="Suppliers" sub="Quotes and lead times" onClick={() => nav('/merch/suppliers')} />
+            <Row label="Artwork" sub="Print files and versions" onClick={() => nav('/merch/artwork')} />
           </Group>
 
           <SectionTitle>Money</SectionTitle>
           <Group>
-            <Row label="Merchandise financials" sub="Margin, break-even, profit" tag="S6b" onClick={() => setPlan('Merch financials land in the second half of stage 6, once orders exist.')} />
+            <Row label="Merchandise financials" sub="Margin, break-even, profit" onClick={() => nav('/merch/financials')} />
           </Group>
         </div>
       </Screen>

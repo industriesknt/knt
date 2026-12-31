@@ -33,6 +33,12 @@ import { Bookings } from './screens/Bookings'
 import { Products } from './screens/Products'
 import { ProductDetail } from './screens/ProductDetail'
 import { Ideas } from './screens/Ideas'
+import { Orders } from './screens/Orders'
+import { Preorders } from './screens/Preorders'
+import { MerchFinancials } from './screens/MerchFinancials'
+import { Collections } from './screens/Collections'
+import { Suppliers } from './screens/Suppliers'
+import { Artwork } from './screens/Artwork'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -86,6 +92,12 @@ function Shell() {
         <Route path="/merch/products" element={<Products />} />
         <Route path="/merch/products/:id" element={<ProductDetail />} />
         <Route path="/merch/ideas" element={<Ideas />} />
+        <Route path="/merch/orders" element={<Orders />} />
+        <Route path="/merch/preorders" element={<Preorders />} />
+        <Route path="/merch/financials" element={<MerchFinancials />} />
+        <Route path="/merch/collections" element={<Collections />} />
+        <Route path="/merch/suppliers" element={<Suppliers />} />
+        <Route path="/merch/artwork" element={<Artwork />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />
