@@ -35,7 +35,8 @@ export function Finance() {
 
           <SectionTitle>Output</SectionTitle>
           <Group>
-            <Row label="Financial reports" sub="CSV and PDF exports" tag="S9" onClick={() => setPlan('Reporting lands in stage 9.')} />
+            <Row label="Financial reports" sub="CSV exports and printable summary" onClick={() => nav('/reports')} />
+            <Row label="Bank import" sub="Commonwealth Bank CSV" onClick={() => nav('/reports/import')} />
           </Group>
         </div>
       </Screen>

@@ -42,7 +42,8 @@ export function More() {
             <Row label="Events" sub="Track days, meets, filming" onClick={() => nav('/events')} />
             <Row label="Documents" sub="Agreements, receipts, manuals" onClick={() => nav('/documents')} />
             <Row label="Business planning" sub="Ideas and expansion" onClick={() => nav('/planning')} />
-            <Row label="Reporting" sub="CSV and PDF exports" tag="S9" onClick={() => setPlan({ title: 'Reporting', stage: 'stage 9' })} />
+            <Row label="Reporting" sub="CSV exports and printable summary" onClick={() => nav('/reports')} />
+            <Row label="Bank import" sub="Commonwealth Bank CSV" onClick={() => nav('/reports/import')} />
           </Group>
 
           <SectionTitle>App</SectionTitle>

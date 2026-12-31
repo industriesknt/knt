@@ -44,6 +44,9 @@ import { Content } from './screens/Content'
 import { Events } from './screens/Events'
 import { Documents } from './screens/Documents'
 import { Planning } from './screens/Planning'
+import { Reports } from './screens/Reports'
+import { ReportPrint } from './screens/ReportPrint'
+import { Import } from './screens/Import'
 import { Finance } from './screens/Finance'
 import { Workshop } from './screens/Workshop'
 import { Merch } from './screens/Merch'
@@ -108,6 +111,9 @@ function Shell() {
         <Route path="/events" element={<Events />} />
         <Route path="/documents" element={<Documents />} />
         <Route path="/planning" element={<Planning />} />
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/reports/print" element={<ReportPrint />} />
+        <Route path="/reports/import" element={<Import />} />
         <Route path="/workshop" element={<Workshop />} />
         <Route path="/merch" element={<Merch />} />
         <Route path="/more" element={<More />} />

@@ -1,3 +1,10 @@
+## v0.9.0.0 - stage 9: reporting and imports
+
+- Twelve CSV reports, generated from live records: rent by week and person, outstanding rent balances, income and expenses, cash flow by week, storage revenue, outstanding reimbursements, equipment expenditure, vehicle project costs, merch sales, merch profitability, inventory, and member contributions.
+- Printable summary page with balances, rent collected and outstanding, storage income, merch revenue and profit, and the unpaid rent weeks, ready to print or save as PDF from the browser.
+- Bank import: paste a Commonwealth Bank CSV, the app reads Date, Amount and Description, shows every row with the ones already recorded marked to skip, and only then saves the rest.
+- Reports and bank import are reachable from Finance and from More.
+
 ## v0.8.0.0 - stage 8: content, events, documents, planning, notifications
 
 - Content planning: idea, hook, caption, post date, published flag, and hand-entered metrics (views, likes, comments, shares, saves, reach, watch time).
