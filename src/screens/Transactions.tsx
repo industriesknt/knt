@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  archiveTransaction,
+  deleteTransaction,
+  restoreTransaction,
   listAccounts,
   listCategories,
   listMembers,
@@ -13,7 +14,7 @@ import {
 } from '../lib/api'
 import { listRentPeople } from '../lib/rent'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SelectField, Sheet, TextField, Empty } from '../components/ui'
+import { FormSheet, Group, Loading, Nav, Row, Screen, SelectField, Sheet, TextField, Empty, SwipeRow, UndoBar } from '../components/ui'
 
 export function Transactions({ kind }: { kind?: string }) {
   const nav = useNavigate()
@@ -27,6 +28,8 @@ export function Transactions({ kind }: { kind?: string }) {
   const [detail, setDetail] = useState<Txn | null>(null)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [deleted, setDeleted] = useState<{ id: string; label: string; rent: boolean } | null>(null)
+  const undoTimer = useRef<number | null>(null)
 
   const [direction, setDirection] = useState<'in' | 'out'>('out')
   const [amount, setAmount] = useState('')
@@ -85,11 +88,34 @@ export function Transactions({ kind }: { kind?: string }) {
     }
   }
 
+  // Delete keeps the record and can be undone. If the transaction is the bank
+  // side of a rent payment, the rent side is reversed with it.
   const remove = async (t: Txn) => {
-    await archiveTransaction(t.id)
-    setDetail(null)
-    await txns.reload()
-    await accounts.reload()
+    try {
+      const res = await deleteTransaction(t.id)
+      setDetail(null)
+      if (undoTimer.current) window.clearTimeout(undoTimer.current)
+      setDeleted({ id: t.id, label: t.description, rent: res.rent_reversed })
+      undoTimer.current = window.setTimeout(() => setDeleted(null), 6000)
+      await txns.reload()
+      await accounts.reload()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  const undo = async () => {
+    if (!deleted) return
+    const id = deleted.id
+    if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    setDeleted(null)
+    try {
+      await restoreTransaction(id)
+      await txns.reload()
+      await accounts.reload()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    }
   }
 
   const catName = (id: number | null) => cats.data?.find((c) => c.id === id)?.name ?? null
@@ -120,13 +146,14 @@ export function Transactions({ kind }: { kind?: string }) {
           {txns.data && txns.data.length > 0 && (
             <Group>
               {txns.data.map((t) => (
-                <Row
-                  key={t.id}
-                  label={t.description}
-                  sub={[formatDay(t.occurred_on), catName(t.category_id), acctName(t.account_id)].filter(Boolean).join(' · ')}
-                  value={`${t.direction === 'in' ? '+' : '−'}${money(Number(t.amount_cents))}`}
-                  onClick={() => setDetail(t)}
-                />
+                <SwipeRow key={t.id} onDelete={() => void remove(t)}>
+                  <Row
+                    label={t.description}
+                    sub={[formatDay(t.occurred_on), catName(t.category_id), acctName(t.account_id)].filter(Boolean).join(' · ')}
+                    value={`${t.direction === 'in' ? '+' : '−'}${money(Number(t.amount_cents))}`}
+                    onClick={() => setDetail(t)}
+                  />
+                </SwipeRow>
               ))}
             </Group>
           )}
@@ -202,15 +229,21 @@ export function Transactions({ kind }: { kind?: string }) {
             </div>
             <div style={{ padding: '16px 16px 0' }}>
               <button className="btn danger" onClick={() => void remove(detail)}>
-                Archive this transaction
+                Delete this transaction
               </button>
             </div>
             <p className="hint" style={{ padding: '10px 20px 0' }}>
-              Archiving keeps the record for the audit trail and takes it out of the balances.
+              Swipe a row to delete it. The record is kept for the audit trail, and you get a few seconds to undo.
             </p>
           </>
         )}
       </Sheet>
+      {deleted && (
+        <UndoBar
+          message={deleted.rent ? `Deleted ${deleted.label} and reversed the rent` : `Deleted ${deleted.label}`}
+          onUndo={() => void undo()}
+        />
+      )}
       {!txns.data?.length && !txns.loading && <Empty title="" />}
     </>
   )

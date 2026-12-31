@@ -102,6 +102,61 @@ export function Row({
   return <div className="row">{content}</div>
 }
 
+// Swipe left on a row to reveal Delete, the way the phone's own lists work.
+// Vertical movement is left alone so the page still scrolls.
+export function SwipeRow({ children, onDelete, label = 'Delete' }: { children: ReactNode; onDelete: () => void; label?: string }) {
+  const [dx, setDx] = useState(0)
+  const start = useRef<{ x: number; y: number; base: number } | null>(null)
+  const axis = useRef<'none' | 'x' | 'y'>('none')
+  const WIDTH = 96
+
+  return (
+    <div className="swipe">
+      <button className="swipe-delete" onClick={onDelete} aria-label={label}>
+        {label}
+      </button>
+      <div
+        className="swipe-body"
+        style={{ transform: `translateX(${dx}px)`, transition: start.current ? 'none' : 'transform 0.18s ease' }}
+        onTouchStart={(e) => {
+          const t = e.touches[0]
+          start.current = { x: t.clientX, y: t.clientY, base: dx }
+          axis.current = 'none'
+        }}
+        onTouchMove={(e) => {
+          if (!start.current) return
+          const t = e.touches[0]
+          const mx = t.clientX - start.current.x
+          const my = t.clientY - start.current.y
+          if (axis.current === 'none') {
+            if (Math.abs(mx) < 6 && Math.abs(my) < 6) return
+            axis.current = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'
+          }
+          if (axis.current !== 'x') return
+          const next = Math.max(-WIDTH, Math.min(0, start.current.base + mx))
+          setDx(next)
+        }}
+        onTouchEnd={() => {
+          const wasOpen = dx <= -WIDTH / 2
+          start.current = null
+          setDx(wasOpen ? -WIDTH : 0)
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export function UndoBar({ message, onUndo }: { message: string; onUndo: () => void }) {
+  return (
+    <div className="undo-bar" role="status">
+      <span>{message}</span>
+      <button onClick={onUndo}>Undo</button>
+    </div>
+  )
+}
+
 export function Tile({
   label,
   value,

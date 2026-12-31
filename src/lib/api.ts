@@ -124,6 +124,19 @@ export async function saveTransaction(t: Partial<Txn> & { description: string; a
   return unwrap(await supabase.from('transactions').insert(t).select().single())
 }
 
+// Deleting a transaction archives it and, if it is the bank side of a rent
+// payment, reverses the rent side too. Undo puts both back.
+export async function deleteTransaction(id: string): Promise<{ rent_reversed: boolean }> {
+  const { data, error } = await supabase.rpc('knt_delete_transaction', { p_txn: id })
+  if (error) throw new Error(error.message)
+  return data as { rent_reversed: boolean }
+}
+
+export async function restoreTransaction(id: string): Promise<void> {
+  const { error } = await supabase.rpc('knt_restore_transaction', { p_txn: id })
+  if (error) throw new Error(error.message)
+}
+
 export async function archiveTransaction(id: string) {
   const res = await supabase.from('transactions').update({ archived: true }).eq('id', id)
   if (res.error) throw new Error(res.error.message)
