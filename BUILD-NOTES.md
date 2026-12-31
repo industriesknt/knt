@@ -1,3 +1,8 @@
+## v0.9.6.0 - the app picks up a new build on open
+
+- Installed on a phone, the service worker kept serving the previous build until the app was force closed, so a fix could look like it had not shipped. The app now checks for a new version every time it opens (and hourly while open) and reloads itself once when the new version takes over.
+- No data is lost by that reload: every screen reads from the database on load.
+
 ## v0.9.5.0 - Home shows only what needs attention
 
 - Removed the duplicate rent outstanding figure: it appeared as a headline tile and again in Needs attention. It stays as the tile, which taps through to the rent week.
