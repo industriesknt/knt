@@ -58,7 +58,7 @@ export function Home() {
 
   return (
     <Screen onRefresh={() => void Promise.all([accounts.reload(), savings.reload(), bills.reload(), purchases.reload(), txns.reload(), rentPeople.reload(), rentWeek.reload(), approvals.reload(), products.reload(), bookings.reload(), refresh()])}>
-      <Nav title="Home" />
+      <Nav />
       <div className="screen-inner">
         <div className="large-title">
           {greeting}

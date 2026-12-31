@@ -54,7 +54,7 @@ export function Bookings() {
   return (
     <>
       <Screen onRefresh={() => void bookings.reload()}>
-        <Nav title="Bookings" back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Book</button>} />
+        <Nav back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Book</button>} />
         <div className="screen-inner">
           <div className="large-title">Bookings</div>
           <p className="subtitle">Bays, the hoist, the tyre machine. Two confirmed bookings cannot overlap.</p>

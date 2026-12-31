@@ -58,7 +58,7 @@ export function Planning() {
   return (
     <>
       <Screen onRefresh={() => void ideas.reload()}>
-        <Nav title="Planning" back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Business planning</div>
           <p className="subtitle">Where KNT could go next, with the numbers.</p>

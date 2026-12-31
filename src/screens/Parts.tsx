@@ -54,7 +54,7 @@ export function Parts() {
   return (
     <>
       <Screen onRefresh={() => void parts.reload()}>
-        <Nav title="Parts" back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Parts inventory</div>
           <p className="subtitle">{low.length ? `${low.length} at or below the minimum` : 'Stock levels and consumables.'}</p>

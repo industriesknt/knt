@@ -63,7 +63,7 @@ export function MemberDetail() {
   return (
     <>
       <Screen onRefresh={() => void members.reload()}>
-        <Nav title={member?.full_name ?? 'Member'} back={() => nav('/more/members')} right={canEdit ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Edit</button> : undefined} />
+        <Nav back={() => nav('/more/members')} right={canEdit ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Edit</button> : undefined} />
         <div className="screen-inner">
           <div className="large-title">{member?.full_name ?? 'Member'}</div>
           <p className="subtitle">{member ? ROLE_LABEL[member.role] : ''}</p>

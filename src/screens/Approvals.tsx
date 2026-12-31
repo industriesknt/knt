@@ -71,7 +71,7 @@ export function Approvals() {
   return (
     <>
       <Screen onRefresh={() => void reload()}>
-        <Nav title="Purchase approvals" back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Purchase approvals</div>
           <p className="subtitle">Needs {settings?.approval_threshold ?? 3} approvals to go ahead</p>

@@ -1,3 +1,9 @@
+## v0.9.10.0 - navigation restructure, part 2: headings, +, contrast
+
+- The duplicated page heading is gone across the whole app, not just the three hubs: 39 screens printed the title in the top bar and again as the page heading. Screens that have no large heading keep theirs.
+- The floating + is now specific to the screen you are on. On Finance it offers rent payment, expense and a general transaction; on Workshop, a vehicle, a booking or a job; on Merch, a product or an order; elsewhere, a task or a document. Everything else sits underneath under "Everything else", so nothing is lost.
+- Secondary and tertiary text one more step brighter in both themes, which is the contrast bump he asked for.
+
 ## v0.9.9.0 - navigation restructure, part 1: the three hubs
 
 - Workshop: the six bays are one "Bay Management" row showing how many are in use, instead of six rows repeating the same screen. Vehicles and storage sit in one section. Projects and jobs is now "Jobs". Equipment and maintenance is one row, because maintenance already lives inside equipment. Parts stays.

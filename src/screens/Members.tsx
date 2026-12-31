@@ -44,7 +44,7 @@ export function Members() {
   return (
     <>
       <Screen onRefresh={() => void members.reload()}>
-        <Nav title="Members" back={() => nav('/more')} right={canEdit ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button> : undefined} />
+        <Nav back={() => nav('/more')} right={canEdit ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button> : undefined} />
         <div className="screen-inner">
           <div className="large-title">Members</div>
           <p className="subtitle">Everyone with an account, their role and their share.</p>

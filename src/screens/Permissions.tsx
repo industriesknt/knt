@@ -50,7 +50,7 @@ export function Permissions() {
 
   return (
     <Screen onRefresh={() => void perms.reload()}>
-      <Nav title="Permissions" back={() => nav('/more')} />
+      <Nav back={() => nav('/more')} />
       <div className="screen-inner">
         <div className="large-title">Permissions</div>
         <p className="subtitle">What each role can do. Enforced in the database, not just hidden in the app.</p>

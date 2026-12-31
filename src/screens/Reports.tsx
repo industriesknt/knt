@@ -27,7 +27,7 @@ export function Reports() {
 
   return (
     <Screen>
-      <Nav title="Reports" back={() => nav('/more')} />
+      <Nav back={() => nav('/more')} />
       <div className="screen-inner">
         <div className="large-title">Reports</div>
         <p className="subtitle">Every report is generated from the records, not stored.</p>

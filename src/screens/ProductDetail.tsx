@@ -41,7 +41,7 @@ export function ProductDetail() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([product.reload(), variants.reload()])}>
-        <Nav title={p?.name ?? 'Product'} back={() => nav('/merch/products')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Variant</button>} />
+        <Nav back={() => nav('/merch/products')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Variant</button>} />
         <div className="screen-inner">
           <div className="large-title">{p?.name ?? 'Product'}</div>
           <p className="subtitle">{p ? `${money(Number(p.price_cents))} · margin ${money(Number(p.price_cents) - Number(p.manufacturing_cents) - Number(p.packaging_cents))}` : ''}</p>

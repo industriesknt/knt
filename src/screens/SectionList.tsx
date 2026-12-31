@@ -18,7 +18,7 @@ export function SectionList({
   return (
     <>
       <Screen onRefresh={onRefresh}>
-        <Nav title={title} />
+        <Nav />
         <div className="screen-inner">
           <div className="large-title">{title}</div>
           <p className="subtitle">{subtitle}</p>

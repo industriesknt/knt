@@ -84,7 +84,7 @@ export function Settings() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([settings.reload(), onboarding.reload()])}>
-        <Nav title="Settings" back={() => nav('/more')} right={canEdit ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Edit</button> : undefined} />
+        <Nav back={() => nav('/more')} right={canEdit ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Edit</button> : undefined} />
         <div className="screen-inner">
           <div className="large-title">Settings</div>
           <p className="subtitle">How the business and the app are set up.</p>

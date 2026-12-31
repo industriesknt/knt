@@ -54,7 +54,7 @@ export function Savings() {
   return (
     <>
       <Screen onRefresh={() => void reload()}>
-        <Nav title="Savings" back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Savings</div>
           <p className="subtitle">{money(totalAllocated)} allocated across goals</p>

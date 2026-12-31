@@ -58,7 +58,7 @@ export function Collections() {
   return (
     <>
       <Screen onRefresh={() => void collections.reload()}>
-        <Nav title="Collections" back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Collections</div>
           <p className="subtitle">Drops like Street Sweeper, with their products.</p>

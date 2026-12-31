@@ -90,7 +90,7 @@ export function VehicleDetail() {
   return (
     <>
       <Screen onRefresh={() => void vehicles.reload()}>
-        <Nav title={vehicle?.nickname ?? 'Vehicle'} back={() => nav('/workshop/vehicles')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Edit</button>} />
+        <Nav back={() => nav('/workshop/vehicles')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Edit</button>} />
         <div className="screen-inner">
           <div className="large-title">{vehicle?.nickname || [vehicle?.make, vehicle?.model].filter(Boolean).join(' ') || 'Vehicle'}</div>
           <p className="subtitle">{[vehicle?.make, vehicle?.model, vehicle?.year].filter(Boolean).join(' ')}</p>

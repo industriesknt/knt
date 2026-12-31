@@ -10,7 +10,7 @@ export function MerchFinancials() {
 
   return (
     <Screen onRefresh={() => void fin.reload()}>
-      <Nav title="Merch financials" back={() => nav('/merch')} />
+      <Nav back={() => nav('/merch')} />
       <div className="screen-inner">
         <div className="large-title">Merch financials</div>
         <p className="subtitle">Calculated from orders, stock and the finance records.</p>

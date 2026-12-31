@@ -39,7 +39,7 @@ export function ProjectDetail() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([projects.reload(), tasks.reload()])}>
-        <Nav title={project?.name ?? 'Project'} back={() => nav('/workshop/projects')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => setOpen(true)}>Task</button>} />
+        <Nav back={() => nav('/workshop/projects')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => setOpen(true)}>Task</button>} />
         <div className="screen-inner">
           <div className="large-title">{project?.name ?? 'Project'}</div>
           <p className="subtitle">{project ? `${project.status.replace('_', ' ')} · budget ${money(Number(project.budget_cents))}` : ''}</p>

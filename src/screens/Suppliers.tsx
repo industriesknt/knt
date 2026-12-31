@@ -74,7 +74,7 @@ export function Suppliers() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([suppliers.reload(), quotes.reload()])}>
-        <Nav title="Suppliers" back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Suppliers</div>
           <p className="subtitle">Who makes the stock, and what they quoted.</p>

@@ -61,7 +61,7 @@ export function Projects() {
   return (
     <>
       <Screen onRefresh={() => void projects.reload()}>
-        <Nav title="Projects" back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Projects</div>
           <p className="subtitle">Builds, jobs and what they are meant to cost.</p>

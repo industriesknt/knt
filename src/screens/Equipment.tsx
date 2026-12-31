@@ -92,7 +92,7 @@ export function Equipment() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([equipment.reload(), loans.reload()])}>
-        <Nav title="Equipment" back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Equipment</div>
           <p className="subtitle">Everything KNT owns and what it cost to get in.</p>

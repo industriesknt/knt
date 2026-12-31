@@ -28,7 +28,7 @@ export function ReportPrint() {
 
   return (
     <Screen>
-      <Nav title="Summary" back={() => nav('/reports')} />
+      <Nav back={() => nav('/reports')} />
       <div className="screen-inner">
         <div className="large-title">KNT Industries</div>
         <p className="subtitle">

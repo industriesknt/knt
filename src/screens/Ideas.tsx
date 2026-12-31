@@ -53,7 +53,7 @@ export function Ideas() {
   return (
     <>
       <Screen onRefresh={() => void ideas.reload()}>
-        <Nav title="Ideas" back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Product ideas</div>
           <p className="subtitle">Anything worth making, with votes.</p>

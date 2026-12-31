@@ -11,7 +11,7 @@ export function Finance() {
   return (
     <>
       <Screen onRefresh={() => void refresh()}>
-        <Nav title="Finance" />
+        <Nav />
         <div className="screen-inner">
           <div className="large-title">Finance</div>
           <p className="subtitle">Money in, money out, and what is committed.</p>

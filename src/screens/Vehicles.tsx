@@ -53,7 +53,7 @@ export function Vehicles() {
   return (
     <>
       <Screen onRefresh={() => void vehicles.reload()}>
-        <Nav title="Vehicles" back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/workshop')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Vehicles</div>
           <p className="subtitle">Every car KNT knows about.</p>

@@ -50,7 +50,7 @@ export function Products() {
   return (
     <>
       <Screen onRefresh={() => void products.reload()}>
-        <Nav title="Products" back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Products</div>
           <p className="subtitle">Everything KNT sells, with real margins.</p>

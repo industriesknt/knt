@@ -46,7 +46,7 @@ export function Events() {
   return (
     <>
       <Screen onRefresh={() => void events.reload()}>
-        <Nav title="Events" back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Events</div>
           <p className="subtitle">Track days, meets, filming days and their costs.</p>

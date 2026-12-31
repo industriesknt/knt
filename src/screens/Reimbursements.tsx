@@ -65,7 +65,7 @@ export function Reimbursements() {
   return (
     <>
       <Screen onRefresh={() => void reload()}>
-        <Nav title="Reimbursements" back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Reimbursements</div>
           <p className="subtitle">{money(outstanding)} still owed to members</p>

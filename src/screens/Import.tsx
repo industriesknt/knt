@@ -100,7 +100,7 @@ export function Import() {
 
   return (
     <Screen>
-      <Nav title="Import" back={() => nav('/reports')} />
+      <Nav back={() => nav('/reports')} />
       <div className="screen-inner">
         <div className="large-title">Bank import</div>
         <p className="subtitle">Paste a Commonwealth Bank CSV export. Duplicates are caught before anything is saved.</p>

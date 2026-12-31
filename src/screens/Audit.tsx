@@ -10,7 +10,7 @@ export function Audit() {
 
   return (
     <Screen onRefresh={() => void audit.reload()}>
-      <Nav title="Audit log" back={() => nav('/more')} />
+      <Nav back={() => nav('/more')} />
       <div className="screen-inner">
         <div className="large-title">Audit log</div>
         <p className="subtitle">Who created, changed or reversed what.</p>

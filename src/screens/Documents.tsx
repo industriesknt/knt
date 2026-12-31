@@ -38,7 +38,7 @@ export function Documents() {
   return (
     <>
       <Screen onRefresh={() => void docs.reload()}>
-        <Nav title="Documents" back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Documents</div>
           <p className="subtitle">Agreements, receipts, manuals and warranties.</p>

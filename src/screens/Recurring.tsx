@@ -49,7 +49,7 @@ export function Recurring() {
   return (
     <>
       <Screen onRefresh={() => void reload()}>
-        <Nav title="Recurring bills" back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Recurring bills</div>
           <p className="subtitle">About {money(Math.round(monthly))} a month committed</p>

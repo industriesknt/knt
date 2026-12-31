@@ -60,7 +60,7 @@ export function Content() {
   return (
     <>
       <Screen onRefresh={() => void items.reload()}>
-        <Nav title="Content" back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Content</div>
           <p className="subtitle">Reels, hooks and how they went.</p>

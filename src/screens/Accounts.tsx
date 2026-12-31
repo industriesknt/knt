@@ -69,7 +69,7 @@ export function Accounts() {
   return (
     <>
       <Screen onRefresh={() => void reload()}>
-        <Nav title="Accounts" back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={startAdd}>Add</button>} />
+        <Nav back={() => nav('/finance')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={startAdd}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Accounts</div>
           <p className="subtitle">Total {money(total)}</p>

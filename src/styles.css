@@ -22,8 +22,8 @@ html[data-theme='light'] {
   --bg-sunken: #f7f7fa;
   --fill: rgba(118, 118, 128, 0.12);
   --text: #0b0b0c;
-  --text-2: rgba(60, 60, 67, 0.66);
-  --text-3: rgba(60, 60, 67, 0.46);
+  --text-2: rgba(60, 60, 67, 0.74);
+  --text-3: rgba(60, 60, 67, 0.56);
   --sep: rgba(60, 60, 67, 0.16);
   --accent: #111111;
   --accent-fg: #ffffff;
@@ -42,8 +42,8 @@ html[data-theme='dark'] {
   --bg-sunken: #0e0e10;
   --fill: rgba(118, 118, 128, 0.24);
   --text: #ffffff;
-  --text-2: rgba(235, 235, 245, 0.66);
-  --text-3: rgba(235, 235, 245, 0.5);
+  --text-2: rgba(235, 235, 245, 0.74);
+  --text-3: rgba(235, 235, 245, 0.58);
   --sep: rgba(84, 84, 88, 0.5);
   --accent: #e9e9ee;
   --accent-fg: #0b0b0c;

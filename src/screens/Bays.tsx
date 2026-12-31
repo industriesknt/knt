@@ -44,7 +44,7 @@ export function Bays() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([board.reload(), vehicles.reload(), areas.reload()])}>
-        <Nav title="Bays" back={() => nav('/workshop')} />
+        <Nav back={() => nav('/workshop')} />
         <div className="screen-inner">
           <div className="large-title">Bays</div>
           <p className="subtitle">Tap an area to put a car in it or free it up.</p>

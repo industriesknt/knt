@@ -51,7 +51,7 @@ export function Tasks() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([tasks.reload(), approvals.reload()])}>
-        <Nav title="Tasks" back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
+        <Nav back={() => nav('/more')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Tasks</div>
           <p className="subtitle">{overdue.length ? `${overdue.length} overdue` : 'Nothing overdue.'}</p>

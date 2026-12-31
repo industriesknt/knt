@@ -8,7 +8,7 @@ export function RentPeople() {
   const people = useData(listRentPeople, [])
   return (
     <Screen onRefresh={() => void people.reload()}>
-      <Nav title="Rent people" back={() => nav('/finance/rent')} />
+      <Nav back={() => nav('/finance/rent')} />
       <div className="screen-inner">
         <div className="large-title">People</div>
         <p className="subtitle">Everyone with a rent agreement.</p>

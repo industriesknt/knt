@@ -113,7 +113,7 @@ export function Storage() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([storage.reload(), customers.reload(), accounts.reload()])}>
-        <Nav title="Storage" back={() => nav('/workshop')} right={managesCustomers ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpenCustomer(true) }}>Customer</button> : undefined} />
+        <Nav back={() => nav('/workshop')} right={managesCustomers ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpenCustomer(true) }}>Customer</button> : undefined} />
         <div className="screen-inner">
           <div className="large-title">Vehicle storage</div>
           <p className="subtitle">People paying to keep a car or gear here.</p>

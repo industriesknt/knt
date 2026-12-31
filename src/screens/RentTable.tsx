@@ -27,7 +27,7 @@ export function RentTable() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([people.reload(), obligations.reload()])}>
-        <Nav title="Rent table" back={() => nav('/finance/rent')} />
+        <Nav back={() => nav('/finance/rent')} />
         <div className="screen-inner">
           <div className="large-title">Rent table</div>
           <p className="subtitle">Every week, every person. Tap a cell to record a payment.</p>

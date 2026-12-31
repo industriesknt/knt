@@ -50,7 +50,7 @@ export function RentPerson() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([people.reload(), obligations.reload(), payments.reload()])}>
-        <Nav title={person?.full_name ?? 'Person'} back={() => nav('/finance/rent')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => setPayOpen(true)}>Payment</button>} />
+        <Nav back={() => nav('/finance/rent')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => setPayOpen(true)}>Payment</button>} />
         <div className="screen-inner">
           <div className="large-title">{person?.full_name ?? 'Person'}</div>
           <p className="subtitle">Full rent history.</p>

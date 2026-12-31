@@ -37,7 +37,7 @@ export function FinanceOverview() {
 
   return (
     <Screen onRefresh={() => void Promise.all([accounts.reload(), txns.reload(), bills.reload(), savings.reload(), purchases.reload()])}>
-      <Nav title="Finance" back={() => nav('/home')} />
+      <Nav back={() => nav('/home')} />
       <div className="screen-inner">
         <div className="large-title">Finance</div>
         <p className="subtitle">{range.label}</p>
