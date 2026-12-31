@@ -1,3 +1,10 @@
+## v0.9.5.0 - Home shows only what needs attention
+
+- Removed the duplicate rent outstanding figure: it appeared as a headline tile and again in Needs attention. It stays as the tile, which taps through to the rent week.
+- Needs attention now lists only things that are actually true: bills due, decisions waiting, sold out stock, bookings today. Anything at zero is gone instead of sitting there as a dash.
+- When nothing needs attention the section says so in one line rather than five empty rows.
+- This week and Recent activity hide themselves when there is nothing in them, instead of showing $0.00 rows and an empty list.
+
 ## v0.9.4.0 - hotfix: rent payments and the bank are one record
 
 - Root cause: rent payments and finance transactions were separate records with no link. Recording a payment in the rent screens moved the rent ledger but not the bank; recording an income transaction in Finance moved the bank but left the member's outstanding rent alone. A $150 rent payment entered in Finance therefore left outstanding rent at $450.

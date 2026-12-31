@@ -38,10 +38,23 @@ export function Home() {
   const dueSoon = (bills.data ?? []).filter((b) => b.active && b.next_due_on <= addDays(week, 14))
   const rentOutstanding = (rentPeople.data ?? []).reduce((s, p) => s + Math.max(0, Number(p.outstanding_cents)), 0)
   const rentExpected = (rentWeek.data ?? []).reduce((s, o) => s + Number(o.amount_due_cents), 0)
-  const overdueRent = (rentPeople.data ?? []).reduce((s, p) => s + Math.max(0, Number(p.outstanding_cents)), 0)
   const lowStock = (products.data ?? []).filter((p) => p.variant_count > 0 && p.available <= 0).length
   const todayIso = new Date().toISOString().slice(0, 10)
   const bookingsToday = (bookings.data ?? []).filter((b) => b.status === 'confirmed' && b.starts_at.slice(0, 10) === todayIso).length
+
+  // Only what actually needs a decision or a payment. Anything at zero is noise,
+  // and rent outstanding is already the headline tile, so it is not repeated here.
+  const weekRows = [
+    { label: 'Income received', value: incomeWeek, to: '/finance/transactions', money: true },
+    { label: 'Upcoming expenses', value: dueSoon.reduce((s, b) => s + Number(b.amount_cents), 0), to: '/finance/recurring', money: true },
+  ].filter((r) => r.value > 0)
+
+  const attention = [
+    { label: 'Bills due in 14 days', value: dueSoon.length, to: '/finance/recurring', money: false },
+    { label: 'Waiting on a decision', value: (approvals.data ?? []).length, to: '/tasks', money: false },
+    { label: 'Sold out stock', value: lowStock, to: '/merch/products', money: false },
+    { label: 'Bookings today', value: bookingsToday, to: '/workshop/bookings', money: false },
+  ].filter((r) => r.value > 0)
 
   return (
     <Screen onRefresh={() => void Promise.all([accounts.reload(), savings.reload(), bills.reload(), purchases.reload(), txns.reload(), rentPeople.reload(), rentWeek.reload(), approvals.reload(), products.reload(), bookings.reload(), refresh()])}>
@@ -60,34 +73,41 @@ export function Home() {
           <Tile label="Expected this week" value={money(rentExpected)} note="Rent due" onClick={() => nav('/finance/rent')} />
         </div>
 
-        <SectionTitle>This week</SectionTitle>
-        <Group>
-          <Row label="Income received" value={money(incomeWeek)} onClick={() => nav('/finance/transactions')} />
-          <Row label="Upcoming expenses" value={money(dueSoon.reduce((s, b) => s + Number(b.amount_cents), 0))} onClick={() => nav('/finance/recurring')} />
-        </Group>
+        {weekRows.length > 0 && (
+          <>
+            <SectionTitle>This week</SectionTitle>
+            <Group>
+              {weekRows.map((r) => (
+                <Row key={r.label} label={r.label} value={r.money ? money(r.value) : String(r.value)} onClick={() => nav(r.to)} />
+              ))}
+            </Group>
+          </>
+        )}
 
         <SectionTitle>Needs attention</SectionTitle>
         <Group>
-          <Row label="Rent outstanding" value={money(overdueRent)} onClick={() => nav('/finance/rent')} />
-          <Row label="Bills due in 14 days" value={dueSoon.length ? String(dueSoon.length) : '—'} onClick={() => nav('/finance/recurring')} />
-          <Row label="Waiting on a decision" value={(approvals.data ?? []).length ? String((approvals.data ?? []).length) : '—'} onClick={() => nav('/tasks')} />
-          <Row label="Sold out stock" value={lowStock ? String(lowStock) : '—'} onClick={() => nav('/merch/products')} />
-          <Row label="Bookings today" value={bookingsToday ? String(bookingsToday) : '—'} onClick={() => nav('/workshop/bookings')} />
+          {attention.map((r) => (
+            <Row key={r.label} label={r.label} value={r.money ? money(r.value) : String(r.value)} onClick={() => nav(r.to)} />
+          ))}
+          {attention.length === 0 && <Row label="Nothing needs attention" sub="Bills, approvals and bookings show up here when they do" />}
         </Group>
 
-        <SectionTitle>Recent activity</SectionTitle>
-        <Group>
-          {(txns.data ?? []).slice(0, 4).map((t) => (
-            <Row
-              key={t.id}
-              label={t.description}
-              sub={formatDay(t.occurred_on)}
-              value={`${t.direction === 'in' ? '+' : '−'}${money(Number(t.amount_cents))}`}
-              onClick={() => nav('/finance/transactions')}
-            />
-          ))}
-          {!(txns.data ?? []).length && <Row label="Nothing recorded this week" sub="Payments and expenses show up here" onClick={() => nav('/finance/transactions')} />}
-        </Group>
+        {(txns.data ?? []).length > 0 && (
+          <>
+            <SectionTitle>Recent activity</SectionTitle>
+            <Group>
+              {(txns.data ?? []).slice(0, 4).map((t) => (
+                <Row
+                  key={t.id}
+                  label={t.description}
+                  sub={formatDay(t.occurred_on)}
+                  value={`${t.direction === 'in' ? '+' : '−'}${money(Number(t.amount_cents))}`}
+                  onClick={() => nav('/finance/transactions')}
+                />
+              ))}
+            </Group>
+          </>
+        )}
       </div>
     </Screen>
   )
