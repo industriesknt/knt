@@ -1,3 +1,7 @@
+## v0.9.8.0 - the + stops covering the last row
+
+- Every screen now leaves room at the bottom for the floating quick-add button, so the last row on a list (the clipped status pill on Weekly rent was this) is fully readable and tappable.
+
 ## v0.9.7.0 - status colours where the status is
 
 - Weekly rent rows now carry the status colour themselves: paid is green, part paid amber, due amber, overdue red. Before this every row was a grey tag and the only colour was in a legend at the bottom of the screen.

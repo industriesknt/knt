@@ -102,7 +102,9 @@ input, select, textarea {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 24px);
+  /* clears the floating quick-add button as well as the tab bar, so the last
+     row on a screen is never sitting under the + */
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 84px);
 }
 
 .screen-inner { padding: 0 16px 8px; }
