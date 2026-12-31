@@ -1,3 +1,10 @@
+## v0.9.2.0 - security hardening
+
+- Every database view now runs as the signed-in user (security_invoker). Before this, views ran with the owner's rights and bypassed row level security, so anyone holding the public anon key could read rent balances and financial summaries without signing in.
+- Policies that only checked "is someone signed in" now require a real permission: purchases, purchase votes and comments, product ideas, documents, tasks, content, events and business planning. A storage customer account can no longer read them.
+- Private files in the bucket now require a permission to read or write, instead of any signed-in account.
+- Member names and rent rates removed from this public repository; the data lives in the database and is managed in the app.
+
 ## v0.9.1.0 - settings, onboarding, keep-alive
 
 - Settings screen (owner or administrator): business name, brand accent colour applied across the app, logo upload, how many approvals a purchase needs, which weekday rent is due, grace days before a week counts as overdue, and the date rent tracking starts.
