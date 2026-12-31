@@ -1,3 +1,8 @@
+## v0.9.11.0 - Quick rent payment on Finance
+
+- A "Quick rent payment" button sits at the top of Finance. Pick who paid, type the amount, confirm: the date defaults to today, the description writes itself as "Rent — name", the category is rent, and the bank account and the member's outstanding balance both move in the same call.
+- Finance menu rows no longer carry a grey description, matching the rest of the navigation.
+
 ## v0.9.10.0 - navigation restructure, part 2: headings, +, contrast
 
 - The duplicated page heading is gone across the whole app, not just the three hubs: 39 screens printed the title in the top bar and again as the page heading. Screens that have no large heading keep theirs.
