@@ -17,10 +17,9 @@ export function Workshop() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([board.reload(), storage.reload()])}>
-        <Nav title="Workshop" />
+        <Nav />
         <div className="screen-inner">
           <div className="large-title">Workshop</div>
-          <p className="subtitle">Bays, cars and what is stored.</p>
 
           <div className="tiles">
             <Tile label="Bays in use" value={`${occupied} of ${bays.length || 6}`} note="Current" onClick={() => nav('/workshop/bays')} />
@@ -31,35 +30,29 @@ export function Workshop() {
 
           <SectionTitle>Bays</SectionTitle>
           <Group>
-            {bays.map((b) => (
-              <Row
-                key={b.area_id}
-                label={b.area_name}
-                sub={b.vehicle_id ? [b.vehicle_name, b.rego, b.vehicle_owner].filter(Boolean).join(' · ') : 'Empty'}
-                value={b.vehicle_id ? (b.vehicle_status ?? '').replace('_', ' ') : '—'}
-                onClick={() => nav('/workshop/bays')}
-              />
-            ))}
-            {!bays.length && !board.loading && <Row label="No bays yet" sub="Six bays are seeded on first load" onClick={() => nav('/workshop/bays')} />}
+            <Row
+              label="Bay Management"
+              value={`${occupied} of ${bays.length || 6} in use`}
+              onClick={() => nav('/workshop/bays')}
+            />
           </Group>
 
-          <SectionTitle>Cars and storage</SectionTitle>
+          <SectionTitle>Vehicles and storage</SectionTitle>
           <Group>
-            <Row label="Vehicles" sub="Every car and its history" onClick={() => nav('/workshop/vehicles')} />
-            <Row label="Vehicle storage" sub="Paying storage customers" onClick={() => nav('/workshop/storage')} />
+            <Row label="Vehicles" onClick={() => nav('/workshop/vehicles')} />
+            <Row label="Storage" value={money(storageWeekly)} onClick={() => nav('/workshop/storage')} />
           </Group>
 
           <SectionTitle>Work</SectionTitle>
           <Group>
-            <Row label="Projects and jobs" sub="Builds, tasks and budgets" onClick={() => nav('/workshop/projects')} />
-            <Row label="Bookings" sub="Bays, hoist, tyre machine" onClick={() => nav('/workshop/bookings')} />
+            <Row label="Jobs" onClick={() => nav('/workshop/projects')} />
+            <Row label="Bookings" onClick={() => nav('/workshop/bookings')} />
           </Group>
 
-          <SectionTitle>Assets</SectionTitle>
+          <SectionTitle>Equipment</SectionTitle>
           <Group>
-            <Row label="Equipment" sub="Register, cost and service" onClick={() => nav('/workshop/equipment')} />
-            <Row label="Parts inventory" sub="Stock and consumables" onClick={() => nav('/workshop/parts')} />
-            <Row label="Maintenance" sub="Equipment service history" onClick={() => nav('/workshop/equipment')} />
+            <Row label="Equipment and maintenance" onClick={() => nav('/workshop/equipment')} />
+            <Row label="Parts" onClick={() => nav('/workshop/parts')} />
           </Group>
         </div>
       </Screen>

@@ -17,10 +17,9 @@ export function Merch() {
   return (
     <>
       <Screen onRefresh={() => void Promise.all([products.reload(), suppliers.reload()])}>
-        <Nav title="Merch" />
+        <Nav />
         <div className="screen-inner">
           <div className="large-title">Merch</div>
-          <p className="subtitle">Products, stock and what they make.</p>
 
           <div className="tiles">
             <Tile label="Stock at cost" value={money(stockValue)} note={`${units} units`} onClick={() => nav('/merch/products')} />
@@ -29,23 +28,21 @@ export function Merch() {
 
           <SectionTitle>Selling</SectionTitle>
           <Group>
-            <Row label="Products" sub="Price, cost, margin, stock" onClick={() => nav('/merch/products')} />
-            <Row label="Inventory" sub="By size and colour" onClick={() => nav('/merch/products')} />
-            <Row label="Orders" sub="Paid, packed, shipped" onClick={() => nav('/merch/orders')} />
-            <Row label="Preorders" sub="Confirmed quantities per size" onClick={() => nav('/merch/preorders')} />
+            <Row label="Products and inventory" onClick={() => nav('/merch/products')} />
+            <Row label="Orders and preorders" onClick={() => nav('/merch/orders')} />
+            <Row label="Collections and drops" onClick={() => nav('/merch/collections')} />
           </Group>
 
-          <SectionTitle>Making</SectionTitle>
+          <SectionTitle>Development</SectionTitle>
           <Group>
-            <Row label="Product ideas" sub="Concepts and votes" onClick={() => nav('/merch/ideas')} />
-            <Row label="Collections and drops" sub="Street Sweeper and others" onClick={() => nav('/merch/collections')} />
-            <Row label="Suppliers" sub="Quotes and lead times" onClick={() => nav('/merch/suppliers')} />
-            <Row label="Artwork" sub="Print files and versions" onClick={() => nav('/merch/artwork')} />
+            <Row label="Artwork" onClick={() => nav('/merch/artwork')} />
+            <Row label="Suppliers" onClick={() => nav('/merch/suppliers')} />
+            <Row label="Product ideas" onClick={() => nav('/merch/ideas')} />
           </Group>
 
           <SectionTitle>Money</SectionTitle>
           <Group>
-            <Row label="Merchandise financials" sub="Margin, break-even, profit" onClick={() => nav('/merch/financials')} />
+            <Row label="Financials" onClick={() => nav('/merch/financials')} />
           </Group>
         </div>
       </Screen>

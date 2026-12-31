@@ -111,6 +111,12 @@ export function Settings() {
             </>
           )}
 
+          <SectionTitle>Access</SectionTitle>
+          <Group>
+            <Row label="Permissions" value="By role" onClick={() => nav('/more/permissions')} />
+            <Row label="Audit log" onClick={() => nav('/more/audit')} />
+          </Group>
+
           <SectionTitle>Onboarding</SectionTitle>
           <Group>
             {checks.map((c) => (

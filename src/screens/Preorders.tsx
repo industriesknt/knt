@@ -13,10 +13,9 @@ export function Preorders() {
 
   return (
     <Screen onRefresh={() => void rows.reload()}>
-      <Nav title="Preorders" back={() => nav('/merch')} />
+      <Nav back={() => nav('/merch/orders')} />
       <div className="screen-inner">
         <div className="large-title">Preorders</div>
-        <p className="subtitle">What suppliers need to make, by size and colour.</p>
         {rows.loading && !rows.data && <Loading />}
         {Object.keys(grouped).length === 0 && !rows.loading && (
           <Group><Row label="Nothing preordered" sub="Orders awaiting payment or paid show up here" /></Group>

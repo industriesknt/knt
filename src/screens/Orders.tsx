@@ -88,7 +88,9 @@ export function Orders() {
         <Nav title="Orders" back={() => nav('/merch')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpen(true) }}>Add</button>} />
         <div className="screen-inner">
           <div className="large-title">Orders</div>
-          <p className="subtitle">One order per customer, with stock held when it is paid.</p>
+          <Group>
+            <Row label="Preorders" sub="What suppliers need to make, by size and colour" onClick={() => nav('/merch/preorders')} />
+          </Group>
           {orders.loading && !orders.data && <Loading />}
           {err && <div className="form-error">{err}</div>}
           <Group>

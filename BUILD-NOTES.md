@@ -1,3 +1,10 @@
+## v0.9.9.0 - navigation restructure, part 1: the three hubs
+
+- Workshop: the six bays are one "Bay Management" row showing how many are in use, instead of six rows repeating the same screen. Vehicles and storage sit in one section. Projects and jobs is now "Jobs". Equipment and maintenance is one row, because maintenance already lives inside equipment. Parts stays.
+- Merch: products and inventory are one row, orders and preorders are one row (with preorders reachable from inside Orders), and artwork, suppliers and product ideas are grouped under Development.
+- Settings now holds Permissions and the Audit log, so they are not sitting next to everyday links in More.
+- Removed the grey description under every menu row on Workshop, Merch and More, and the duplicated page heading on those three screens (the title was printed twice, once in the bar and once as the page heading).
+
 ## v0.9.8.0 - the + stops covering the last row
 
 - Every screen now leaves room at the bottom for the floating quick-add button, so the last row on a list (the clipped status pill on Weekly rent was this) is fully readable and tappable.

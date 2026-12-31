@@ -22,10 +22,9 @@ export function More() {
   return (
     <>
       <Screen onRefresh={() => void refresh()}>
-        <Nav title="More" />
+        <Nav />
         <div className="screen-inner">
           <div className="large-title">More</div>
-          <p className="subtitle">{settings?.business_name ?? 'KNT Industries'}</p>
 
           <SectionTitle>You</SectionTitle>
           <Group>
@@ -34,21 +33,19 @@ export function More() {
 
           <SectionTitle>Business</SectionTitle>
           <Group>
-            <Row label="Members" sub="Accounts, roles and contributions" onClick={() => nav('/more/members')} />
-            <Row label="Permissions" sub="What each role can do" onClick={() => nav('/more/permissions')} />
-            <Row label="Audit log" sub="Who changed what" onClick={() => nav('/more/audit')} />
-            <Row label="Tasks" sub="Shared, personal and approvals" onClick={() => nav('/tasks')} />
-            <Row label="Content" sub="Reels, hooks and performance" onClick={() => nav('/content')} />
-            <Row label="Events" sub="Track days, meets, filming" onClick={() => nav('/events')} />
-            <Row label="Documents" sub="Agreements, receipts, manuals" onClick={() => nav('/documents')} />
-            <Row label="Business planning" sub="Ideas and expansion" onClick={() => nav('/planning')} />
-            <Row label="Reporting" sub="CSV exports and printable summary" onClick={() => nav('/reports')} />
-            <Row label="Bank import" sub="Commonwealth Bank CSV" onClick={() => nav('/reports/import')} />
+            <Row label="Members" onClick={() => nav('/more/members')} />
+            <Row label="Tasks" onClick={() => nav('/tasks')} />
+            <Row label="Content" onClick={() => nav('/content')} />
+            <Row label="Events" onClick={() => nav('/events')} />
+            <Row label="Documents" onClick={() => nav('/documents')} />
+            <Row label="Planning" onClick={() => nav('/planning')} />
+            <Row label="Reporting" onClick={() => nav('/reports')} />
+            <Row label="Bank import" onClick={() => nav('/reports/import')} />
           </Group>
 
           <SectionTitle>App</SectionTitle>
           <Group>
-            <Row label="Settings" sub="Business name, brand colour, rent rules" onClick={() => nav('/settings')} />
+            <Row label="Settings" onClick={() => nav('/settings')} />
           </Group>
           <Group>
             <Row
@@ -56,7 +53,7 @@ export function More() {
               value={themeOptions.find((t) => t.value === choice)?.label}
               onClick={() => setThemeOpen(true)}
             />
-            <Row label="Brand accent" value={settings?.accent_colour ?? '—'} sub="Set in onboarding" />
+            <Row label="Brand accent" value={settings?.accent_colour ?? '—'} />
             <Row label="Notifications" sub="Overdue rent, bills, low stock" tag="S9" onClick={() => setPlan({ title: 'Notifications', stage: 'stage 9' })} />
             <Row label="Version" value={APP_VERSION} />
           </Group>
