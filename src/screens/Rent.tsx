@@ -33,7 +33,6 @@ export function Rent() {
     <>
       <Screen onRefresh={() => void Promise.all([people.reload(), obligations.reload()])}>
         <Nav
-          title="Weekly rent"
           back={() => nav('/finance')}
           right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setPayFor(undefined); setPayOpen(true) }}>Payment</button>}
         />
