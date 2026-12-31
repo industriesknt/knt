@@ -8,7 +8,9 @@ export function Home() {
   const { profile, refresh } = useAuth()
   const [plan, setPlan] = useState<{ title: string; stage: string } | null>(null)
 
-  const hour = new Date().getHours()
+  const hour = Number(
+    new Date().toLocaleString('en-US', { timeZone: 'Australia/Brisbane', hour: '2-digit', hour12: false }),
+  )
   const greeting = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening'
   const firstName = profile?.full_name?.split(' ')[0] ?? ''
 

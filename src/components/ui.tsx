@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 export function Nav({ title, back, right }: { title?: string; back?: () => void; right?: ReactNode }) {
   return (
@@ -18,19 +18,33 @@ export function Nav({ title, back, right }: { title?: string; back?: () => void;
 }
 
 export function Screen({ children, onRefresh }: { children: ReactNode; onRefresh?: () => void }) {
+  const [pull, setPull] = useState(0)
+  const startY = useRef<number | null>(null)
+
   return (
     <div
       className="screen"
       onTouchStart={(e) => {
         if (!onRefresh) return
-        const el = e.currentTarget
-        if (el.scrollTop <= 0) el.dataset.pullStart = String(e.touches[0].clientY)
+        if (e.currentTarget.scrollTop <= 0) startY.current = e.touches[0].clientY
+      }}
+      onTouchMove={(e) => {
+        if (!onRefresh || startY.current === null) return
+        const dy = e.touches[0].clientY - startY.current
+        if (dy > 0) setPull(Math.min(dy * 0.45, 64))
       }}
       onTouchEnd={() => {
         if (!onRefresh) return
-        onRefresh()
+        if (pull > 48) onRefresh()
+        setPull(0)
+        startY.current = null
       }}
     >
+      {onRefresh && (
+        <div className="ptr" style={{ height: pull }}>
+          <span>{pull > 48 ? 'Release to refresh' : 'Pull to refresh'}</span>
+        </div>
+      )}
       {children}
     </div>
   )
