@@ -426,7 +426,9 @@ export function Receipts() {
               {review.read_fields
                 ? review.read_fields.reader !== READER_ID
                   ? 'These fields were read by an earlier version of the reader. Tap Read the photo again, or add a closer photo, to redo them.'
-                  : `Read from ${photos.length > 1 ? `${photos.length} photos` : 'the photo'} (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
+                  : !review.amount_cents && !review.supplier && !review.occurred_on
+                    ? "Couldn't read this one. Add a closer photo of the same receipt, or type the details in - the photo is safely attached either way."
+                    : `Read from ${photos.length > 1 ? `${photos.length} photos` : 'the photo'} (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
                 : 'Not read from the photo. Type the details in.'}
             </div>
           </div>
