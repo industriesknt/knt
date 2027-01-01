@@ -487,6 +487,26 @@ export function Receipts() {
             >
               {saving ? 'Reading…' : 'Add a closer photo of the same receipt'}
             </button>
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button className="btn" style={{ minHeight: 34, fontSize: 15 }} disabled={saving} onClick={() => void sendReceipt(review)}>
+                Send it
+              </button>
+              <button
+                className="btn"
+                style={{ minHeight: 34, fontSize: 15 }}
+                disabled={saving}
+                onClick={async () => {
+                  try {
+                    const blob = await receiptBlob(review.storage_path)
+                    downloadBlob(blob, fileNameFor(review))
+                  } catch (e) {
+                    setErr(e instanceof Error ? e.message : String(e))
+                  }
+                }}
+              >
+                Save a copy
+              </button>
+            </div>
           </div>
         )}
         {review && (
