@@ -1,3 +1,9 @@
+## v0.10.5.0 - tap a receipt photo to see it full screen
+
+- Tapping a receipt's photo opens it full screen on a black background, with a Close button. Works from the check sheet and from a filed receipt's detail sheet, on any photo of the receipt (a multi-photo receipt shows each one).
+- The photo is fetched when it is opened, not kept in memory, so a pile of receipts does not fill the phone.
+- Receipts spacing: the two button rows are two equal columns now instead of a flex row the buttons could squeeze, and the first card has clear space under the tabs. The card was riding up over the "Filed" button because the tabs and the list were flush against each other.
+- The Tax drawer row moved below the list, so the tabs sit directly above the cards they switch between.
 ## v0.10.4.2 - receipts screen spacing
 
 - The two button rows at the top of Receipts are now two equal columns with the buttons held inside them, instead of a flex row the buttons could squeeze. On a narrow phone that squeeze was what let the first card ride up over the "Filed" button.

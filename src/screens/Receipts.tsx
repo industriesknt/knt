@@ -31,7 +31,7 @@ import {
   UndoBar,
 } from '../components/ui'
 
-function Thumb({ path, size = 56 }: { path: string; size?: number }) {
+function Thumb({ path, size = 56, onOpen }: { path: string; size?: number; onOpen?: () => void }) {
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
     let live = true
@@ -44,6 +44,8 @@ function Thumb({ path, size = 56 }: { path: string; size?: number }) {
   }, [path])
   return (
     <div
+      onClick={onOpen}
+      role={onOpen ? 'button' : undefined}
       style={{
         width: size,
         height: size,
@@ -55,6 +57,7 @@ function Thumb({ path, size = 56 }: { path: string; size?: number }) {
         placeItems: 'center',
         fontSize: 11,
         color: 'var(--text-3)',
+        cursor: onOpen ? 'zoom-in' : undefined,
       }}
     >
       {url ? <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '…'}
@@ -69,6 +72,63 @@ function cleanSupplier(v: string): string | null {
   if (t.length < 3 || t.length > 40) return null
   if (!/^[A-Za-z][A-Za-z &'.\-]*$/.test(t)) return null
   return t
+}
+
+// Tapping a receipt photo anywhere it appears opens it full screen: a receipt
+// is a small, dim photo of thermal paper and reading it needs the whole screen.
+function PhotoViewer({ path, onClose }: { path: string | null; onClose: () => void }) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!path) {
+      setUrl(null)
+      return
+    }
+    let live = true
+    void receiptUrl(path).then((u) => {
+      if (live) setUrl(u)
+    })
+    return () => {
+      live = false
+    }
+  }, [path])
+
+  if (!path) return null
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 60,
+        background: 'rgba(0,0,0,0.94)',
+        display: 'grid',
+        placeItems: 'center',
+        padding: 12,
+      }}
+    >
+      {url ? (
+        <img src={url} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 8 }} />
+      ) : (
+        <div style={{ color: '#fff', fontSize: 14 }}>Loading the photo…</div>
+      )}
+      <button
+        className="btn"
+        style={{
+          position: 'absolute',
+          top: 'calc(env(safe-area-inset-top, 0px) + 14px)',
+          right: 14,
+          width: 'auto',
+          minHeight: 36,
+          padding: '0 14px',
+          background: 'rgba(255,255,255,0.16)',
+          color: '#fff',
+        }}
+        onClick={onClose}
+      >
+        Close
+      </button>
+    </div>
+  )
 }
 
 function centsFromInput(v: string): number | null {
@@ -93,6 +153,7 @@ export function Receipts() {
 
   const [review, setReview] = useState<Receipt | null>(null)
   const [photos, setPhotos] = useState<ReceiptPhoto[]>([])
+  const [viewing, setViewing] = useState<string | null>(null)
   const extraRef = useRef<HTMLInputElement | null>(null)
   const [detail, setDetail] = useState<Receipt | null>(null)
   const [deleted, setDeleted] = useState<Receipt | null>(null)
@@ -385,6 +446,8 @@ export function Receipts() {
             </button>
           </div>
 
+          <div style={{ height: 12 }} />
+
           {loading && !rows.length && <Loading />}
           {!loading && rows.length === 0 && (
             <Group>
@@ -455,7 +518,12 @@ export function Receipts() {
           <div style={{ padding: '0 16px 12px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', width: 130 }}>
               {(photos.length ? photos : [{ id: 'first', receipt_id: review.id, storage_path: review.storage_path, position: 0, mime_type: null }]).map((ph) => (
-                <Thumb key={ph.id} path={ph.storage_path} size={photos.length > 1 ? 60 : 120} />
+                <Thumb
+                  key={ph.id}
+                  path={ph.storage_path}
+                  size={photos.length > 1 ? 60 : 120}
+                  onOpen={() => setViewing(ph.storage_path)}
+                />
               ))}
             </div>
             <div className="hint" style={{ flex: 1 }}>
@@ -548,7 +616,7 @@ export function Receipts() {
         {detail && (
           <>
             <div style={{ padding: '0 16px 12px' }}>
-              <Thumb path={detail.storage_path} size={200} />
+              <Thumb path={detail.storage_path} size={200} onOpen={() => setViewing(detail.storage_path)} />
             </div>
             <div className="group" style={{ margin: '0 16px' }}>
               <Row label="GST" value={detail.gst_cents != null ? money(detail.gst_cents) : '—'} />
@@ -582,6 +650,7 @@ export function Receipts() {
         )}
       </Sheet>
 
+      <PhotoViewer path={viewing} onClose={() => setViewing(null)} />
       {deleted && <UndoBar message="Receipt removed" onUndo={() => void undoDelete()} />}
     </>
   )
