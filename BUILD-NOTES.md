@@ -1,3 +1,10 @@
+## v0.11.0.0 - storage customers you can delete, put in a space, and link to the ledger
+
+- A storage customer or agreement can be deleted from the app. It asks first, keeps the record, and gives him an undo; undo puts back everything the delete took, including the agreements that went with a customer. Nothing is destroyed and nothing is hidden behind an admin screen.
+- Tap an agreement (or a customer, then one of their agreements) to say which bay or area they are in. The list shows every space with who is already in it, and a space takes one customer at a time. The area's own status follows, so the bay board and the ledger agree.
+- A customer can be linked to the person the weekly billing already knows. Linking does not copy anything: the weeks, payments and owing stay on the ledger, and the customer row shows what that person owes. Linking creates the storage agreements that bill their open rates.
+- Weeks still run Monday to Sunday. A tracking start that lands mid-week now snaps to that week's Monday instead of shifting the whole grid off Monday.
+- Deleting a customer leaves whatever they owe on the ledger; that money does not disappear with the record.
 ## v0.10.9.0 - a payment that covers days pays those days, including weeks not yet created
 
 - The covered days now create the weeks they hold before the money is put on them. Weeks only exist up to the current one, so a payment reaching past it used to count fewer weeks than the days held and leave the difference as credit while the covered weeks stayed unpaid. It now pays every week inside the days he chose.

@@ -37,7 +37,16 @@ export type Vehicle = {
   notes: string | null
 }
 
-export type StorageCustomer = { id: string; name: string; phone: string | null; email: string | null; notes: string | null; active: boolean }
+export type StorageCustomer = {
+  id: string
+  name: string
+  phone: string | null
+  email: string | null
+  notes: string | null
+  active: boolean
+  rent_person_id: string | null
+  deleted_at: string | null
+}
 
 export type StorageRow = {
   id: string
@@ -54,6 +63,8 @@ export type StorageRow = {
   start_date: string
   end_date: string | null
   active: boolean
+  rent_person_id: string | null
+  rent_agreement_id: string | null
 }
 
 function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -101,7 +112,41 @@ export async function saveArea(a: Partial<Area>): Promise<void> {
 }
 
 export async function listStorageCustomers(): Promise<StorageCustomer[]> {
-  return unwrap(await supabase.from('storage_customers').select('*').order('name')) as StorageCustomer[]
+  const rows = unwrap(await supabase.from('storage_customers').select('*').order('name')) as StorageCustomer[]
+  return rows.filter((c) => !c.deleted_at)
+}
+
+// Deleting a customer archives it and every agreement it holds, in one batch, so
+// undo can put back exactly what the delete took. Nothing is destroyed.
+export async function deleteStorageCustomer(id: string): Promise<{ batch: string; name: string; agreements: number }> {
+  const { data, error } = await supabase.rpc('knt_storage_delete_customer', { p_customer: id })
+  if (error) throw new Error(error.message)
+  return data as { batch: string; name: string; agreements: number }
+}
+
+export async function deleteStorageAgreement(id: string): Promise<{ batch: string; name: string; agreements: number }> {
+  const { data, error } = await supabase.rpc('knt_storage_delete_agreement', { p_agreement: id })
+  if (error) throw new Error(error.message)
+  return data as { batch: string; name: string; agreements: number }
+}
+
+export async function restoreStorageBatch(batch: string): Promise<void> {
+  const { error } = await supabase.rpc('knt_storage_restore_batch', { p_batch: batch })
+  if (error) throw new Error(error.message)
+}
+
+// Put an agreement in a space, or clear it. The area's own status follows.
+export async function setStorageSpace(agreementId: string, areaId: string | null): Promise<void> {
+  const { error } = await supabase.rpc('knt_storage_set_space', { p_agreement: agreementId, p_area: areaId })
+  if (error) throw new Error(error.message)
+}
+
+// Tie a storage customer to the person the rent engine bills, so the customer row
+// shows what they owe and payments land on their weeks.
+export async function linkStoragePerson(customerId: string, personId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('knt_storage_link_person', { p_customer: customerId, p_person: personId })
+  if (error) throw new Error(error.message)
+  return Number((data as { agreements_created?: number })?.agreements_created ?? 0)
 }
 
 export async function saveStorageCustomer(c: Partial<StorageCustomer>): Promise<void> {

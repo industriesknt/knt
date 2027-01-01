@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  listAreas, listStorage, listStorageCustomers, listVehicles, saveStorageAgreement, saveStorageCustomer, useData,
+  deleteStorageAgreement, deleteStorageCustomer, linkStoragePerson, listAreas, listStorage, listStorageCustomers,
+  listVehicles, restoreStorageBatch, saveStorageAgreement, saveStorageCustomer, setStorageSpace, useData,
+  type StorageCustomer, type StorageRow,
 } from '../lib/workshop'
+import { listRentPeople } from '../lib/rent'
 import { listAccounts, saveTransaction, todayIso } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, TextField, Tile } from '../components/ui'
+import {
+  FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, SwipeRow, TextField, Tile, UndoBar,
+} from '../components/ui'
 import { useAuth } from '../state/auth'
 
 export function Storage() {
@@ -19,6 +24,7 @@ export function Storage() {
   const vehicles = useData(listVehicles, [])
   const areas = useData(listAreas, [])
   const accounts = useData(listAccounts, [])
+  const rentPeople = useData(listRentPeople, [])
 
   const [openCustomer, setOpenCustomer] = useState(false)
   const [openAgreement, setOpenAgreement] = useState(false)
@@ -36,7 +42,19 @@ export function Storage() {
   const [rate, setRate] = useState('50')
   const [start, setStart] = useState(todayIso())
 
+  // A customer's own sheet: their agreements, where each one sits, and delete.
+  const [customerSheet, setCustomerSheet] = useState<StorageCustomer | null>(null)
+  const [spaceFor, setSpaceFor] = useState<StorageRow | null>(null)
+  const [linkFor, setLinkFor] = useState<StorageCustomer | null>(null)
+  const [confirm, setConfirm] = useState<{ kind: 'customer' | 'agreement'; id: string; name: string; agreements: number } | null>(null)
+  const [deleted, setDeleted] = useState<{ batch: string; message: string } | null>(null)
+  const undoTimer = useRef<number | null>(null)
+
   const weekly = (storage.data ?? []).filter((s) => s.active).reduce((sum, s) => sum + Number(s.rate_cents), 0)
+  const owingByPerson = new Map((rentPeople.data ?? []).map((p) => [p.person_id, p]))
+  const rowsFor = (customerId: string) => (storage.data ?? []).filter((s) => s.customer_id === customerId)
+  const occupantOf = (areaId: string) => (storage.data ?? []).find((s) => s.area_id === areaId && s.active)
+  const personFor = (c: StorageCustomer | null) => (c?.rent_person_id ? owingByPerson.get(c.rent_person_id) : undefined)
 
   const addCustomer = async () => {
     if (!cName.trim()) {
@@ -73,7 +91,7 @@ export function Storage() {
         start_date: start,
       })
       setOpenAgreement(false)
-      await storage.reload()
+      await Promise.all([storage.reload(), areas.reload()])
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
     } finally {
@@ -110,9 +128,76 @@ export function Storage() {
     }
   }
 
+  // Delete keeps the record and can be undone: the row is archived, not destroyed,
+  // and undo puts back everything the delete took in one go.
+  const doDelete = async () => {
+    if (!confirm) return
+    setBusy(true)
+    setErr(null)
+    try {
+      const res = confirm.kind === 'customer'
+        ? await deleteStorageCustomer(confirm.id)
+        : await deleteStorageAgreement(confirm.id)
+      setConfirm(null)
+      setCustomerSheet(null)
+      if (undoTimer.current) window.clearTimeout(undoTimer.current)
+      const message = res.agreements > 1
+        ? `Deleted ${res.name} and ${res.agreements} agreements`
+        : `Deleted ${res.name}`
+      setDeleted({ batch: res.batch, message })
+      undoTimer.current = window.setTimeout(() => setDeleted(null), 8000)
+      await Promise.all([storage.reload(), customers.reload(), areas.reload()])
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const undoDelete = async () => {
+    if (!deleted) return
+    const batch = deleted.batch
+    if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    setDeleted(null)
+    try {
+      await restoreStorageBatch(batch)
+      await Promise.all([storage.reload(), customers.reload(), areas.reload()])
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  const assignSpace = async (row: StorageRow, area: string | null) => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await setStorageSpace(row.id, area)
+      setSpaceFor(null)
+      await Promise.all([storage.reload(), areas.reload()])
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const linkPerson = async (customer: StorageCustomer, personId: string) => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await linkStoragePerson(customer.id, personId)
+      setLinkFor(null)
+      await Promise.all([customers.reload(), storage.reload(), rentPeople.reload()])
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <>
-      <Screen onRefresh={() => void Promise.all([storage.reload(), customers.reload(), accounts.reload()])}>
+      <Screen onRefresh={() => void Promise.all([storage.reload(), customers.reload(), accounts.reload(), rentPeople.reload()])}>
         <Nav back={() => nav('/workshop')} right={managesCustomers ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setErr(null); setOpenCustomer(true) }}>Customer</button> : undefined} />
         <div className="screen-inner">
           <div className="large-title">Vehicle storage</div>
@@ -129,18 +214,20 @@ export function Storage() {
           <SectionTitle>Agreements</SectionTitle>
           <Group>
             {(storage.data ?? []).map((s) => (
-              <Row
-                key={s.id}
-                label={s.customer_name || 'Storage customer'}
-                sub={[s.nickname || [s.make, s.model].filter(Boolean).join(' '), s.area_name, `from ${formatDay(s.start_date)}`].filter(Boolean).join(' · ')}
-                value={`${money(Number(s.rate_cents))}/wk`}
-                onClick={() => setPaying(s.id)}
-              />
+              <SwipeRow key={s.id} onDelete={() => setConfirm({ kind: 'agreement', id: s.id, name: `${s.customer_name} — ${s.area_name ?? 'no space'}`, agreements: 1 })}>
+                <Row
+                  label={s.customer_name || 'Storage customer'}
+                  sub={[s.nickname || [s.make, s.model].filter(Boolean).join(' '), s.area_name ?? 'No space yet', `from ${formatDay(s.start_date)}`].filter(Boolean).join(' · ')}
+                  value={`${money(Number(s.rate_cents))}/wk`}
+                  onClick={() => setSpaceFor(s)}
+                />
+              </SwipeRow>
             ))}
             {!(storage.data ?? []).length && !storage.loading && (
-              <Row label="No storage agreements" sub="Outside storage $50 a week, inside $100" onClick={() => { setErr(null); setOpenAgreement(true) }} />
+              <Row label="No storage agreements" sub="Outside storage $50 a week, inside $100 a week" onClick={() => { setErr(null); setOpenAgreement(true) }} />
             )}
           </Group>
+          <p className="hint">Tap an agreement to say which bay or area that customer is in. Swipe a row to delete it.</p>
 
           {managesCustomers && (
             <div style={{ padding: '16px 0 0' }}>
@@ -152,16 +239,27 @@ export function Storage() {
           <Group>
             {managesCustomers ? (
               <>
-                {(customers.data ?? []).map((c) => (
-                  <Row key={c.id} label={c.name} sub={[c.phone, c.email].filter(Boolean).join(' · ') || 'No contact details'} />
-                ))}
+                {(customers.data ?? []).map((c) => {
+                  const person = personFor(c)
+                  const rows = rowsFor(c.id)
+                  return (
+                    <SwipeRow key={c.id} onDelete={() => setConfirm({ kind: 'customer', id: c.id, name: c.name, agreements: rows.length })}>
+                      <Row
+                        label={c.name}
+                        sub={rows.length ? rows.map((r) => `${r.area_name ?? 'no space'} · ${money(Number(r.rate_cents))}/wk`).join(' · ') : [c.phone, c.email].filter(Boolean).join(' · ') || 'No contact details'}
+                        value={person ? `${money(Number(person.outstanding_cents))} owing` : undefined}
+                        onClick={() => setCustomerSheet(c)}
+                      />
+                    </SwipeRow>
+                  )
+                })}
                 {!(customers.data ?? []).length && <Row label="No customers yet" onClick={() => setOpenCustomer(true)} />}
               </>
             ) : (
               <Row label="Customer names are manager only" sub="Agreements and rates are visible, contact details are not" />
             )}
           </Group>
-          <p className="hint">Rates: outside storage $50 a week, inside storage $100 a week. Payments recorded here land in Finance as storage income.</p>
+          <p className="hint">Tap a customer to add an agreement, put them in a space, link them to the ledger, or delete them. Deleting can be undone.</p>
         </div>
       </Screen>
 
@@ -174,7 +272,7 @@ export function Storage() {
       <FormSheet open={openAgreement} onClose={() => setOpenAgreement(false)} title="Storage agreement" onSave={addAgreement} saving={busy} error={err}>
         <SelectField label="Customer" value={customerId} onChange={setCustomerId} options={[{ value: '', label: 'Choose customer' }, ...(customers.data ?? []).map((c) => ({ value: c.id, label: c.name }))]} />
         <SelectField label="Vehicle" value={vehicleId} onChange={setVehicleId} options={[{ value: '', label: 'No vehicle yet' }, ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle' }))]} />
-        <SelectField label="Where" value={areaId} onChange={setAreaId} options={[{ value: '', label: 'Not set' }, ...(areas.data ?? []).filter((a) => a.kind !== 'bay').map((a) => ({ value: a.id, label: a.name }))]} />
+        <SelectField label="Where" value={areaId} onChange={setAreaId} options={[{ value: '', label: 'No space yet' }, ...(areas.data ?? []).map((a) => ({ value: a.id, label: a.name }))]} />
         <TextField label="Weekly rate (AUD)" value={rate} onChange={setRate} inputMode="decimal" />
         <TextField label="Start date" value={start} onChange={setStart} type="date" />
       </FormSheet>
@@ -182,6 +280,97 @@ export function Storage() {
       <Sheet open={!!paying} onClose={() => setPaying(null)} title="Record a storage payment" sub="Goes into Finance as storage income.">
         <PaymentBody busy={busy} err={err} onSubmit={(amount) => paying && void recordPayment(paying, amount)} />
       </Sheet>
+
+      {/* A customer: their agreements, their space, the ledger, and delete. */}
+      <Sheet open={!!customerSheet} onClose={() => setCustomerSheet(null)} title={customerSheet?.name ?? 'Customer'} sub={[customerSheet?.phone, customerSheet?.email].filter(Boolean).join(' · ') || undefined}>
+        {customerSheet && (
+          <>
+            <Group>
+              {rowsFor(customerSheet.id).map((r) => (
+                <Row
+                  key={r.id}
+                  label={r.area_name ?? 'No space yet'}
+                  sub={`${money(Number(r.rate_cents))}/wk · from ${formatDay(r.start_date)}`}
+                  value={occupantOf(r.area_id ?? '') ? 'Change' : 'Choose'}
+                  onClick={() => setSpaceFor(r)}
+                />
+              ))}
+              {!rowsFor(customerSheet.id).length && <Row label="No agreement yet" sub="An agreement is what gives them a weekly rate" />}
+            </Group>
+            <div style={{ padding: '12px 16px 0', display: 'grid', gap: 10 }}>
+              <button className="btn" onClick={() => { setCustomerId(customerSheet.id); setErr(null); setCustomerSheet(null); setOpenAgreement(true) }}>Add an agreement</button>
+              <button className="btn" onClick={() => setLinkFor(customerSheet)}>
+                {customerSheet.rent_person_id ? 'Change ledger link' : 'Link to the ledger'}
+              </button>
+              <button className="btn danger" onClick={() => setConfirm({ kind: 'customer', id: customerSheet.id, name: customerSheet.name, agreements: rowsFor(customerSheet.id).length })}>
+                Delete customer
+              </button>
+            </div>
+            <p className="hint" style={{ padding: '10px 16px 0' }}>
+              Deleting keeps the record and can be undone. Anything they still owe stays on the ledger.
+            </p>
+          </>
+        )}
+      </Sheet>
+
+      {/* Which space. Every bay and area, with who is already in it. */}
+      <Sheet open={!!spaceFor} onClose={() => setSpaceFor(null)} title="Which space?" sub={spaceFor ? spaceFor.customer_name : undefined}>
+        <Group>
+          {(areas.data ?? []).filter((a) => a.active).map((a) => {
+            const taken = occupantOf(a.id)
+            const mine = spaceFor?.area_id === a.id
+            return (
+              <Row
+                key={a.id}
+                label={a.name}
+                sub={mine ? 'This customer' : taken ? taken.customer_name : 'Free'}
+                value={mine ? 'Here' : taken ? 'Taken' : 'Put here'}
+                onClick={() => spaceFor && !taken && void assignSpace(spaceFor, a.id)}
+              />
+            )
+          })}
+        </Group>
+        {spaceFor?.area_id && (
+          <div style={{ padding: '12px 16px 0' }}>
+            <button className="btn" onClick={() => spaceFor && void assignSpace(spaceFor, null)}>Take them out of a space</button>
+          </div>
+        )}
+        <p className="hint" style={{ padding: '10px 16px 0' }}>A space holds one customer at a time.</p>
+      </Sheet>
+
+      {/* Which ledger person this customer is, so their owing and payments match. */}
+      <Sheet open={!!linkFor} onClose={() => setLinkFor(null)} title="Link to the ledger" sub={linkFor?.name}>
+        <Group>
+          {(rentPeople.data ?? []).map((p) => (
+            <Row
+              key={p.person_id}
+              label={p.full_name}
+              sub={`${money(Number(p.outstanding_cents))} owing`}
+              value={linkFor?.rent_person_id === p.person_id ? 'Linked' : 'Link'}
+              onClick={() => linkFor && linkFor.rent_person_id !== p.person_id && void linkPerson(linkFor, p.person_id)}
+            />
+          ))}
+          {!(rentPeople.data ?? []).length && <Row label="Nobody on the ledger yet" />}
+        </Group>
+        <p className="hint" style={{ padding: '10px 16px 0' }}>
+          Linking makes this customer the same person the weekly billing already knows. Their weeks, payments and owing stay where they are.
+        </p>
+      </Sheet>
+
+      {/* The confirm before anything is deleted. */}
+      <Sheet open={!!confirm} onClose={() => setConfirm(null)} title="Delete this?" sub={confirm?.name}>
+        <p className="hint" style={{ padding: '0 16px' }}>
+          {confirm?.kind === 'customer' && confirm.agreements > 0
+            ? `This removes ${confirm.name} and their ${confirm.agreements === 1 ? 'agreement' : `${confirm.agreements} agreements`}. The record is kept and you can undo it.`
+            : `This removes ${confirm?.name}. The record is kept and you can undo it.`}
+        </p>
+        <div style={{ padding: '16px 16px 0', display: 'grid', gap: 10 }}>
+          <button className="btn danger" onClick={() => void doDelete()} disabled={busy}>{busy ? 'Deleting…' : 'Delete'}</button>
+          <button className="btn" onClick={() => setConfirm(null)}>Keep it</button>
+        </div>
+      </Sheet>
+
+      {deleted && <UndoBar message={deleted.message} onUndo={() => void undoDelete()} />}
     </>
   )
 }
