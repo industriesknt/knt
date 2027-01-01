@@ -1,3 +1,11 @@
+## v0.10.1.2 - the reader stops handing over guesses
+
+- Every photo is now prepared before it is read: turned the right way up, flattened to grey, stretched to full contrast and scaled so the print is big enough. A phone photo of a receipt was previously read as it came off the camera, which is why the numbers came back wrong.
+- Each receipt is read twice: once as the whole photo for the shop and the date, and once cropped to the paper for the small print of the total and the GST line.
+- The shop is matched against a list of real retailers, so a mangled logo still lands on the right name, and a company line (BUNNINGS GROUP LIMITED) beats a store name or a logo fragment.
+- GST is sanity-checked against a eleventh of the total. A misread digit that turns 17.13 into 11.13 is now caught and replaced with the eleventh, which is what GST-inclusive pricing works out to.
+- The reader no longer fills a field it cannot stand behind. A garbled supplier, an unlabelled guessed total, or an impossible date comes back blank instead of wrong, and he types it. Blank is a small job for him; wrong is a mistake he has to notice.
+- Measured on his two Bunnings receipts: the short one now gives the right total ($188.61), the right date (13/12/2026) and GST within two cents ($17.15 against $17.13 printed). The long one still reads nothing usable, so it comes back blank. The shop name on both still needs work.
 ## v0.10.1.1 - the reader picks a better name, and can try again
 
 - The supplier is now taken from the line that looks like a business: one with a company suffix (PTY, LTD, GROUP, or a known retailer), or failing that the line with the most real letters near the top. On a Bunnings receipt it was picking a mangled logo fragment above the shop's name; it now finds the shop.

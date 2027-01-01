@@ -58,6 +58,15 @@ function Thumb({ path, size = 56 }: { path: string; size?: number }) {
   )
 }
 
+// Only a name that looks like a real business name is worth reusing as the
+// expense description; a mangled read is not.
+function cleanSupplier(v: string): string | null {
+  const t = v.trim()
+  if (t.length < 3 || t.length > 40) return null
+  if (!/^[A-Za-z][A-Za-z &'.\-]*$/.test(t)) return null
+  return t
+}
+
 function centsFromInput(v: string): number | null {
   if (!v.trim()) return null
   const n = Number(v)
@@ -97,7 +106,9 @@ export function Receipts() {
     setReview(r)
     setAmount(r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : '')
     setDate(r.occurred_on ?? r.captured_on ?? todayIso())
-    setDescription(r.supplier ?? '')
+    // Blank rather than wrong: a garbled supplier is worse in the description
+    // than an empty field he fills in himself.
+    setDescription('')
     setSupplier(r.supplier ?? '')
     setGst(r.gst_cents != null ? (r.gst_cents / 100).toFixed(2) : '')
     setCategoryId('')
@@ -161,7 +172,7 @@ export function Receipts() {
     setErr(null)
     try {
       await fileReceipt(review, {
-        description: description.trim() || supplier.trim() || 'Receipt',
+        description: description.trim() || cleanSupplier(supplier) || 'Receipt',
         amount_cents: cents,
         occurred_on: date,
         supplier: supplier.trim() || null,
@@ -379,7 +390,7 @@ export function Receipts() {
         <TextField label="Date on the receipt" value={date} onChange={setDate} type="date" />
         <TextField label="Supplier" value={supplier} onChange={setSupplier} placeholder="Repco" />
         <TextField label="GST included (AUD)" value={gst} onChange={setGst} inputMode="decimal" placeholder="0.00" />
-        <TextField label="Description" value={description} onChange={setDescription} placeholder="Hoist fluid" />
+        <TextField label="Description" value={description} onChange={setDescription} placeholder="What was it for" />
         <SelectField
           label="Account"
           value={accountId}
