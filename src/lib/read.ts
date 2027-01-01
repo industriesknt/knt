@@ -278,33 +278,30 @@ function findTotal(lines: string[]): { value: number | null; labelled: boolean }
   return { value: all.length ? Math.max(...all) : null, labelled: false }
 }
 
-function findGst(lines: string[], total: number | null, text: string): number | null {
-  // The GST line is often the last one carrying a number, and on a Bunnings
-  // receipt it is printed as "GST INCLUDED" or "TOTAL GST 10%". Read the last
-  // number on the line, ignoring the 10% rate itself.
+function findGst(lines: string[]): number | null {
+  // A printed GST is kept exactly as printed. It is never replaced with a figure
+  // worked out from the total: a receipt can mix taxable and GST-free items, so
+  // the printed number is the only correct one. If nothing is legible, the GST
+  // stays blank for him to fill in - an invented figure that files itself is
+  // worse than an empty field.
   for (let i = lines.length - 1; i >= 0; i--) {
     const line = lines[i]
-    if (!/gst|goods and services|tax invoice|\btax\b/i.test(line)) continue
+    if (!/gst|goods and services/i.test(line)) continue
     const vals = moneyValues(line)
     if (!vals.length) continue
     const withCents = vals.filter((v) => v % 100 !== 0 || v !== 1000)
     const pick = withCents.length ? withCents[withCents.length - 1] : vals[vals.length - 1]
-    if (pick > 0) {
-      // One misread digit turns 17.13 into 11.13. On a GST-inclusive receipt
-      // the tax is about a eleventh of the total, so a value far from that is a
-      // misread and the eleventh is the safer answer.
-      if (total && total > 0) {
-        const expected = total / 11
-        if (Math.abs(pick - expected) > Math.max(200, total * 0.02)) return Math.round(expected)
-      }
-      return pick
-    }
+    if (pick > 0) return pick
   }
-  // No readable GST line. On a tax invoice where every price includes GST, the
-  // GST is a eleventh of the total, so that is a better answer than zero - and
-  // he can correct it. Only claimed when the receipt says it is a tax invoice.
-  if (total && total > 0 && /tax invoice/i.test(text)) return Math.round(total / 11)
   return null
+}
+
+// GST can legitimately be less than a eleventh of the total (GST-free items on
+// the same receipt) but not more, so a figure above a eleventh is the one case
+// worth flagging. Flagging never changes the number.
+export function gstLooksHigh(gst: number | null, total: number | null): boolean {
+  if (gst == null || total == null || total <= 0) return false
+  return gst > total / 11 + Math.max(200, total * 0.02)
 }
 
 export type ReadOutcome = { fields: ReadFields; confidence: 'high' | 'medium' | 'low' }
@@ -324,7 +321,7 @@ export function parseText(text: string): Parsed {
     supplier: findSupplier(lines),
     amount: total.value,
     labelled: total.labelled,
-    gst: findGst(lines, total.value, text),
+    gst: findGst(lines),
     date: findDate(text),
   }
 }
@@ -436,11 +433,6 @@ export function mergeReads(reads: PhotoRead[]): ReadOutcome {
 
   const read = { supplier: best.supplier, amount: best.amount, gst: best.gst, date: best.date }
   trustValues(read, best.amount != null)
-  // The GST must agree with a eleventh of the total, or it was misread.
-  if (best.gst != null && best.amount != null) {
-    const expected = best.amount / 11
-    if (Math.abs(best.gst - expected) > Math.max(200, best.amount * 0.02)) best.gst = Math.round(expected)
-  }
 
   const found = [read.supplier, read.amount, read.date].filter((v) => v != null).length
   const confidence: ReadOutcome['confidence'] = found >= 3 && best.gst != null ? 'high' : found >= 2 ? 'medium' : 'low'

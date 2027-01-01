@@ -1,3 +1,9 @@
+## v0.10.6.0 - GST is kept exactly as printed
+
+- The GST on the sheet is now the number printed on the receipt, untouched. It is never replaced with a figure worked out from the total, because a receipt can mix taxable and GST-free items and then the printed GST is legitimately less than a tenth of the total. Replacing it would overstate his GST credit.
+- If no GST line can be read, the field stays empty for him to fill in. Nothing is invented from the total.
+- A GST that reads higher than a tenth of the total is flagged on the sheet for him to check, and the number is left as it was read. A flag, not a rewrite.
+- Measured on a synthetic mixed receipt (total $100.00, $45 of it GST-free, printed GST $5.00): the sheet now offers $5.00, where the old code would have replaced it with $9.09.
 ## v0.10.5.3 - the photo and the row are separate taps
 
 - The photo button and the row button were nested, which made the whole row one button: tapping the photo opened the check sheet like everywhere else. They are two buttons side by side now, so the photo shows the photo and the rest of the row opens the sheet.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listAccounts, listCategories, todayIso, useData } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { READER_ID, readReceipt, readReceipts } from '../lib/read'
+import { READER_ID, gstLooksHigh, readReceipt, readReceipts } from '../lib/read'
 import { downloadBlob } from '../lib/export'
 import {
   addReceiptPhoto,
@@ -610,6 +610,11 @@ export function Receipts() {
         <TextField label="Date on the receipt" value={date} onChange={setDate} type="date" />
         <TextField label="Supplier" value={supplier} onChange={setSupplier} placeholder="Repco" />
         <TextField label="GST included (AUD)" value={gst} onChange={setGst} inputMode="decimal" placeholder="0.00" />
+        {gstLooksHigh(centsFromInput(gst), centsFromInput(amount)) && (
+          <div className="hint" style={{ padding: '0 16px 8px' }}>
+            The GST reads higher than a tenth of the total, which a receipt cannot be. Check it against the receipt.
+          </div>
+        )}
         <TextField label="Description" value={description} onChange={setDescription} placeholder="What was it for" />
         <SelectField
           label="Account"
