@@ -1,3 +1,7 @@
+## v0.10.5.3 - the photo and the row are separate taps
+
+- The photo button and the row button were nested, which made the whole row one button: tapping the photo opened the check sheet like everywhere else. They are two buttons side by side now, so the photo shows the photo and the rest of the row opens the sheet.
+- Nothing else changed.
 ## v0.10.5.2 - tap the photo in the list, not just inside the sheet
 
 - In the To sort and Filed lists, tapping the small photo of a receipt now opens that photo full screen. Tapping anywhere else on the row still opens the check sheet, so nothing about filing changed.

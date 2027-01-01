@@ -467,33 +467,46 @@ export function Receipts() {
             <Group>
               {rows.map((r) => (
                 <SwipeRow key={r.id} onDelete={() => void remove(r)}>
-                  <button
-                    onClick={() => (tab === 'to_sort' ? openReview(r) : setDetail(r))}
-                    style={{
-                      display: 'flex',
-                      gap: 12,
-                      alignItems: 'center',
-                      width: '100%',
-                      background: 'none',
-                      border: 'none',
-                      padding: '10px 14px',
-                      textAlign: 'left',
-                      color: 'inherit',
-                      font: 'inherit',
-                    }}
-                  >
-                    <Thumb path={r.storage_path} onOpen={() => setViewing(r.storage_path)} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {r.supplier || (tab === 'to_sort' ? 'Unread receipt' : 'Receipt')}
+                  {/* The photo and the row are separate buttons: tapping the
+                      photo shows the photo, tapping the rest opens the check
+                      sheet. Nesting one inside the other made both do the same
+                      thing. */}
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 14px' }}>
+                    <button
+                      onClick={() => setViewing(r.storage_path)}
+                      aria-label="View the receipt photo"
+                      style={{ padding: 0, border: 0, background: 'none', flex: '0 0 auto', lineHeight: 0 }}
+                    >
+                      <Thumb path={r.storage_path} />
+                    </button>
+                    <button
+                      onClick={() => (tab === 'to_sort' ? openReview(r) : setDetail(r))}
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        display: 'flex',
+                        gap: 12,
+                        alignItems: 'center',
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        textAlign: 'left',
+                        color: 'inherit',
+                        font: 'inherit',
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {r.supplier || (tab === 'to_sort' ? 'Unread receipt' : 'Receipt')}
+                        </div>
+                        <div style={{ fontSize: 13, color: 'var(--text-3)' }}>
+                          {formatDay(r.occurred_on ?? r.captured_on)}
+                          {r.status === 'to_sort' ? ' · waiting' : ''}
+                        </div>
                       </div>
-                      <div style={{ fontSize: 13, color: 'var(--text-3)' }}>
-                        {formatDay(r.occurred_on ?? r.captured_on)}
-                        {r.status === 'to_sort' ? ' · waiting' : ''}
-                      </div>
-                    </div>
-                    <div style={{ fontWeight: 600 }}>{r.amount_cents != null ? money(r.amount_cents) : '—'}</div>
-                  </button>
+                      <div style={{ fontWeight: 600 }}>{r.amount_cents != null ? money(r.amount_cents) : '—'}</div>
+                    </button>
+                  </div>
                 </SwipeRow>
               ))}
             </Group>
