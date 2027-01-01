@@ -46,6 +46,7 @@ function Thumb({ path, size = 56, onOpen }: { path: string; size?: number; onOpe
     <div
       onClick={onOpen}
       role={onOpen ? 'button' : undefined}
+      aria-label={onOpen ? 'View the receipt photo' : undefined}
       style={{
         width: size,
         height: size,
