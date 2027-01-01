@@ -1,3 +1,10 @@
+## v0.10.1.0 - receipts stage 2: it reads the receipt for you
+
+- Adding a receipt now reads it on the phone and opens the check sheet already filled in: supplier, amount, the date on the receipt and the GST where it can find them. He checks and corrects, then files it. Nothing files itself.
+- The reading happens on the device, not on a server: the photo never leaves the phone and there is no per-receipt cost. The language data and the reader itself are served from the app, so it works offline after the first read and depends on nobody else's service.
+- The first read downloads about 12MB of reader and language data. That is once per device, and it is deliberately not precached, so the app itself stays small.
+- Honest on accuracy: totals and dates are usually right, supplier names and GST lines are patchier on thermal receipts. The sheet says what was read and how confident it is, and every field stays editable. If a read fails the photo still lands in the pile and he types it.
+- What was read is kept on the receipt row (read_fields), so a filed expense can always be traced back to what the reader said versus what he corrected.
 ## v0.10.0.0 - receipts, stage 1: the pile
 
 - Finance has a Receipts screen. Take a photo or upload one and it lands in a "To sort" pile instead of going straight into the books. Photos go to a private bucket, readable only by roles with finance access.

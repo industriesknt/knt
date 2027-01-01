@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listAccounts, listCategories, todayIso, useData } from '../lib/api'
 import { formatDay, money } from '../lib/format'
+import { readReceipt } from '../lib/read'
 import {
   deleteReceipt,
   fileReceipt,
@@ -108,17 +109,40 @@ export function Receipts() {
     if (!files || files.length === 0) return
     setErr(null)
     const list = Array.from(files)
+    let last: Receipt | null = null
     for (let i = 0; i < list.length; i++) {
-      setBusy(list.length > 1 ? `Adding ${i + 1} of ${list.length}` : 'Adding the receipt')
+      const step = list.length > 1 ? `Adding ${i + 1} of ${list.length}` : 'Adding the receipt'
+      setBusy(step)
+      let row: Receipt | null = null
       try {
-        await uploadReceipt(list[i])
+        row = await uploadReceipt(list[i])
       } catch (e) {
         setErr(e instanceof Error ? e.message : String(e))
+        continue
+      }
+      // The photo is already safely in the pile. Reading it is a convenience:
+      // if the read fails he types the details, and the receipt is not lost.
+      setBusy('Reading it… the first one takes a moment')
+      try {
+        const { fields } = await readReceipt(list[i], (p) => setBusy(`Reading it… ${Math.round(p * 100)}%`))
+        const patch = {
+          read_fields: fields,
+          supplier: fields.supplier ?? null,
+          amount_cents: fields.amount_cents ?? null,
+          gst_cents: fields.gst_cents ?? null,
+          occurred_on: fields.occurred_on ?? null,
+        }
+        await updateReceipt(row.id, patch)
+        last = { ...row, ...patch }
+      } catch {
+        setErr('That one could not be read. It is in the pile - open it and type the details.')
+        last = null
       }
     }
     setBusy(null)
     await pile.reload()
     setTab('to_sort')
+    if (list.length === 1 && last) openReview(last)
   }
 
   const save = async () => {
@@ -307,8 +331,13 @@ export function Receipts() {
         saveLabel="File as expense"
       >
         {review && (
-          <div style={{ padding: '0 16px 12px' }}>
+          <div style={{ padding: '0 16px 12px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <Thumb path={review.storage_path} size={120} />
+            <div className="hint" style={{ flex: 1 }}>
+              {review.read_fields
+                ? `Read from the photo (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
+                : 'Not read from the photo. Type the details in.'}
+            </div>
           </div>
         )}
         <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" />
