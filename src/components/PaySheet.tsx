@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listObligations, recordRentPayment, type RentPerson } from '../lib/rent'
 import { listAccounts, todayIso, useData } from '../lib/api'
-import { addDays, dmy, formatDate, money, parseDmy } from '../lib/format'
+import { addDays, formatDate, money } from '../lib/format'
 import { FormSheet, SelectField, TextField } from './ui'
 
 export function PaySheet({
@@ -21,7 +21,7 @@ export function PaySheet({
   const [personId, setPersonId] = useState(defaultPersonId ?? '')
   const [amount, setAmount] = useState('')
   const [accountId, setAccountId] = useState('')
-  const [dateText, setDateText] = useState(() => dmy(todayIso()))
+  const [date, setDate] = useState(() => todayIso())
   const [method, setMethod] = useState('bank')
   const [reference, setReference] = useState('')
   const [notes, setNotes] = useState('')
@@ -43,10 +43,9 @@ export function PaySheet({
   // A payment can be told which days it covers. Those weeks are paid first, in
   // week order; anything left over still goes to the oldest unpaid week, which
   // is what a payment with no dates does.
-  const dateIso = parseDmy(dateText)
-  const fromIso = parseDmy(coverFrom)
-  const toIso = parseDmy(coverTo)
-  const coverFilled = coverFrom.trim() !== '' || coverTo.trim() !== ''
+  const fromIso = coverFrom || null
+  const toIso = coverTo || null
+  const coverFilled = coverFrom !== '' || coverTo !== ''
   const coverDatesOk = !coverFilled || (fromIso !== null && toIso !== null && fromIso <= toIso)
   const covered = fromIso && toIso
     ? (obligations.data ?? [])
@@ -74,10 +73,6 @@ export function PaySheet({
       setErr('Choose who paid and how much.')
       return
     }
-    if (dateIso === null) {
-      setErr('The received date goes in as dd/mm/yyyy.')
-      return
-    }
     if (!coverDatesOk) {
       setErr('The covered days go in as dd/mm/yyyy, with the first day before the last.')
       return
@@ -88,7 +83,7 @@ export function PaySheet({
       await recordRentPayment({
         personId: pid,
         amountCents: Math.round(Number(amount) * 100),
-        receivedOn: dateIso ?? todayIso(),
+        receivedOn: date || todayIso(),
         accountId: accountId || null,
         method,
         reference: reference.trim() || undefined,
@@ -100,7 +95,7 @@ export function PaySheet({
       setNotes('')
       setCoverFrom('')
       setCoverTo('')
-      setDateText(dmy(todayIso()))
+      setDate(todayIso())
       await onSaved()
       onClose()
     } catch (e) {
@@ -111,7 +106,7 @@ export function PaySheet({
   }
 
   // Who paid and how much are the only things a payment cannot do without.
-  const ready = Boolean(pid) && Number(amount) > 0 && coverDatesOk && dateIso !== null
+  const ready = Boolean(pid) && Number(amount) > 0 && coverDatesOk && date !== ''
 
   return (
     <FormSheet
@@ -131,13 +126,13 @@ export function PaySheet({
         options={[{ value: '', label: 'Choose person' }, ...people.map((p) => ({ value: p.person_id, label: p.full_name }))]}
       />
       <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="250.00" />
-      <TextField label="Covers from" value={coverFrom} onChange={setCoverFrom} inputMode="numeric" placeholder="dd/mm/yyyy" />
-      <TextField label="Covers to" value={coverTo} onChange={setCoverTo} inputMode="numeric" placeholder="dd/mm/yyyy" />
+      <TextField label="Covers from" value={coverFrom} onChange={setCoverFrom} type="date" />
+      <TextField label="Covers to" value={coverTo} onChange={setCoverTo} type="date" />
       <div className="hint" style={{ padding: '2px 16px 8px' }}>
         {!coverFilled
           ? 'Leave the two covered days empty and the money goes to the oldest unpaid week first.'
           : !coverDatesOk
-            ? 'Days go in as dd/mm/yyyy, first day then last day.'
+            ? 'Pick the first covered day and the last covered day, in that order.'
             : covered.length === 0
               ? `No rent week falls inside ${formatDate(fromIso)} to ${formatDate(toIso)}.`
               : coveredUnpaid === 0
@@ -147,7 +142,7 @@ export function PaySheet({
                     ? 'This payment covers all of it.'
                     : `This payment covers ${money(Math.round(Number(amount || 0) * 100))} of it, starting at the first week.`)}
       </div>
-      <TextField label="Date received" value={dateText} onChange={setDateText} inputMode="numeric" placeholder="dd/mm/yyyy" />
+      <TextField label="Date received" value={date} onChange={setDate} type="date" />
       <SelectField
         label="Paid into"
         value={accountId}

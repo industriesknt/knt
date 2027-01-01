@@ -277,6 +277,12 @@ html[data-theme='dark'] .btn.primary.ready { background: #ffffff; color: #0b0b0c
 .field { padding: 12px 16px; }
 .field-label { font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
 .field input { font-size: 17px; padding: 2px 0; }
+/* A date field opens the phone's own calendar. Tell the browser which way round
+   the app is so the calendar it draws matches, instead of arriving white on a
+   black sheet. */
+html[data-theme='dark'] input[type='date'] { color-scheme: dark; }
+html[data-theme='light'] input[type='date'] { color-scheme: light; }
+input[type='date']::-webkit-calendar-picker-indicator { opacity: 0.55; }
 
 .form-error {
   color: var(--red);
