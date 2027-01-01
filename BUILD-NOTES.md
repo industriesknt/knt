@@ -1,3 +1,8 @@
+## v0.10.7.0 - removing a receipt reverses its expense
+
+- Removing a filed receipt now reverses the expense it created, in the same action. His rule: if a charge is reversed, it is reversed. The button says so, and a line under it says the expense comes off the books with the receipt.
+- Nothing is destroyed: the receipt is archived rather than deleted, and the expense is archived the same way every other transaction is, so the undo bar puts both back exactly as they were.
+- Removing a receipt that was never filed just takes it out of the pile; there is no expense to reverse.
 ## v0.10.6.0 - GST is kept exactly as printed
 
 - The GST on the sheet is now the number printed on the receipt, untouched. It is never replaced with a figure worked out from the total, because a receipt can mix taxable and GST-free items and then the printed GST is legitimately less than a tenth of the total. Replacing it would overstate his GST credit.

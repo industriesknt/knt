@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { listAccounts, listCategories, todayIso, useData } from '../lib/api'
+import { deleteTransaction, listAccounts, listCategories, restoreTransaction, todayIso, useData } from '../lib/api'
 import { formatDay, money } from '../lib/format'
 import { READER_ID, gstLooksHigh, readReceipt, readReceipts } from '../lib/read'
 import { downloadBlob } from '../lib/export'
 import {
   addReceiptPhoto,
-  deleteReceipt,
   fileReceipt,
   listReceiptPhotos,
   receiptBlob,
@@ -301,15 +300,21 @@ export function Receipts() {
     }
   }
 
+  // Removing a receipt removes what it caused. If it was filed, the expense it
+  // created is reversed in the same action - his rule: if a charge is reversed
+  // it is reversed. Nothing is destroyed: the receipt is archived and the
+  // expense is archived, and the undo bar puts both back.
   const remove = async (r: Receipt) => {
     try {
-      await deleteReceipt(r)
+      if (r.transaction_id) await deleteTransaction(r.transaction_id)
+      await updateReceipt(r.id, { status: 'archived' })
       setDetail(null)
       if (undoTimer.current) window.clearTimeout(undoTimer.current)
       setDeleted(r)
       undoTimer.current = window.setTimeout(() => setDeleted(null), 8000)
       await pile.reload()
       await filed.reload()
+      await accounts.reload()
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
     }
@@ -345,13 +350,16 @@ export function Receipts() {
   const undoDelete = async () => {
     if (!deleted) return
     if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    const r = deleted
     setDeleted(null)
     try {
-      await updateReceipt(deleted.id, { status: 'to_sort' })
+      if (r.transaction_id) await restoreTransaction(r.transaction_id)
+      await updateReceipt(r.id, { status: r.status === 'filed' ? 'filed' : 'to_sort' })
       await pile.reload()
-    } catch {
-      // The photo itself was removed with the row; the entry comes back as a
-      // placeholder rather than pretending the image is still there.
+      await filed.reload()
+      await accounts.reload()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
     }
   }
 
@@ -667,8 +675,14 @@ export function Receipts() {
             </div>
             <div style={{ padding: '10px 16px 0' }}>
               <button className="btn danger" onClick={() => void remove(detail)}>
-                Remove this receipt
+                {detail.transaction_id ? 'Remove this receipt and reverse the expense' : 'Remove this receipt'}
               </button>
+              {detail.transaction_id && (
+                <p className="hint" style={{ padding: '8px 0 0' }}>
+                  The expense it created comes off the books with it. You get a few seconds to undo, and the books go back to
+                  how they were.
+                </p>
+              )}
             </div>
           </>
         )}
