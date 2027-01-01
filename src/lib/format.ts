@@ -81,3 +81,28 @@ export function weekRangeLabel(mondayIso: string): string {
   const bStr = b.toLocaleDateString('en-AU', sameMonth ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' })
   return `${aStr} – ${bStr} ${b.getFullYear()}`
 }
+
+/**
+ * Reads a date written dd/mm/yyyy, the way he writes them. Returns YYYY-MM-DD,
+ * or null if it is not a real date. Text fields, never the device's date
+ * picker: the picker follows the phone's locale and shows month first.
+ */
+export function parseDmy(text: string): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim())
+  if (!m) return null
+  const day = Number(m[1])
+  const month = Number(m[2])
+  const year = Number(m[3])
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null
+  const d = new Date(year, month - 1, day)
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/** The same date written back out as dd/mm/yyyy. */
+export function dmy(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const [y, m, d] = iso.slice(0, 10).split('-')
+  if (!y || !m || !d) return ''
+  return `${d}/${m}/${y}`
+}

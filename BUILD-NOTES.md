@@ -1,6 +1,9 @@
 ## v0.10.8.0 - purchase approvals load again, and a save button that shows it is ready
 
 - Purchase approvals was failing with "Could not find a relationship between 'purchases' and 'v_purchase_votes'". The page asked the database for the vote counts inside the purchases query, which only works while the server can guess a link between the two - and it cannot for a grouped view, so the page died the moment the database's schema cache was rebuilt (it was rebuilt today by the privacy migration). The counts are now a second plain read joined in the app, so the list loads and the approval flow itself is untouched: proposing, voting, approving and rejecting all still go through the same calls.
+- Quick rent payment now asks which days the payment covers: Covers from and Covers to, dd/mm/yyyy, with the date received underneath. The weeks inside that period are paid first, in week order; anything left over still goes to the oldest unpaid week, so money is never stranded. A line under the fields says what the period holds before he records anything: how many weeks, how much is unpaid, and whether this payment covers all of it or only the start.
+- Leaving the covered days empty keeps the old behaviour exactly: oldest unpaid week first.
+- The date received is a dd/mm/yyyy text field now, not the phone's date picker, so it cannot flip to month first.
 - Finance's MONEY list drops Overview, Weekly rent and Accounts. The pages and their data are untouched and still open by their own addresses; rent is still reached from Home and Quick add, and accounts from Home and setup. Overview is now reached by nothing in the app.
 - The rent payment sheet's Record payment button now says whether it can go: it sits dim while who paid or the amount is still empty, and turns white the moment both are in. Nothing about what it records changed.
 
