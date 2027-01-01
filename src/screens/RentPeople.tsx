@@ -11,7 +11,7 @@ export function RentPeople() {
       <Nav back={() => nav('/finance/rent')} />
       <div className="screen-inner">
         <div className="large-title">People</div>
-        <p className="subtitle">Everyone with a rent agreement.</p>
+        <p className="subtitle">Every storage customer with an agreement.</p>
         {people.loading && !people.data && <Loading />}
         <Group>
           {(people.data ?? []).map((p) => (

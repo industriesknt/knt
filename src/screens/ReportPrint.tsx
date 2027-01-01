@@ -44,7 +44,7 @@ export function ReportPrint() {
               ['Money out this month', money(expenses)],
               ['Net this month', money(income - expenses)],
               ['Rent collected to date', money(rentCollected)],
-              ['Rent outstanding', money(rentOutstanding)],
+              ['Storage outstanding', money(rentOutstanding)],
               ['Storage income per week', money(storageWeekly)],
               ['Merch revenue', money(Number(merch.data?.revenue_cents ?? 0))],
               ['Merch net profit', money(Number(merch.data?.net_profit_cents ?? 0))],

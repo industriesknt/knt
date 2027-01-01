@@ -7,7 +7,7 @@ type Item = { label: string; sub: string; to: string; area: string }
 // The + does the obvious thing for the screen you are on, and offers everything
 // else underneath. Area is matched against the route.
 const items: Item[] = [
-  { label: 'Rent payment', sub: 'Money in from a member', to: '/finance/rent', area: 'finance' },
+  { label: 'Storage payment', sub: 'Money in from a customer', to: '/finance/rent', area: 'finance' },
   { label: 'Expense', sub: 'Something KNT paid for', to: '/finance/expenses', area: 'finance' },
   { label: 'Money in or out', sub: 'Any other transaction', to: '/finance/transactions', area: 'finance' },
   { label: 'Vehicle', sub: 'Add a car to the register', to: '/workshop/vehicles', area: 'workshop' },

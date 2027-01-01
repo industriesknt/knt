@@ -136,7 +136,7 @@ export function PaySheet({
     <FormSheet
       open={open}
       onClose={onClose}
-      title="Record a rent payment"
+      title="Record a storage payment"
       onSave={save}
       saving={saving}
       error={err}
@@ -158,7 +158,7 @@ export function PaySheet({
           : !coverDatesOk
             ? 'Pick the first covered day and the last covered day, in that order.'
             : covered.length === 0
-              ? `No rent week falls inside ${formatDate(fromIso)} to ${formatDate(toIso)}.`
+              ? `No storage week falls inside ${formatDate(fromIso)} to ${formatDate(toIso)}.`
               : coveredUnpaid === 0
                 ? `${covered.length} week${covered.length === 1 ? '' : 's'} from ${formatDate(fromIso)} to ${formatDate(toIso)} are already paid - the money will go to the oldest unpaid week instead.`
                 : `${covered.length} week${covered.length === 1 ? '' : 's'} from ${formatDate(fromIso)} to ${formatDate(toIso)}, ${money(coveredUnpaid)} unpaid. ` +

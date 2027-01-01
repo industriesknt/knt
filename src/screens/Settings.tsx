@@ -96,7 +96,7 @@ export function Settings() {
                 <Row label="Purchase approvals" value={`${settings.data.approval_threshold} approvals`} />
               </Group>
 
-              <SectionTitle>Rent rules</SectionTitle>
+              <SectionTitle>Storage rules</SectionTitle>
               <Group>
                 <Row label="Due day" value={['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][Math.max(0, Math.min(6, settings.data.rent_due_weekday - 1))]} />
                 <Row label="Grace period" value={`${settings.data.rent_grace_days} days`} />
@@ -148,7 +148,7 @@ export function Settings() {
         </label>
         <TextField label="Approvals needed for a purchase" value={threshold} onChange={setThreshold} inputMode="numeric" />
         <SelectField
-          label="Rent due day"
+          label="Storage due day"
           value={dueDay}
           onChange={setDueDay}
           options={[
@@ -162,7 +162,7 @@ export function Settings() {
           ]}
         />
         <TextField label="Grace days before overdue" value={grace} onChange={setGrace} inputMode="numeric" />
-        <TextField label="Rent tracking starts" value={trackingStart} onChange={setTrackingStart} type="date" />
+        <TextField label="Storage tracking starts" value={trackingStart} onChange={setTrackingStart} type="date" />
       </FormSheet>
     </>
   )

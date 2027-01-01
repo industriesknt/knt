@@ -69,8 +69,8 @@ export function Home() {
         <div className="tiles">
           <Tile label="Bank balance" value={money(balance)} note={(accounts.data ?? []).length ? `${(accounts.data ?? []).length} account${(accounts.data ?? []).length === 1 ? '' : 's'}` : 'No accounts yet'} onClick={() => nav('/finance/accounts')} />
           <Tile label="Available to spend" value={money(available)} note="After savings and bills" onClick={() => nav('/finance/overview')} />
-          <Tile label="Rent outstanding" value={money(rentOutstanding)} note="All members" onClick={() => nav('/finance/rent')} />
-          <Tile label="Expected this week" value={money(rentExpected)} note="Rent due" onClick={() => nav('/finance/rent')} />
+          <Tile label="Storage outstanding" value={money(rentOutstanding)} note="All members" onClick={() => nav('/finance/rent')} />
+          <Tile label="Expected this week" value={money(rentExpected)} note="Storage due" onClick={() => nav('/finance/rent')} />
         </div>
 
         {weekRows.length > 0 && (

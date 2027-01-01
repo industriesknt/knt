@@ -37,7 +37,7 @@ export function Rent() {
           right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => { setPayFor(undefined); setPayOpen(true) }}>Payment</button>}
         />
         <div className="screen-inner">
-          <div className="large-title">Weekly rent</div>
+          <div className="large-title">Storage ledger</div>
           <p className="subtitle">Monday to Sunday, Brisbane time.</p>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -96,7 +96,7 @@ export function Rent() {
               />
             ))}
             {!rows.length && !obligations.loading && (
-              <Row label="No obligations this week" sub="Rent tracking starts 28 Dec 2026" />
+              <Row label="Nothing billed this week" sub="Weeks start Monday. Pick another week above." />
             )}
           </Group>
 

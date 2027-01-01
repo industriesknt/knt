@@ -30,7 +30,7 @@ export function RentTable() {
         <Nav back={() => nav('/finance/rent')} />
         <div className="screen-inner">
           <div className="large-title">Rent table</div>
-          <p className="subtitle">Every week, every person. Tap a cell to record a payment.</p>
+          <p className="subtitle">Every week, every customer. Tap a cell to record a payment.</p>
           {obligations.loading && !obligations.data && <Loading />}
           <div style={{ overflowX: 'auto', border: '0.5px solid var(--sep)', borderRadius: 12, background: 'var(--bg-grouped)' }}>
             <table style={{ borderCollapse: 'separate', borderSpacing: 0, fontSize: 13, minWidth: 120 + peopleSorted.length * 92 }}>
@@ -84,7 +84,7 @@ export function RentTable() {
                 {!weeks.length && (
                   <tr>
                     <td colSpan={peopleSorted.length + 2} style={{ padding: 18, textAlign: 'center', color: 'var(--text-2)' }}>
-                      No weeks yet. Rent tracking starts 28 Dec 2026.
+                      No weeks yet.
                     </td>
                   </tr>
                 )}

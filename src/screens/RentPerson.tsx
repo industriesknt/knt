@@ -19,7 +19,7 @@ export function RentPerson() {
   const unpaid = (obligations.data ?? []).filter((o) => Number(o.remaining_cents) > 0 && o.status !== 'exempt')
 
   const summary = () => {
-    const lines = [`${person?.full_name ?? 'Rent'} owes ${money(Number(person?.outstanding_cents ?? 0))}`]
+    const lines = [`${person?.full_name ?? 'Customer'} owes ${money(Number(person?.outstanding_cents ?? 0))}`]
     if (unpaid.length) {
       lines.push('Unpaid weeks:')
       unpaid.forEach((o) => lines.push(`  Week of ${formatDay(o.week_start)}: ${money(Number(o.remaining_cents))} remaining of ${money(Number(o.amount_due_cents))}`))
@@ -53,7 +53,7 @@ export function RentPerson() {
         <Nav back={() => nav('/finance/rent')} right={<button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={() => setPayOpen(true)}>Payment</button>} />
         <div className="screen-inner">
           <div className="large-title">{person?.full_name ?? 'Person'}</div>
-          <p className="subtitle">Full rent history.</p>
+          <p className="subtitle">Full storage history.</p>
           {(people.loading || obligations.loading) && !person && <Loading />}
           <div className="tiles">
             <Tile label="Outstanding" value={money(Number(person?.outstanding_cents ?? 0))} note="All weeks" />

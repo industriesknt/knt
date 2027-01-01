@@ -1,3 +1,8 @@
+## v0.11.1.0 - the app says storage, not rent
+
+- The words follow the thing he actually does. Home reads Storage outstanding and Storage due; Finance's button and the quick add say Record storage payment; the weekly screen is the Storage ledger; people are customers; settings are Storage rules and the first billed week.
+- The stale "Rent tracking starts 28 Dec 2026" line is gone. Weeks run Monday to Sunday and the first billed week is the one the settings name.
+- A voided week no longer appears as money owed anywhere, so the app cannot show "$0.00 owing" next to "$450.00 expected" again.
 ## v0.11.0.0 - storage customers you can delete, put in a space, and link to the ledger
 
 - A storage customer or agreement can be deleted from the app. It asks first, keeps the record, and gives him an undo; undo puts back everything the delete took, including the agreements that went with a customer. Nothing is destroyed and nothing is hidden behind an admin screen.

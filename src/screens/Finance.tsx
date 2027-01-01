@@ -22,7 +22,7 @@ export function Finance() {
           <p className="subtitle">Money in, money out, and what is committed.</p>
 
           <div style={{ padding: '4px 0 0' }}>
-            <button className="btn primary" onClick={() => setPayOpen(true)}>Quick rent payment</button>
+            <button className="btn primary" onClick={() => setPayOpen(true)}>Record storage payment</button>
           </div>
 
           <SectionTitle>Money</SectionTitle>
