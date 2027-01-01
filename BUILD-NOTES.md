@@ -1,3 +1,10 @@
+## v0.10.2.0 - receipts stage 3: the tax drawer
+
+- Receipts has a Tax drawer. Every filed receipt sits in its Australian financial year (1 July to 30 June) with the count, the total and the GST included for that year.
+- One tap exports a year: a zip containing expenses.csv (date, supplier, description, amount, GST, category, account, receipt file name) and a photos folder with every receipt image.
+- The zip and the CSV are built on the phone, so a year's receipts never leave the device to be packed. The zip is written by the app itself, no extra library.
+- A photo that will not download does not stop the year exporting: the CSV row still records the expense and names the missing file.
+- Only filed receipts count. The pile does not, because nothing in the pile is money yet.
 ## v0.10.1.2 - the reader stops handing over guesses
 
 - Every photo is now prepared before it is read: turned the right way up, flattened to grey, stretched to full contrast and scaled so the print is big enough. A phone photo of a receipt was previously read as it came off the camera, which is why the numbers came back wrong.

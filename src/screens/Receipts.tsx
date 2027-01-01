@@ -309,6 +309,12 @@ export function Receipts() {
             </button>
           </div>
 
+          <div style={{ padding: '10px 0 0' }}>
+            <Group>
+              <Row label="Tax drawer" sub="Filed receipts by financial year, with a zip and CSV export" onClick={() => nav('/finance/receipts/tax')} />
+            </Group>
+          </div>
+
           {loading && !rows.length && <Loading />}
           {!loading && rows.length === 0 && (
             <Group>

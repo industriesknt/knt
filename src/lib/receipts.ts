@@ -163,3 +163,55 @@ export function fyRange(fy: string): { from: string; to: string } {
   const startYear = Number(fy.slice(2, 6))
   return { from: `${startYear}-07-01`, to: `${startYear + 1}-06-30` }
 }
+
+// A filed receipt with the expense it became. The tax drawer needs the expense
+// side for the description, category and account, and the receipt side for the
+// photo and the GST that was confirmed against it.
+export type FiledReceipt = Receipt & {
+  transactions:
+    | {
+        id: string
+        description: string
+        occurred_on: string
+        amount_cents: number
+        gst_cents: number | null
+        category_id: number | null
+        account_id: string
+        supplier: string | null
+      }
+    | null
+}
+
+export async function listFiledReceipts(): Promise<FiledReceipt[]> {
+  const res = await supabase
+    .from('receipts')
+    .select('*, transactions(id, description, occurred_on, amount_cents, gst_cents, category_id, account_id, supplier)')
+    .eq('status', 'filed')
+    .order('occurred_on', { ascending: false })
+  return unwrap(res) as FiledReceipt[]
+}
+
+export type FyGroup = {
+  fy: string
+  from: string
+  to: string
+  count: number
+  total_cents: number
+  gst_cents: number
+  receipts: FiledReceipt[]
+}
+
+export function groupByFinancialYear(rows: FiledReceipt[]): FyGroup[] {
+  const map = new Map<string, FyGroup>()
+  for (const r of rows) {
+    const day = r.occurred_on ?? r.captured_on
+    const fy = financialYear(day)
+    const g = map.get(fy) ?? { fy, ...fyRange(fy), count: 0, total_cents: 0, gst_cents: 0, receipts: [] }
+    g.count += 1
+    g.total_cents += r.amount_cents ?? 0
+    g.gst_cents += r.gst_cents ?? 0
+    g.receipts.push(r)
+    map.set(fy, g)
+  }
+  return [...map.values()].sort((a, b) => (a.fy < b.fy ? 1 : -1))
+}
