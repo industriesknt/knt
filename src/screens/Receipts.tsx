@@ -354,38 +354,35 @@ export function Receipts() {
             }}
           />
 
-          <div style={{ display: 'flex', gap: 8, padding: '4px 0 0' }}>
-            <button className="btn primary" onClick={() => cameraRef.current?.click()}>
+          {/* Two equal columns rather than a flex row: the buttons carry
+              width:100%, and letting flex shrink them made the second row ride
+              up over the first card on a phone. */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8, padding: '4px 0 0' }}>
+            <button className="btn primary" style={{ minWidth: 0 }} onClick={() => cameraRef.current?.click()}>
               Take a photo
             </button>
-            <button className="btn" onClick={() => uploadRef.current?.click()}>
+            <button className="btn" style={{ minWidth: 0 }} onClick={() => uploadRef.current?.click()}>
               Upload
             </button>
           </div>
           {busy && <p className="hint" style={{ padding: '10px 4px 0' }}>{busy}…</p>}
           {err && <div className="form-error" style={{ margin: '10px 4px 0' }}>{err}</div>}
 
-          <div style={{ display: 'flex', gap: 8, padding: '14px 0 0' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8, padding: '14px 0 0' }}>
             <button
               className={tab === 'to_sort' ? 'btn primary' : 'btn'}
-              style={{ minHeight: 34, fontSize: 15 }}
+              style={{ minHeight: 34, fontSize: 15, minWidth: 0 }}
               onClick={() => setTab('to_sort')}
             >
               To sort{pile.data?.length ? ` (${pile.data.length})` : ''}
             </button>
             <button
               className={tab === 'filed' ? 'btn primary' : 'btn'}
-              style={{ minHeight: 34, fontSize: 15 }}
+              style={{ minHeight: 34, fontSize: 15, minWidth: 0 }}
               onClick={() => setTab('filed')}
             >
               Filed{filed.data?.length ? ` (${filed.data.length})` : ''}
             </button>
-          </div>
-
-          <div style={{ padding: '10px 0 0' }}>
-            <Group>
-              <Row label="Tax drawer" sub="Filed receipts by financial year, with a zip and CSV export" onClick={() => nav('/finance/receipts/tax')} />
-            </Group>
           </div>
 
           {loading && !rows.length && <Loading />}
@@ -432,6 +429,12 @@ export function Receipts() {
               ))}
             </Group>
           )}
+
+          <div style={{ padding: '14px 0 0' }}>
+            <Group>
+              <Row label="Tax drawer" sub="Filed receipts by financial year, with a zip and CSV export" onClick={() => nav('/finance/receipts/tax')} />
+            </Group>
+          </div>
 
           <p className="hint" style={{ padding: '14px 4px 0' }}>
             A forwarded receipt is saved to Files first, then uploaded here. Swipe a row to remove it.

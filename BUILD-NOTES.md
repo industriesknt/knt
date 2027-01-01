@@ -1,3 +1,8 @@
+## v0.10.4.2 - receipts screen spacing
+
+- The two button rows at the top of Receipts are now two equal columns with the buttons held inside them, instead of a flex row the buttons could squeeze. On a narrow phone that squeeze was what let the first card ride up over the "Filed" button.
+- The Tax drawer row moved below the list. The tabs now sit directly above the cards they switch between, which is what the screen should have looked like.
+- Nothing else changed.
 ## v0.10.4.0 - receipts stage 4: send one out
 
 - A receipt can go out from its detail sheet. "Send it" opens the iPhone share sheet with the photo attached, so it goes to Mail, WhatsApp, Messages or Files. Where sharing is not available it saves a copy instead.
