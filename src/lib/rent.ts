@@ -45,6 +45,14 @@ export async function syncRent(): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
+// Create one person's weeks up to a date. A payment that covers days past the
+// last generated week needs those weeks to exist first, or the money for them
+// would sit as credit instead of paying them.
+export async function syncPersonWeeks(personId: string, until: string): Promise<void> {
+  const { error } = await supabase.rpc('knt_rent_sync_person', { p_person: personId, p_until: until })
+  if (error) throw new Error(error.message)
+}
+
 export async function listRentPeople(): Promise<RentPerson[]> {
   const rows = unwrap(await supabase.from('v_rent_person_summary').select('*').order('full_name'))
   return rows.map((r) => ({
@@ -88,6 +96,8 @@ export async function recordRentPayment(input: {
   reference?: string
   notes?: string
   manual?: { obligation_id: string; amount: number }[] | null
+  coverFrom?: string | null
+  coverTo?: string | null
 }): Promise<void> {
   const { error } = await supabase.rpc('knt_post_rent_payment', {
     p_person: input.personId,
@@ -98,6 +108,8 @@ export async function recordRentPayment(input: {
     p_reference: input.reference ?? null,
     p_notes: input.notes ?? null,
     p_manual: input.manual ?? null,
+    p_cover_from: input.coverFrom ?? null,
+    p_cover_to: input.coverTo ?? null,
   })
   if (error) throw new Error(error.message)
 }

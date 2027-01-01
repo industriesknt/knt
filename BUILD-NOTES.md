@@ -1,3 +1,9 @@
+## v0.10.9.0 - a payment that covers days pays those days, including weeks not yet created
+
+- The covered days now create the weeks they hold before the money is put on them. Weeks only exist up to the current one, so a payment reaching past it used to count fewer weeks than the days held and leave the difference as credit while the covered weeks stayed unpaid. It now pays every week inside the days he chose.
+- The covered days are stored on the payment, so undoing a deleted payment puts the money back on the same weeks it was on rather than on whatever happens to be oldest by then.
+- The database does the week creation itself, so a payment recorded any other way (a rent income transaction in Finance, a script) lands on the same weeks.
+- Nothing changes for a payment with no covered days: it still goes to the oldest unpaid week first.
 ## v0.10.8.1 - the brand accent setting is gone
 
 - Brand accent is no longer a row on More, a row in Settings, or a field in the Settings editor. It was one colour the app derived every button and highlight from, and the only thing changing it ever did on the dark theme was turn the primary button grey. The colour is fixed at #111111 now and the app derives its accents from that exactly as before, so nothing looks different.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listObligations, recordRentPayment, type RentPerson } from '../lib/rent'
+import { listObligations, recordRentPayment, syncPersonWeeks, type RentPerson } from '../lib/rent'
 import { listAccounts, todayIso, useData } from '../lib/api'
 import { addDays, formatDate, money } from '../lib/format'
 import { FormSheet, SelectField, TextField } from './ui'
@@ -47,6 +47,28 @@ export function PaySheet({
   const toIso = coverTo || null
   const coverFilled = coverFrom !== '' || coverTo !== ''
   const coverDatesOk = !coverFilled || (fromIso !== null && toIso !== null && fromIso <= toIso)
+  const coverRange = fromIso && toIso && fromIso <= toIso ? toIso : null
+
+  // A week that has not been generated yet cannot be paid. Make the payer's weeks
+  // exist inside the covered days before counting them, otherwise the line under
+  // the fields understates the period and the money for those weeks becomes credit.
+  useEffect(() => {
+    if (!pid || !coverRange) return
+    let alive = true
+    void (async () => {
+      try {
+        await syncPersonWeeks(pid, coverRange)
+        if (alive) await obligations.reload()
+      } catch {
+        // Leave the weeks that already exist; recording still works.
+      }
+    })()
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pid, coverRange])
+
   const covered = fromIso && toIso
     ? (obligations.data ?? [])
         .filter((o) => o.week_start <= toIso && addDays(o.week_start, 6) >= fromIso)
@@ -89,6 +111,8 @@ export function PaySheet({
         reference: reference.trim() || undefined,
         notes: notes.trim() || undefined,
         manual,
+        coverFrom: fromIso,
+        coverTo: toIso,
       })
       setAmount('')
       setReference('')
