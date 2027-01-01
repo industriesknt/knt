@@ -333,10 +333,14 @@ export function parseText(text: string): Parsed {
 // is better than a wrong one he has to notice: a garbled supplier or a guessed
 // total is exactly the sort of thing that gets filed by mistake.
 export function trustValues(read: { supplier: string | null; amount: number | null }, labelled: boolean): void {
+  // A shop name is only offered when it is a shop we recognise, or a line that
+  // says it is a company. Everything else the reader produces near the top of a
+  // receipt is logo noise ("UPERCHARGE YOUR SHOP WITH ON"), which is worse in
+  // the field than an empty one.
   const supplierOk =
     read.supplier != null &&
-    (/^[A-Z][A-Za-z&.\-]*(?: [A-Za-z&.\-]+){0,4}$/.test(read.supplier) ||
-      KNOWN_SHOPS.some((shop) => shop.name === read.supplier))
+    (KNOWN_SHOPS.some((shop) => shop.name === read.supplier) ||
+      /(pty|ltd|limited|group|holdings)\b/i.test(read.supplier))
   if (!supplierOk) read.supplier = null
   if (!labelled) read.amount = null
 }
