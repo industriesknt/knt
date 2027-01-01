@@ -1,3 +1,9 @@
+## v0.10.1.1 - the reader picks a better name, and can try again
+
+- The supplier is now taken from the line that looks like a business: one with a company suffix (PTY, LTD, GROUP, or a known retailer), or failing that the line with the most real letters near the top. On a Bunnings receipt it was picking a mangled logo fragment above the shop's name; it now finds the shop.
+- Dates printed with odd separators, which thermal receipts mangle ("13/120"), are read on a second pass when the strict patterns miss.
+- The check sheet has "Read the photo again", so a poor read is not final: it re-reads the photo and refills the fields.
+- Nothing else changed.
 ## v0.10.1.0 - receipts stage 2: it reads the receipt for you
 
 - Adding a receipt now reads it on the phone and opens the check sheet already filled in: supplier, amount, the date on the receipt and the GST where it can find them. He checks and corrects, then files it. Nothing files itself.

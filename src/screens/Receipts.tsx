@@ -6,6 +6,7 @@ import { readReceipt } from '../lib/read'
 import {
   deleteReceipt,
   fileReceipt,
+  receiptBlob,
   listReceipts,
   receiptUrl,
   updateReceipt,
@@ -195,6 +196,33 @@ export function Receipts() {
     }
   }
 
+  // A poor read is not the end of it: he can ask for another go at any time
+  // from the check sheet, and the fields update with whatever it finds.
+  const reread = async (r: Receipt) => {
+    setSaving(true)
+    setErr(null)
+    try {
+      const blob = await receiptBlob(r.storage_path)
+      const { fields } = await readReceipt(blob, (p) => setBusy(`Reading it… ${Math.round(p * 100)}%`))
+      const patch = {
+        read_fields: fields,
+        supplier: fields.supplier ?? null,
+        amount_cents: fields.amount_cents ?? null,
+        gst_cents: fields.gst_cents ?? null,
+        occurred_on: fields.occurred_on ?? null,
+      }
+      await updateReceipt(r.id, patch)
+      const merged = { ...r, ...patch }
+      openReview(merged)
+      await pile.reload()
+    } catch {
+      setErr('Could not read it again. Type the details in instead.')
+    } finally {
+      setBusy(null)
+      setSaving(false)
+    }
+  }
+
   const undoDelete = async () => {
     if (!deleted) return
     if (undoTimer.current) window.clearTimeout(undoTimer.current)
@@ -338,6 +366,13 @@ export function Receipts() {
                 ? `Read from the photo (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
                 : 'Not read from the photo. Type the details in.'}
             </div>
+          </div>
+        )}
+        {review && (
+          <div style={{ padding: '0 16px 10px' }}>
+            <button className="btn" style={{ minHeight: 34, fontSize: 15 }} disabled={saving} onClick={() => void reread(review)}>
+              {saving ? 'Reading…' : 'Read the photo again'}
+            </button>
           </div>
         )}
         <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" />

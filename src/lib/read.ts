@@ -93,21 +93,36 @@ function findDate(text: string): string | null {
     const year = named[3] ? Number(named[3]) : new Date().getFullYear()
     return iso(year, MONTHS[named[2].toLowerCase()], Number(named[1]))
   }
+
+  // Thermal receipts print the date with odd separators that the reader often
+  // mangles: "13/120 01558" for 13/12/2015. Take the first two numbers and a
+  // plausible year, and only accept it when the day and month make a real date.
+  const loose = text.match(/\b(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]?\s*(20\d{2}|\d{2})\b/)
+  if (loose) {
+    const d = iso(Number(loose[3]), Number(loose[2]), Number(loose[1]))
+    if (d) return d
+  }
   return null
 }
 
 const NOISE = /(abn|acn|gst|tax invoice|invoice|receipt|phone|tel|fax|www\.|https?:|@|total|subtotal|change|cash|eftpos|visa|mastercard|date|time|thank|welcome|items?|qty|price)/i
 
+// A business name is usually the line carrying a company suffix, or failing
+// that the longest readable line near the top. A short all-caps fragment above
+// it is usually OCR noise from a logo ("ACACTA RIDGI" on a Bunnings receipt).
 function findSupplier(lines: string[]): string | null {
-  for (const raw of lines.slice(0, 8)) {
-    const line = raw.trim()
-    if (line.length < 3 || line.length > 40) continue
-    if (!/[a-z]{3,}/i.test(line)) continue
-    if (NOISE.test(line)) continue
-    if (/\d{3,}/.test(line)) continue
-    return line.replace(/\s+/g, ' ')
-  }
-  return null
+  const top = lines.slice(0, 10)
+  const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
+  const usable = (line: string) =>
+    line.length >= 3 && line.length <= 48 && /[a-z]{3,}/i.test(line) && !NOISE.test(line) && !/\d{3,}/.test(line)
+
+  const suffix = top.find((l) => usable(l) && /(pty|ltd|limited|group|holdings|company|co\.|bunnings|repco|supercheap|autobarn|trade)/i.test(l))
+  if (suffix) return clean(suffix)
+
+  const candidates = top.filter(usable)
+  if (!candidates.length) return null
+  // Most letters wins; a mangled fragment usually has fewer real letters.
+  return clean(candidates.reduce((best, l) => (l.replace(/[^a-z]/gi, '').length > best.replace(/[^a-z]/gi, '').length ? l : best)))
 }
 
 function findTotal(lines: string[]): number | null {
