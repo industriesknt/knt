@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      - name: Version label is readable text
+        run: node -e "const s=require('fs').readFileSync('src/lib/version.ts','utf8'); if(s.includes('\u0000')||!/APP_VERSION = '\d+\.\d+\.\d+\.\d+'/.test(s)){console.error('src/lib/version.ts is corrupt or has no version');process.exit(1)}; console.log('version', s.match(/APP_VERSION = '(.*)'/)[1])"
       - run: npm ci
       - run: npm run build
       - uses: actions/configure-pages@v5
