@@ -46,8 +46,6 @@ export function More() {
           <SectionTitle>App</SectionTitle>
           <Group>
             <Row label="Settings" onClick={() => nav('/settings')} />
-          </Group>
-          <Group>
             <Row
               label="Appearance"
               value={themeOptions.find((t) => t.value === choice)?.label}
