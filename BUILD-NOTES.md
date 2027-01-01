@@ -1,3 +1,9 @@
+## v0.10.4.0 - receipts stage 4: send one out
+
+- A receipt can go out from its detail sheet. "Send it" opens the iPhone share sheet with the photo attached, so it goes to Mail, WhatsApp, Messages or Files. Where sharing is not available it saves a copy instead.
+- "Save a copy" downloads the photo on its own, named by date and supplier so it is findable later.
+- Both work on any receipt, waiting or filed.
+- Email from inside the app still needs a mail account in his name. The share sheet is the free route and it covers any address he likes.
 ## v0.10.3.3 - the reader only fills a field two looks agreed on
 
 - A value is now offered only when it came back the same from more than one look: the wide pass and the close pass on the same photo, or two photos of the same receipt. A total that only one pass produced is as likely to be a misread as a read, and a money figure a digit off is worse than an empty field.

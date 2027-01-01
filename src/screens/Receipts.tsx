@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { listAccounts, listCategories, todayIso, useData } from '../lib/api'
 import { formatDay, money } from '../lib/format'
 import { READER_ID, readReceipt, readReceipts } from '../lib/read'
+import { downloadBlob } from '../lib/export'
 import {
   addReceiptPhoto,
   deleteReceipt,
@@ -287,6 +288,38 @@ export function Receipts() {
     }
   }
 
+  const fileNameFor = (r: Receipt) => {
+    const day = r.occurred_on ?? r.captured_on
+    const who = (r.supplier ?? 'receipt').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'receipt'
+    const ext = (r.storage_path.split('.').pop() || 'jpg').toLowerCase()
+    return `${day}-${who}.${ext}`
+  }
+
+  // Sending a receipt out: the iPhone share sheet takes it to Mail, WhatsApp or
+  // Files with the photo attached. Saving a copy is the fallback for anything
+  // that will not take a share.
+  const sendReceipt = async (r: Receipt) => {
+    setErr(null)
+    try {
+      setBusy('Getting the receipt ready')
+      const blob = await receiptBlob(r.storage_path)
+      const ext = (r.storage_path.split('.').pop() || 'jpg').toLowerCase()
+      const file = new File([blob], fileNameFor(r), { type: blob.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg') })
+      const canShare = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
+      if (canShare && typeof navigator.share === 'function') {
+        await navigator.share({ files: [file], title: fileNameFor(r) })
+      } else {
+        downloadBlob(blob, fileNameFor(r))
+      }
+    } catch (e) {
+      // A cancelled share is not an error worth shouting about.
+      const msg = e instanceof Error ? e.message : String(e)
+      if (!/abort|cancel/i.test(msg)) setErr(msg)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const rows = tab === 'to_sort' ? pile.data ?? [] : filed.data ?? []
   const loading = tab === 'to_sort' ? pile.loading : filed.loading
 
@@ -498,7 +531,26 @@ export function Receipts() {
               <Row label="GST" value={detail.gst_cents != null ? money(detail.gst_cents) : '—'} />
               <Row label="Notes" value={detail.notes ?? '—'} />
             </div>
-            <div style={{ padding: '16px 16px 0' }}>
+            <div style={{ padding: '16px 16px 0', display: 'flex', gap: 8 }}>
+              <button className="btn primary" disabled={!!busy} onClick={() => void sendReceipt(detail)}>
+                Send it
+              </button>
+              <button
+                className="btn"
+                disabled={!!busy}
+                onClick={async () => {
+                  try {
+                    const blob = await receiptBlob(detail.storage_path)
+                    downloadBlob(blob, fileNameFor(detail))
+                  } catch (e) {
+                    setErr(e instanceof Error ? e.message : String(e))
+                  }
+                }}
+              >
+                Save a copy
+              </button>
+            </div>
+            <div style={{ padding: '10px 16px 0' }}>
               <button className="btn danger" onClick={() => void remove(detail)}>
                 Remove this receipt
               </button>
