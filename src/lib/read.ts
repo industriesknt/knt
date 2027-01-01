@@ -213,21 +213,18 @@ const KNOWN_SHOPS: { match: string; name: string }[] = [
   { match: 'AMPOL', name: 'Ampol' },
 ]
 
-// Edit distance on letters only, so punctuation and one misread letter still
-// land on the right shop.
+// A shop name is only matched when its letters appear in the line, or when the
+// line's first word is one letter away from it and long enough to be a name.
+// Loose matching is how a Bunnings receipt came back as Repco.
 function closeEnough(a: string, b: string): boolean {
   const x = a.toUpperCase()
   const y = b.toUpperCase()
-  if (x.indexOf(y) >= 0 || y.indexOf(x) >= 0) return x.length >= 3
-  if (Math.abs(x.length - y.length) > 2) return false
-  const dp: number[][] = []
-  for (let i = 0; i <= x.length; i++) {
-    dp[i] = [i]
-    for (let j = 1; j <= y.length; j++) {
-      dp[i][j] = i === 0 ? j : Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1))
-    }
-  }
-  return dp[x.length][y.length] <= 2
+  if (x.indexOf(y) >= 0) return true
+  if (y.length < 6) return false
+  if (Math.abs(x.length - y.length) > 1) return false
+  let diff = 0
+  for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) diff++
+  return diff <= 1 && x.length === y.length
 }
 
 function findKnownShop(lines: string[]): string | null {
@@ -238,7 +235,7 @@ function findKnownShop(lines: string[]): string | null {
       if (letters.indexOf(shop.match) >= 0) return shop.name
       // The first word of the line is usually the logo; compare against that.
       const first = (line.trim().split(/\s+/)[0] ?? '').replace(/[^A-Za-z]/g, '').toUpperCase()
-      if (first.length >= 4 && closeEnough(first, shop.match)) return shop.name
+      if (first.length >= 6 && closeEnough(first, shop.match)) return shop.name
     }
   }
   return null
@@ -348,27 +345,6 @@ export function trustValues(read: { supplier: string | null; amount: number | nu
   if (!labelled) read.amount = null
 }
 
-// Majority wins, ties go to the value from the photo that read the most text
-// (usually the closest one). A field nobody could read stays null.
-function pickValue<T>(candidates: { value: T | null; weight: number }[]): T | null {
-  const counts = new Map<string, { value: T; weight: number; n: number }>()
-  for (const c of candidates) {
-    if (c.value == null) continue
-    const key = String(c.value)
-    const seen = counts.get(key)
-    if (seen) {
-      seen.n += 1
-      seen.weight = Math.max(seen.weight, c.weight)
-    } else {
-      counts.set(key, { value: c.value, weight: c.weight, n: 1 })
-    }
-  }
-  const list = [...counts.values()]
-  if (!list.length) return null
-  list.sort((a, b) => (b.n - a.n) || (b.weight - a.weight))
-  return list[0].value
-}
-
 // One receipt can have several photos: a wide shot for the shop and the date,
 // a close-up for the total and the GST line. Every photo is read and the best
 // value for each field wins, so a close-up does not have to carry the shop name
@@ -406,7 +382,6 @@ export type PhotoRead = { parsed: Parsed; text: string; labelled: boolean }
 
 // Every photo is read separately, then the best value for each field wins.
 export function mergeReads(reads: PhotoRead[]): ReadOutcome {
-  const weightOf = (r: { text: string }) => r.text.length
   const best = {
     supplier: null as string | null,
     amount: null as number | null,
@@ -425,41 +400,43 @@ export function mergeReads(reads: PhotoRead[]): ReadOutcome {
     best.supplier = best.supplier ?? s
   }
 
-  // The total and its GST come from the same photo: the one that actually
-  // shows a "Total" line, and failing that the one that read the most text.
-  const cleanTotal = (r: PhotoRead) => (/(^|\n)\s*total\b/i.test(r.text) ? 1 : 0)
-  const labelled = reads
-    .filter((r) => r.labelled && r.parsed.amount != null)
-    .sort((a, b) => cleanTotal(b) - cleanTotal(a) || weightOf(b) - weightOf(a))
-  // If the photos agree, that value wins. If they disagree, the receipt total is
-  // the largest labelled amount on it, so the biggest one wins: a misread digit
-  // more often turns a total into a smaller number than a larger one.
-  let amountRead: PhotoRead | null = null
-  if (labelled.length) {
-    const counts = new Map<number, number>()
-    for (const r of labelled) counts.set(r.parsed.amount as number, (counts.get(r.parsed.amount as number) ?? 0) + 1)
-    const agreed = [...counts.entries()].filter(([, n]) => n >= 2).map(([v]) => v)
-    if (agreed.length) {
-      amountRead = labelled.find((r) => r.parsed.amount === Math.max(...agreed)) ?? labelled[0]
-    } else {
-      amountRead = labelled.reduce((best, r) => ((r.parsed.amount as number) > (best.parsed.amount as number) ? r : best))
+  // Nothing is offered unless more than one look agreed on it. Two passes over
+  // the same photo count as two looks, as does a second photo. A total that only
+  // one pass produced is as likely to be a misread as a read, and a money figure
+  // a digit off is worse than an empty field.
+  const tally = <T,>(values: (T | null)[]): { value: T; n: number }[] => {
+    const map = new Map<string, { value: T; n: number }>()
+    for (const v of values) {
+      if (v == null) continue
+      const key = String(v)
+      const seen = map.get(key)
+      if (seen) seen.n += 1
+      else map.set(key, { value: v, n: 1 })
     }
+    return [...map.values()]
+  }
+
+  // Nothing is offered unless more than one look agreed on it. Two passes over
+  // the same photo count as two looks, as does a second photo. A total only one
+  // pass produced is as likely to be a misread as a read, and a money figure a
+  // digit off is worse than an empty field. This is deliberately strict: the
+  // close-up photo is what earns a filled-in sheet.
+  const labelled = reads.filter((r) => r.labelled && r.parsed.amount != null)
+  const amountTally = tally(labelled.map((r) => r.parsed.amount)).filter((t) => t.n >= 2)
+  let amountRead: PhotoRead | null = null
+  if (amountTally.length) {
+    const agreedValue = amountTally.sort((a, b) => b.value - a.value)[0].value
+    amountRead = labelled.find((r) => r.parsed.amount === agreedValue) ?? null
   }
   best.amount = amountRead?.parsed.amount ?? null
-  best.gst = amountRead?.parsed.gst ?? pickValue(reads.map((r) => ({ value: r.parsed.gst, weight: weightOf(r) })))
-  best.date = pickValue(reads.map((r) => ({ value: r.parsed.date, weight: weightOf(r) })))
+  best.gst = amountRead?.parsed.gst ?? null
 
-  // The GST has to agree with a eleventh of the total within a couple of
-  // dollars, or one of the two was misread and the eleventh is the safer figure.
-  if (best.amount && best.amount > 0) {
-    const expected = best.amount / 11
-    if (best.gst == null || Math.abs(best.gst - expected) > Math.max(200, best.amount * 0.02)) {
-      best.gst = Math.round(expected)
-    }
-  }
+  const dateTally = tally(reads.map((r) => r.parsed.date)).filter((t) => t.n >= 2)
+  best.date = dateTally.length ? dateTally[0].value : null
 
   const read = { supplier: best.supplier, amount: best.amount, gst: best.gst, date: best.date }
   trustValues(read, best.amount != null)
+  // The GST must agree with a eleventh of the total, or it was misread.
   if (best.gst != null && best.amount != null) {
     const expected = best.amount / 11
     if (Math.abs(best.gst - expected) > Math.max(200, best.amount * 0.02)) best.gst = Math.round(expected)

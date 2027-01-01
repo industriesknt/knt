@@ -1,3 +1,9 @@
+## v0.10.3.3 - the reader only fills a field two looks agreed on
+
+- A value is now offered only when it came back the same from more than one look: the wide pass and the close pass on the same photo, or two photos of the same receipt. A total that only one pass produced is as likely to be a misread as a read, and a money figure a digit off is worse than an empty field.
+- The shop matching was too loose: a Bunnings receipt was being offered as "Repco". A name now has to appear in the line, or be one letter from the first word on it and long enough to be a name.
+- Reads made by an older version of the reader are labelled as such on the check sheet, so an old draft is not mistaken for a fresh one.
+- Measured on his two receipts with this rule: both come back blank on a wide shot alone. That is the honest result - the reader cannot yet tell a correct total from a misread one on thermal paper, so it offers nothing rather than something wrong. A close-up photo of the same receipt is what earns a filled-in sheet.
 ## v0.10.3.0 - receipts stage 2b: more than one photo of the same receipt
 
 - A receipt can now hold several photos. On the check sheet, "Add a closer photo of the same receipt" takes another shot, and the reader runs over every photo and takes the best value for each field: the shop and date usually come off the wide shot, the total and GST line off the close-up.
