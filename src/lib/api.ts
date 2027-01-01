@@ -187,17 +187,22 @@ export async function allocateToGoal(goalId: string, amount_cents: number, note?
 }
 
 export async function listPurchases(): Promise<Purchase[]> {
-  const { data, error } = await supabase
-    .from('purchases')
-    .select('*, v_purchase_votes!left(approvals, rejections)')
-    .order('created_at', { ascending: false })
-  if (error) throw new Error(error.message)
-  type Row = Purchase & { v_purchase_votes: { approvals: number; rejections: number }[] | null }
-  return (data as unknown as Row[]).map((r) => {
-    const v = r.v_purchase_votes?.[0]
-    const { v_purchase_votes: _v, ...rest } = r
-    void _v
-    return { ...rest, approvals: Number(v?.approvals ?? 0), rejections: Number(v?.rejections ?? 0) }
+  // The vote counts come from a grouped view, and PostgREST cannot embed one:
+  // it has no foreign key to walk from purchases, so asking for
+  // `v_purchase_votes(...)` inside the select fails as soon as the schema cache
+  // is rebuilt. Two plain reads, joined here, cannot break that way.
+  const [purchases, votes] = await Promise.all([
+    supabase.from('purchases').select('*').order('created_at', { ascending: false }),
+    supabase.from('v_purchase_votes').select('purchase_id, approvals, rejections'),
+  ])
+  if (purchases.error) throw new Error(purchases.error.message)
+  if (votes.error) throw new Error(votes.error.message)
+  type Vote = { purchase_id: string; approvals: number | string; rejections: number | string }
+  const byId = new Map<string, Vote>()
+  for (const v of (votes.data as Vote[] | null) ?? []) byId.set(v.purchase_id, v)
+  return ((purchases.data as Purchase[] | null) ?? []).map((p) => {
+    const v = byId.get(p.id)
+    return { ...p, approvals: Number(v?.approvals ?? 0), rejections: Number(v?.rejections ?? 0) }
   })
 }
 

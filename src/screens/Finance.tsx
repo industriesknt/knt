@@ -27,9 +27,6 @@ export function Finance() {
 
           <SectionTitle>Money</SectionTitle>
           <Group>
-            <Row label="Overview" onClick={() => nav('/finance/overview')} />
-            <Row label="Weekly rent" onClick={() => nav('/finance/rent')} />
-            <Row label="Accounts" onClick={() => nav('/finance/accounts')} />
             <Row label="Transactions" onClick={() => nav('/finance/transactions')} />
             <Row label="Expenses" onClick={() => nav('/finance/expenses')} />
             <Row label="Reimbursements" onClick={() => nav('/finance/reimbursements')} />

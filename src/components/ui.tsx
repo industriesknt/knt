@@ -324,6 +324,7 @@ export function FormSheet({
   error,
   children,
   saveLabel = 'Save',
+  canSave,
   extra,
 }: {
   open: boolean
@@ -335,14 +336,20 @@ export function FormSheet({
   error?: string | null
   children: ReactNode
   saveLabel?: string
+  canSave?: boolean
   extra?: ReactNode
 }) {
+  const ready = canSave !== false
   return (
     <Sheet open={open} onClose={onClose} title={title} sub={sub}>
       <div className="group" style={{ margin: '0 16px' }}>{children}</div>
       {error && <div className="form-error">{error}</div>}
       <div style={{ padding: '16px 16px 0', display: 'grid', gap: 10 }}>
-        <button className="btn primary" onClick={onSave} disabled={saving}>
+        <button
+          className={`btn primary ${ready ? 'ready' : 'notready'}`}
+          onClick={onSave}
+          disabled={saving}
+        >
           {saving ? 'Saving…' : saveLabel}
         </button>
         {extra}

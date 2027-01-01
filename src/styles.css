@@ -263,6 +263,13 @@ input, select, textarea {
 .btn.primary { background: var(--accent); color: var(--accent-fg); }
 .btn.ghost { background: transparent; color: var(--accent-ink); font-weight: 600; }
 .btn[disabled] { opacity: 0.55; }
+/* A form's primary button says whether it is ready: dimmed while something it
+   needs is still empty, full strength once it has it. In the dark theme the
+   brand accent derives to a mid grey that reads as disabled, so a ready button
+   is white there and the waiting one is the plain fill. */
+.btn.primary.notready { opacity: 0.55; }
+html[data-theme='dark'] .btn.primary.notready { background: var(--fill); color: var(--text-3); opacity: 1; }
+html[data-theme='dark'] .btn.primary.ready { background: #ffffff; color: #0b0b0c; }
 .btn.danger { color: var(--red); }
 
 /* ---------- forms ---------- */

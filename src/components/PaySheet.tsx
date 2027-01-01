@@ -65,8 +65,20 @@ export function PaySheet({
     }
   }
 
+  // Who paid and how much are the only things a payment cannot do without.
+  const ready = Boolean(personId || defaultPersonId) && Number(amount) > 0
+
   return (
-    <FormSheet open={open} onClose={onClose} title="Record a rent payment" onSave={save} saving={saving} error={err} saveLabel="Record payment">
+    <FormSheet
+      open={open}
+      onClose={onClose}
+      title="Record a rent payment"
+      onSave={save}
+      saving={saving}
+      error={err}
+      saveLabel="Record payment"
+      canSave={ready}
+    >
       <SelectField
         label="Who paid"
         value={personId || defaultPersonId || ''}
