@@ -1,3 +1,9 @@
+## v0.10.0.0 - receipts, stage 1: the pile
+
+- Finance has a Receipts screen. Take a photo or upload one and it lands in a "To sort" pile instead of going straight into the books. Photos go to a private bucket, readable only by roles with finance access.
+- Each waiting receipt shows its photo, supplier, date and amount. Tapping it opens the check sheet: amount, date, supplier, GST, description, account, category, notes. "File as expense" creates the expense with the photo attached and moves the receipt to Filed. Nothing reaches the books until he confirms it.
+- Filed receipts list with the photo and amount, and a detail sheet with the GST and notes. Swiping a row removes the receipt and its photo, with an undo bar.
+- Auto-read comes next (stage 2), then the financial year drawer with zip + CSV export (stage 3), then sending a receipt out (stage 4).
 ## app_settings read test - reverted, nothing changed
 
 - Tried limiting the business profile row to KNT members only. Tested it and it closes nothing: every account created in this project is turned into a KNT member automatically (the on_auth_user_created trigger gives each new account a profile with the member role), so "members only" and "any signed-in account" are the same set.

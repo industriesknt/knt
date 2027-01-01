@@ -33,6 +33,7 @@ export function Finance() {
             <Row label="Transactions" onClick={() => nav('/finance/transactions')} />
             <Row label="Expenses" onClick={() => nav('/finance/expenses')} />
             <Row label="Reimbursements" onClick={() => nav('/finance/reimbursements')} />
+            <Row label="Receipts" onClick={() => nav('/finance/receipts')} />
           </Group>
 
           <SectionTitle>Planning</SectionTitle>

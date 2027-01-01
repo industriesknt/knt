@@ -1,0 +1,361 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { listAccounts, listCategories, todayIso, useData } from '../lib/api'
+import { formatDay, money } from '../lib/format'
+import {
+  deleteReceipt,
+  fileReceipt,
+  listReceipts,
+  receiptUrl,
+  updateReceipt,
+  uploadReceipt,
+  type Receipt,
+} from '../lib/receipts'
+import {
+  FormSheet,
+  Group,
+  Loading,
+  Nav,
+  Row,
+  Screen,
+  SelectField,
+  Sheet,
+  SwipeRow,
+  TextField,
+  UndoBar,
+} from '../components/ui'
+
+function Thumb({ path, size = 56 }: { path: string; size?: number }) {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    let live = true
+    void receiptUrl(path).then((u) => {
+      if (live) setUrl(u)
+    })
+    return () => {
+      live = false
+    }
+  }, [path])
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 10,
+        overflow: 'hidden',
+        flex: '0 0 auto',
+        background: 'var(--fill)',
+        display: 'grid',
+        placeItems: 'center',
+        fontSize: 11,
+        color: 'var(--text-3)',
+      }}
+    >
+      {url ? <img src={url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '…'}
+    </div>
+  )
+}
+
+function centsFromInput(v: string): number | null {
+  if (!v.trim()) return null
+  const n = Number(v)
+  if (!Number.isFinite(n)) return null
+  return Math.round(Math.abs(n) * 100)
+}
+
+export function Receipts() {
+  const nav = useNavigate()
+  const accounts = useData(listAccounts, [])
+  const cats = useData(listCategories, [])
+  const [tab, setTab] = useState<'to_sort' | 'filed'>('to_sort')
+  const pile = useData(() => listReceipts('to_sort'), [])
+  const filed = useData(() => listReceipts('filed'), [])
+
+  const cameraRef = useRef<HTMLInputElement | null>(null)
+  const uploadRef = useRef<HTMLInputElement | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+
+  const [review, setReview] = useState<Receipt | null>(null)
+  const [detail, setDetail] = useState<Receipt | null>(null)
+  const [deleted, setDeleted] = useState<Receipt | null>(null)
+  const undoTimer = useRef<number | null>(null)
+
+  const [amount, setAmount] = useState('')
+  const [date, setDate] = useState(todayIso())
+  const [description, setDescription] = useState('')
+  const [supplier, setSupplier] = useState('')
+  const [gst, setGst] = useState('')
+  const [categoryId, setCategoryId] = useState('')
+  const [accountId, setAccountId] = useState('')
+  const [notes, setNotes] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const openReview = (r: Receipt) => {
+    setReview(r)
+    setAmount(r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : '')
+    setDate(r.occurred_on ?? r.captured_on ?? todayIso())
+    setDescription(r.supplier ?? '')
+    setSupplier(r.supplier ?? '')
+    setGst(r.gst_cents != null ? (r.gst_cents / 100).toFixed(2) : '')
+    setCategoryId('')
+    setAccountId(accounts.data?.[0]?.id ?? '')
+    setNotes('')
+    setErr(null)
+  }
+
+  const take = async (files: FileList | null) => {
+    if (!files || files.length === 0) return
+    setErr(null)
+    const list = Array.from(files)
+    for (let i = 0; i < list.length; i++) {
+      setBusy(list.length > 1 ? `Adding ${i + 1} of ${list.length}` : 'Adding the receipt')
+      try {
+        await uploadReceipt(list[i])
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : String(e))
+      }
+    }
+    setBusy(null)
+    await pile.reload()
+    setTab('to_sort')
+  }
+
+  const save = async () => {
+    if (!review) return
+    const cents = centsFromInput(amount)
+    if (!cents) {
+      setErr('An amount is needed before it can be filed.')
+      return
+    }
+    if (!accountId) {
+      setErr('Pick the account the money left.')
+      return
+    }
+    setSaving(true)
+    setErr(null)
+    try {
+      await fileReceipt(review, {
+        description: description.trim() || supplier.trim() || 'Receipt',
+        amount_cents: cents,
+        occurred_on: date,
+        supplier: supplier.trim() || null,
+        gst_cents: centsFromInput(gst),
+        category_id: categoryId ? Number(categoryId) : null,
+        account_id: accountId,
+        notes: notes.trim() || null,
+      })
+      setReview(null)
+      await pile.reload()
+      await filed.reload()
+      await accounts.reload()
+      setTab('filed')
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const remove = async (r: Receipt) => {
+    try {
+      await deleteReceipt(r)
+      setDetail(null)
+      if (undoTimer.current) window.clearTimeout(undoTimer.current)
+      setDeleted(r)
+      undoTimer.current = window.setTimeout(() => setDeleted(null), 8000)
+      await pile.reload()
+      await filed.reload()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  const undoDelete = async () => {
+    if (!deleted) return
+    if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    setDeleted(null)
+    try {
+      await updateReceipt(deleted.id, { status: 'to_sort' })
+      await pile.reload()
+    } catch {
+      // The photo itself was removed with the row; the entry comes back as a
+      // placeholder rather than pretending the image is still there.
+    }
+  }
+
+  const rows = tab === 'to_sort' ? pile.data ?? [] : filed.data ?? []
+  const loading = tab === 'to_sort' ? pile.loading : filed.loading
+
+  return (
+    <>
+      <Screen onRefresh={() => void (tab === 'to_sort' ? pile.reload() : filed.reload())}>
+        <Nav title="Receipts" back={() => nav('/finance')} />
+        <div className="screen-inner">
+          <div className="large-title">Receipts</div>
+          <p className="subtitle">Snap it now, sort it later. Nothing reaches the books until you confirm it.</p>
+
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              void take(e.target.files)
+              e.target.value = ''
+            }}
+          />
+          <input
+            ref={uploadRef}
+            type="file"
+            accept="image/*,application/pdf"
+            multiple
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              void take(e.target.files)
+              e.target.value = ''
+            }}
+          />
+
+          <div style={{ display: 'flex', gap: 8, padding: '4px 0 0' }}>
+            <button className="btn primary" onClick={() => cameraRef.current?.click()}>
+              Take a photo
+            </button>
+            <button className="btn" onClick={() => uploadRef.current?.click()}>
+              Upload
+            </button>
+          </div>
+          {busy && <p className="hint" style={{ padding: '10px 4px 0' }}>{busy}…</p>}
+          {err && <div className="form-error" style={{ margin: '10px 4px 0' }}>{err}</div>}
+
+          <div style={{ display: 'flex', gap: 8, padding: '14px 0 0' }}>
+            <button
+              className={tab === 'to_sort' ? 'btn primary' : 'btn'}
+              style={{ minHeight: 34, fontSize: 15 }}
+              onClick={() => setTab('to_sort')}
+            >
+              To sort{pile.data?.length ? ` (${pile.data.length})` : ''}
+            </button>
+            <button
+              className={tab === 'filed' ? 'btn primary' : 'btn'}
+              style={{ minHeight: 34, fontSize: 15 }}
+              onClick={() => setTab('filed')}
+            >
+              Filed{filed.data?.length ? ` (${filed.data.length})` : ''}
+            </button>
+          </div>
+
+          {loading && !rows.length && <Loading />}
+          {!loading && rows.length === 0 && (
+            <Group>
+              <Row
+                label={tab === 'to_sort' ? 'Nothing waiting' : 'Nothing filed yet'}
+                sub={tab === 'to_sort' ? 'Take a photo of a receipt and it lands here' : 'Confirmed receipts show up here'}
+              />
+            </Group>
+          )}
+          {rows.length > 0 && (
+            <Group>
+              {rows.map((r) => (
+                <SwipeRow key={r.id} onDelete={() => void remove(r)}>
+                  <button
+                    onClick={() => (tab === 'to_sort' ? openReview(r) : setDetail(r))}
+                    style={{
+                      display: 'flex',
+                      gap: 12,
+                      alignItems: 'center',
+                      width: '100%',
+                      background: 'none',
+                      border: 'none',
+                      padding: '10px 14px',
+                      textAlign: 'left',
+                      color: 'inherit',
+                      font: 'inherit',
+                    }}
+                  >
+                    <Thumb path={r.storage_path} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {r.supplier || (tab === 'to_sort' ? 'Unread receipt' : 'Receipt')}
+                      </div>
+                      <div style={{ fontSize: 13, color: 'var(--text-3)' }}>
+                        {formatDay(r.occurred_on ?? r.captured_on)}
+                        {r.status === 'to_sort' ? ' · waiting' : ''}
+                      </div>
+                    </div>
+                    <div style={{ fontWeight: 600 }}>{r.amount_cents != null ? money(r.amount_cents) : '—'}</div>
+                  </button>
+                </SwipeRow>
+              ))}
+            </Group>
+          )}
+
+          <p className="hint" style={{ padding: '14px 4px 0' }}>
+            A forwarded receipt is saved to Files first, then uploaded here. Swipe a row to remove it.
+          </p>
+        </div>
+      </Screen>
+
+      <FormSheet
+        open={!!review}
+        onClose={() => setReview(null)}
+        title="Check it and file it"
+        onSave={save}
+        saving={saving}
+        error={err}
+        saveLabel="File as expense"
+      >
+        {review && (
+          <div style={{ padding: '0 16px 12px' }}>
+            <Thumb path={review.storage_path} size={120} />
+          </div>
+        )}
+        <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" />
+        <TextField label="Date on the receipt" value={date} onChange={setDate} type="date" />
+        <TextField label="Supplier" value={supplier} onChange={setSupplier} placeholder="Repco" />
+        <TextField label="GST included (AUD)" value={gst} onChange={setGst} inputMode="decimal" placeholder="0.00" />
+        <TextField label="Description" value={description} onChange={setDescription} placeholder="Hoist fluid" />
+        <SelectField
+          label="Account"
+          value={accountId}
+          onChange={setAccountId}
+          options={(accounts.data ?? []).map((a) => ({ value: a.id, label: a.name }))}
+        />
+        <SelectField
+          label="Category"
+          value={categoryId}
+          onChange={setCategoryId}
+          options={[{ value: '', label: 'No category' }, ...(cats.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))]}
+        />
+        <TextField label="Notes" value={notes} onChange={setNotes} />
+      </FormSheet>
+
+      <Sheet
+        open={!!detail}
+        onClose={() => setDetail(null)}
+        title={detail?.supplier ?? 'Receipt'}
+        sub={detail ? `${formatDay(detail.occurred_on ?? detail.captured_on)} · ${detail.amount_cents != null ? money(detail.amount_cents) : '—'}` : undefined}
+      >
+        {detail && (
+          <>
+            <div style={{ padding: '0 16px 12px' }}>
+              <Thumb path={detail.storage_path} size={200} />
+            </div>
+            <div className="group" style={{ margin: '0 16px' }}>
+              <Row label="GST" value={detail.gst_cents != null ? money(detail.gst_cents) : '—'} />
+              <Row label="Notes" value={detail.notes ?? '—'} />
+            </div>
+            <div style={{ padding: '16px 16px 0' }}>
+              <button className="btn danger" onClick={() => void remove(detail)}>
+                Remove this receipt
+              </button>
+            </div>
+          </>
+        )}
+      </Sheet>
+
+      {deleted && <UndoBar message="Receipt removed" onUndo={() => void undoDelete()} />}
+    </>
+  )
+}

@@ -10,6 +10,7 @@ import { FinanceOverview } from './screens/FinanceOverview'
 import { Accounts } from './screens/Accounts'
 import { Transactions } from './screens/Transactions'
 import { Reimbursements } from './screens/Reimbursements'
+import { Receipts } from './screens/Receipts'
 import { Recurring } from './screens/Recurring'
 import { Savings } from './screens/Savings'
 import { Approvals } from './screens/Approvals'
@@ -78,6 +79,7 @@ function Shell() {
         <Route path="/finance/transactions" element={<Transactions />} />
         <Route path="/finance/expenses" element={<Transactions kind="expense" />} />
         <Route path="/finance/reimbursements" element={<Reimbursements />} />
+        <Route path="/finance/receipts" element={<Receipts />} />
         <Route path="/finance/recurring" element={<Recurring />} />
         <Route path="/finance/savings" element={<Savings />} />
         <Route path="/finance/approvals" element={<Approvals />} />
