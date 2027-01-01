@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSettings, onboardingState, saveSettings, uploadLogo, useData } from '../lib/settings'
 import { useAuth } from '../state/auth'
-import { applyAccentTokens } from '../lib/accent'
 import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
 
 export function Settings() {
@@ -16,7 +15,6 @@ export function Settings() {
   const [saved, setSaved] = useState(false)
 
   const [business, setBusiness] = useState('')
-  const [accent, setAccent] = useState('#111111')
   const [threshold, setThreshold] = useState('3')
   const [dueDay, setDueDay] = useState('7')
   const [grace, setGrace] = useState('0')
@@ -27,7 +25,6 @@ export function Settings() {
   useEffect(() => {
     if (!settings.data) return
     setBusiness(settings.data.business_name)
-    setAccent(settings.data.accent_colour)
     setThreshold(String(settings.data.approval_threshold))
     setDueDay(String(settings.data.rent_due_weekday))
     setGrace(String(settings.data.rent_grace_days))
@@ -40,13 +37,11 @@ export function Settings() {
     try {
       await saveSettings({
         business_name: business.trim() || 'KNT Industries',
-        accent_colour: accent,
         approval_threshold: Number(threshold || '3'),
         rent_due_weekday: Number(dueDay || '7'),
         rent_grace_days: Number(grace || '0'),
         rent_tracking_starts_on: trackingStart,
       })
-      applyAccentTokens(accent)
       setOpen(false)
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
@@ -97,7 +92,6 @@ export function Settings() {
               <SectionTitle>Business</SectionTitle>
               <Group>
                 <Row label="Name" value={settings.data.business_name} />
-                <Row label="Brand accent" value={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><span style={{ width: 16, height: 16, borderRadius: 4, background: settings.data.accent_colour, display: 'inline-block' }} />{settings.data.accent_colour}</span>} />
                 <Row label="Logo" value={settings.data.logo_path ? 'Uploaded' : 'Not set'} sub="Tap Edit to upload" />
                 <Row label="Purchase approvals" value={`${settings.data.approval_threshold} approvals`} />
               </Group>
@@ -134,29 +128,13 @@ export function Settings() {
 
       <FormSheet
         open={open}
-        onClose={() => {
-          setOpen(false)
-          // Cancel the preview: put the saved accent back.
-          if (settings.data?.accent_colour) applyAccentTokens(settings.data.accent_colour)
-        }}
+        onClose={() => setOpen(false)}
         title="Settings"
         onSave={save}
         saving={busy}
         error={err}
       >
         <TextField label="Business name" value={business} onChange={setBusiness} />
-        <label className="field" style={{ display: 'block' }}>
-          <div className="field-label">Brand accent colour</div>
-          <input
-            type="color"
-            value={accent}
-            onChange={(e) => {
-              setAccent(e.target.value)
-              applyAccentTokens(e.target.value)
-            }}
-            style={{ width: 56, height: 36, padding: 0, border: 'none', background: 'transparent' }}
-          />
-        </label>
         <label className="field" style={{ display: 'block' }}>
           <div className="field-label">Logo</div>
           <input

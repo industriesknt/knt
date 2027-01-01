@@ -14,7 +14,7 @@ const themeOptions: { value: ThemeChoice; label: string }[] = [
 
 export function More() {
   const nav = useNavigate()
-  const { profile, settings, refresh, signOut } = useAuth()
+  const { profile, refresh, signOut } = useAuth()
   const { choice, setChoice } = useTheme()
   const [themeOpen, setThemeOpen] = useState(false)
   const [plan, setPlan] = useState<{ title: string; stage: string } | null>(null)
@@ -51,7 +51,6 @@ export function More() {
               value={themeOptions.find((t) => t.value === choice)?.label}
               onClick={() => setThemeOpen(true)}
             />
-            <Row label="Brand accent" value={settings?.accent_colour ?? '—'} />
             <Row label="Notifications" sub="Overdue rent, bills, low stock" tag="S9" onClick={() => setPlan({ title: 'Notifications', stage: 'stage 9' })} />
             <Row label="Version" value={APP_VERSION} />
           </Group>

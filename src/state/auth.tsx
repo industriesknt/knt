@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type { Role } from '../lib/roles'
-import { applyAccentTokens } from '../lib/accent'
 
 export type Profile = {
   id: string
@@ -14,7 +13,6 @@ export type Profile = {
 
 export type AppSettings = {
   business_name: string
-  accent_colour: string
   approval_threshold: number
   onboarded: boolean
 }
@@ -51,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const [{ data: p }, { data: st }] = await Promise.all([
       supabase.from('profiles').select('id, full_name, email, role, accent').eq('id', s.user.id).maybeSingle(),
-      supabase.from('app_settings').select('business_name, accent_colour, approval_threshold, onboarded').eq('id', 1).maybeSingle(),
+      supabase.from('app_settings').select('business_name, approval_threshold, onboarded').eq('id', 1).maybeSingle(),
     ])
     if (p) setProfile(p as Profile)
     if (st) setSettings(st as AppSettings)
@@ -78,10 +76,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sub.subscription.unsubscribe()
     }
   }, [load])
-
-  useEffect(() => {
-    if (settings?.accent_colour) applyAccentTokens(settings.accent_colour)
-  }, [settings?.accent_colour])
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()

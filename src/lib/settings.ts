@@ -3,7 +3,6 @@ import { useData } from './api'
 
 export type Settings = {
   business_name: string
-  accent_colour: string
   approval_threshold: number
   rent_due_weekday: number
   rent_grace_days: number
@@ -21,7 +20,7 @@ export async function getSettings(): Promise<Settings> {
   return unwrap(
     await supabase
       .from('app_settings')
-      .select('business_name, accent_colour, approval_threshold, rent_due_weekday, rent_grace_days, rent_tracking_starts_on, logo_path, onboarded')
+      .select('business_name, approval_threshold, rent_due_weekday, rent_grace_days, rent_tracking_starts_on, logo_path, onboarded')
       .eq('id', 1)
       .single(),
   ) as Settings

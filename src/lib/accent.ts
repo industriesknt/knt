@@ -1,6 +1,8 @@
 // Accent tokens.
 //
-// The owner picks one brand colour. The app uses it for every accent surface:
+// The app has one fixed brand colour. It is not a setting: it used to be, and the
+// only thing the setting ever produced on the dark theme was a grey button. The
+// app uses the brand for every accent surface:
 // the primary button, the quick-add button, nav actions, the active tab, the
 // progress fill. One raw colour cannot serve all of those on both a white and a
 // black background. KNT's accent is near-black, so on the dark theme a raw
@@ -27,7 +29,8 @@ const DARK_SURFACE: RGB = [28, 28, 30] // --bg-grouped in the dark theme
 const LIGHT_BG: RGB = [242, 242, 247]
 const LIGHT_SURFACE: RGB = [255, 255, 255]
 
-const FALLBACK = '#111111'
+// The app's brand colour. Fixed - see the note at the top.
+export const BRAND = '#111111'
 
 export type Theme = 'light' | 'dark'
 
@@ -98,7 +101,7 @@ function onColour(fill: RGB): RGB {
 }
 
 export function accentTokens(brand: string, theme: Theme): AccentTokens {
-  const base = parseHex(brand) ?? (parseHex(FALLBACK) as RGB)
+  const base = parseHex(brand) ?? (parseHex(BRAND) as RGB)
   const dark = theme === 'dark'
   const bg = dark ? DARK_BG : LIGHT_BG
   const surface = dark ? DARK_SURFACE : LIGHT_SURFACE
@@ -118,23 +121,17 @@ export function accentTokens(brand: string, theme: Theme): AccentTokens {
   }
 }
 
-let brand: string | null = null
-
 export function currentBrand(): string {
-  if (brand) return brand
-  const stored = document.documentElement.style.getPropertyValue('--brand-accent').trim()
-  return stored || FALLBACK
+  return BRAND
 }
 
 export function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
-// Write the tokens for the current theme. Pass a brand colour to change it (the
-// settings screen previews live); pass nothing to recompute after a theme switch.
-export function applyAccentTokens(nextBrand?: string) {
-  if (nextBrand) brand = nextBrand
-  const tokens = accentTokens(currentBrand(), currentTheme())
+// Write the tokens for the current theme. Called on load and after a theme switch.
+export function applyAccentTokens() {
+  const tokens = accentTokens(BRAND, currentTheme())
   const style = document.documentElement.style
   style.setProperty('--brand-accent', tokens.brand)
   style.setProperty('--accent', tokens.fill)

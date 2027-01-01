@@ -1,3 +1,7 @@
+## v0.10.8.1 - the brand accent setting is gone
+
+- Brand accent is no longer a row on More, a row in Settings, or a field in the Settings editor. It was one colour the app derived every button and highlight from, and the only thing changing it ever did on the dark theme was turn the primary button grey. The colour is fixed at #111111 now and the app derives its accents from that exactly as before, so nothing looks different.
+- The value is still a column in the database and the app no longer reads or writes it; nothing else was touched.
 ## v0.10.8.0 - purchase approvals load again, and a save button that shows it is ready
 
 - Purchase approvals was failing with "Could not find a relationship between 'purchases' and 'v_purchase_votes'". The page asked the database for the vote counts inside the purchases query, which only works while the server can guess a link between the two - and it cannot for a grouped view, so the page died the moment the database's schema cache was rebuilt (it was rebuilt today by the privacy migration). The counts are now a second plain read joined in the app, so the list loads and the approval flow itself is untouched: proposing, voting, approving and rejecting all still go through the same calls.
