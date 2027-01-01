@@ -7,6 +7,9 @@ import type { ReadFields } from './receipts'
 // so the first read works offline afterwards and nothing depends on a CDN.
 const base = import.meta.env.BASE_URL
 
+// Bumped when the reader changes enough that an older read is worth redoing.
+export const READER_ID = 'tesseract-on-device-v2'
+
 // A phone photo of a receipt is a small, low-contrast strip in a big frame.
 // The reader does far better on a flattened, stretched copy: greyscale, the
 // full range of contrast, and a width that makes the print big enough to read.
@@ -475,7 +478,7 @@ export function mergeReads(reads: PhotoRead[]): ReadOutcome {
       occurred_on: read.date,
       confidence,
       read_at: new Date().toISOString(),
-      reader: 'tesseract-on-device',
+      reader: READER_ID,
     },
     confidence,
   }
@@ -520,7 +523,7 @@ export async function readReceipt(photo: Blob, onProgress?: (p: number) => void)
       occurred_on: read.date,
       confidence,
       read_at: new Date().toISOString(),
-      reader: 'tesseract-on-device',
+      reader: READER_ID,
     },
     confidence,
   }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listAccounts, listCategories, todayIso, useData } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { readReceipt, readReceipts } from '../lib/read'
+import { READER_ID, readReceipt, readReceipts } from '../lib/read'
 import {
   addReceiptPhoto,
   deleteReceipt,
@@ -424,7 +424,9 @@ export function Receipts() {
             </div>
             <div className="hint" style={{ flex: 1 }}>
               {review.read_fields
-                ? `Read from ${photos.length > 1 ? `${photos.length} photos` : 'the photo'} (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
+                ? review.read_fields.reader !== READER_ID
+                  ? 'These fields were read by an earlier version of the reader. Tap Read the photo again, or add a closer photo, to redo them.'
+                  : `Read from ${photos.length > 1 ? `${photos.length} photos` : 'the photo'} (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
                 : 'Not read from the photo. Type the details in.'}
             </div>
           </div>
