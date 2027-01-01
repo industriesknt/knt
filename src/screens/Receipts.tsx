@@ -2,16 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listAccounts, listCategories, todayIso, useData } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { readReceipt } from '../lib/read'
+import { readReceipt, readReceipts } from '../lib/read'
 import {
+  addReceiptPhoto,
   deleteReceipt,
   fileReceipt,
+  listReceiptPhotos,
   receiptBlob,
   listReceipts,
   receiptUrl,
   updateReceipt,
   uploadReceipt,
   type Receipt,
+  type ReceiptPhoto,
 } from '../lib/receipts'
 import {
   FormSheet,
@@ -88,6 +91,8 @@ export function Receipts() {
   const [err, setErr] = useState<string | null>(null)
 
   const [review, setReview] = useState<Receipt | null>(null)
+  const [photos, setPhotos] = useState<ReceiptPhoto[]>([])
+  const extraRef = useRef<HTMLInputElement | null>(null)
   const [detail, setDetail] = useState<Receipt | null>(null)
   const [deleted, setDeleted] = useState<Receipt | null>(null)
   const undoTimer = useRef<number | null>(null)
@@ -115,6 +120,7 @@ export function Receipts() {
     setAccountId(accounts.data?.[0]?.id ?? '')
     setNotes('')
     setErr(null)
+    void listReceiptPhotos(r.id).then(setPhotos).catch(() => setPhotos([]))
   }
 
   const take = async (files: FileList | null) => {
@@ -155,6 +161,40 @@ export function Receipts() {
     await pile.reload()
     setTab('to_sort')
     if (list.length === 1 && last) openReview(last)
+  }
+
+  // A second photo of the same receipt: the wide shot keeps the shop and the
+  // date, the close-up gives the total and the GST line a chance.
+  const addPhoto = async (files: FileList | null) => {
+    if (!files || !files.length || !review) return
+    setSaving(true)
+    setErr(null)
+    setBusy('Adding the photo')
+    try {
+      const file = files[0]
+      await addReceiptPhoto(review, file)
+      const list = await listReceiptPhotos(review.id)
+      setPhotos(list)
+      setBusy(`Reading ${list.length} photos`)
+      const blobs: Blob[] = []
+      for (const ph of list) blobs.push(await receiptBlob(ph.storage_path))
+      const { fields } = await readReceipts(blobs, (p) => setBusy(`Reading ${list.length} photos… ${Math.round(p * 100)}%`))
+      const patch = {
+        read_fields: fields,
+        supplier: fields.supplier ?? null,
+        amount_cents: fields.amount_cents ?? null,
+        gst_cents: fields.gst_cents ?? null,
+        occurred_on: fields.occurred_on ?? null,
+      }
+      await updateReceipt(review.id, patch)
+      openReview({ ...review, ...patch })
+      await pile.reload()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(null)
+      setSaving(false)
+    }
   }
 
   const save = async () => {
@@ -377,12 +417,39 @@ export function Receipts() {
       >
         {review && (
           <div style={{ padding: '0 16px 12px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <Thumb path={review.storage_path} size={120} />
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', width: 130 }}>
+              {(photos.length ? photos : [{ id: 'first', receipt_id: review.id, storage_path: review.storage_path, position: 0, mime_type: null }]).map((ph) => (
+                <Thumb key={ph.id} path={ph.storage_path} size={photos.length > 1 ? 60 : 120} />
+              ))}
+            </div>
             <div className="hint" style={{ flex: 1 }}>
               {review.read_fields
-                ? `Read from the photo (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
+                ? `Read from ${photos.length > 1 ? `${photos.length} photos` : 'the photo'} (${review.read_fields.confidence ?? 'low'} confidence). Check the amount and the date against the receipt before filing.`
                 : 'Not read from the photo. Type the details in.'}
             </div>
+          </div>
+        )}
+        {review && (
+          <div style={{ padding: '0 16px 10px' }}>
+            <input
+              ref={extraRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              style={{ display: 'none' }}
+              onChange={(e) => {
+                void addPhoto(e.target.files)
+                e.target.value = ''
+              }}
+            />
+            <button
+              className="btn"
+              style={{ minHeight: 34, fontSize: 15 }}
+              disabled={saving}
+              onClick={() => extraRef.current?.click()}
+            >
+              {saving ? 'Reading…' : 'Add a closer photo of the same receipt'}
+            </button>
           </div>
         )}
         {review && (

@@ -1,3 +1,10 @@
+## v0.10.3.0 - receipts stage 2b: more than one photo of the same receipt
+
+- A receipt can now hold several photos. On the check sheet, "Add a closer photo of the same receipt" takes another shot, and the reader runs over every photo and takes the best value for each field: the shop and date usually come off the wide shot, the total and GST line off the close-up.
+- Every photo is kept with the receipt, so the tax drawer's zip carries all of them.
+- Where the photos disagree on the total, the photos that agree win; if they all disagree, the largest labelled total wins, because a misread digit more often makes a total smaller than larger. The GST always comes from the same photo as the total it belongs to, then gets checked against a eleventh of that total.
+- Still measured against his two Bunnings receipts. The short one reads total $188.61, date 13/12/2026, GST $17.15 (two cents off the printed $17.13), shop blank. The long one still reads nothing from a wide shot alone - it needs the close-up he suggested, which is exactly what this build adds.
+- Snap-first is untouched: one photo still works on its own, extra photos are optional.
 ## v0.10.2.0 - receipts stage 3: the tax drawer
 
 - Receipts has a Tax drawer. Every filed receipt sits in its Australian financial year (1 July to 30 June) with the count, the total and the GST included for that year.

@@ -345,6 +345,142 @@ export function trustValues(read: { supplier: string | null; amount: number | nu
   if (!labelled) read.amount = null
 }
 
+// Majority wins, ties go to the value from the photo that read the most text
+// (usually the closest one). A field nobody could read stays null.
+function pickValue<T>(candidates: { value: T | null; weight: number }[]): T | null {
+  const counts = new Map<string, { value: T; weight: number; n: number }>()
+  for (const c of candidates) {
+    if (c.value == null) continue
+    const key = String(c.value)
+    const seen = counts.get(key)
+    if (seen) {
+      seen.n += 1
+      seen.weight = Math.max(seen.weight, c.weight)
+    } else {
+      counts.set(key, { value: c.value, weight: c.weight, n: 1 })
+    }
+  }
+  const list = [...counts.values()]
+  if (!list.length) return null
+  list.sort((a, b) => (b.n - a.n) || (b.weight - a.weight))
+  return list[0].value
+}
+
+// One receipt can have several photos: a wide shot for the shop and the date,
+// a close-up for the total and the GST line. Every photo is read and the best
+// value for each field wins, so a close-up does not have to carry the shop name
+// and a wide shot does not have to carry a readable total.
+export async function readReceipts(photos: Blob[], onProgress?: (p: number) => void): Promise<ReadOutcome> {
+  const worker = await getWorker(onProgress)
+  const reads: { parsed: Parsed; text: string; labelled: boolean }[] = []
+
+  for (let i = 0; i < photos.length; i++) {
+    if (onProgress) onProgress(i / Math.max(1, photos.length))
+    const whole = await worker.recognize(await prepare(photos[i], 'full'))
+    const wholeText = (whole.data.text ?? '').trim()
+    const far = parseText(wholeText)
+    const close = await worker.recognize(await prepare(photos[i], 'crop'))
+    const closeText = (close.data.text ?? '').trim()
+    const near = parseText(closeText)
+    const amountFrom = near.labelled ? near : far.labelled ? far : near.amount != null ? near : far
+    reads.push({
+      parsed: {
+        supplier: far.supplier ?? near.supplier,
+        amount: amountFrom.amount,
+        labelled: amountFrom.labelled,
+        gst: (near.gst != null && near.labelled ? near.gst : far.gst) ?? near.gst,
+        date: far.date ?? near.date,
+      },
+      text: `${wholeText}\n${closeText}`.trim(),
+      labelled: amountFrom.labelled,
+    })
+  }
+
+  return mergeReads(reads)
+}
+
+export type PhotoRead = { parsed: Parsed; text: string; labelled: boolean }
+
+// Every photo is read separately, then the best value for each field wins.
+export function mergeReads(reads: PhotoRead[]): ReadOutcome {
+  const weightOf = (r: { text: string }) => r.text.length
+  const best = {
+    supplier: null as string | null,
+    amount: null as number | null,
+    gst: null as number | null,
+    date: null as string | null,
+  }
+
+  // The shop: prefer a recognised retailer or a company line from any photo.
+  for (const r of reads) {
+    const s = r.parsed.supplier
+    if (!s) continue
+    if (KNOWN_SHOPS.some((shop) => shop.name === s) || /(pty|ltd|limited|group|holdings)\b/i.test(s)) {
+      best.supplier = s
+      break
+    }
+    best.supplier = best.supplier ?? s
+  }
+
+  // The total and its GST come from the same photo: the one that actually
+  // shows a "Total" line, and failing that the one that read the most text.
+  const cleanTotal = (r: PhotoRead) => (/(^|\n)\s*total\b/i.test(r.text) ? 1 : 0)
+  const labelled = reads
+    .filter((r) => r.labelled && r.parsed.amount != null)
+    .sort((a, b) => cleanTotal(b) - cleanTotal(a) || weightOf(b) - weightOf(a))
+  // If the photos agree, that value wins. If they disagree, the receipt total is
+  // the largest labelled amount on it, so the biggest one wins: a misread digit
+  // more often turns a total into a smaller number than a larger one.
+  let amountRead: PhotoRead | null = null
+  if (labelled.length) {
+    const counts = new Map<number, number>()
+    for (const r of labelled) counts.set(r.parsed.amount as number, (counts.get(r.parsed.amount as number) ?? 0) + 1)
+    const agreed = [...counts.entries()].filter(([, n]) => n >= 2).map(([v]) => v)
+    if (agreed.length) {
+      amountRead = labelled.find((r) => r.parsed.amount === Math.max(...agreed)) ?? labelled[0]
+    } else {
+      amountRead = labelled.reduce((best, r) => ((r.parsed.amount as number) > (best.parsed.amount as number) ? r : best))
+    }
+  }
+  best.amount = amountRead?.parsed.amount ?? null
+  best.gst = amountRead?.parsed.gst ?? pickValue(reads.map((r) => ({ value: r.parsed.gst, weight: weightOf(r) })))
+  best.date = pickValue(reads.map((r) => ({ value: r.parsed.date, weight: weightOf(r) })))
+
+  // The GST has to agree with a eleventh of the total within a couple of
+  // dollars, or one of the two was misread and the eleventh is the safer figure.
+  if (best.amount && best.amount > 0) {
+    const expected = best.amount / 11
+    if (best.gst == null || Math.abs(best.gst - expected) > Math.max(200, best.amount * 0.02)) {
+      best.gst = Math.round(expected)
+    }
+  }
+
+  const read = { supplier: best.supplier, amount: best.amount, gst: best.gst, date: best.date }
+  trustValues(read, best.amount != null)
+  if (best.gst != null && best.amount != null) {
+    const expected = best.amount / 11
+    if (Math.abs(best.gst - expected) > Math.max(200, best.amount * 0.02)) best.gst = Math.round(expected)
+  }
+
+  const found = [read.supplier, read.amount, read.date].filter((v) => v != null).length
+  const confidence: ReadOutcome['confidence'] = found >= 3 && best.gst != null ? 'high' : found >= 2 ? 'medium' : 'low'
+  const text = reads.map((r) => r.text).join('\n').trim()
+
+  return {
+    fields: {
+      text: text.slice(0, 4000),
+      supplier: read.supplier,
+      amount_cents: read.amount,
+      gst_cents: best.gst,
+      occurred_on: read.date,
+      confidence,
+      read_at: new Date().toISOString(),
+      reader: 'tesseract-on-device',
+    },
+    confidence,
+  }
+}
+
 export async function readReceipt(photo: Blob, onProgress?: (p: number) => void): Promise<ReadOutcome> {
   const worker = await getWorker(onProgress)
 

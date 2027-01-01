@@ -62,7 +62,15 @@ export async function listReceipts(status: ReceiptStatus = 'to_sort'): Promise<R
   return unwrap(res) as Receipt[]
 }
 
-export async function uploadReceipt(file: File): Promise<Receipt> {
+export type ReceiptPhoto = {
+  id: string
+  receipt_id: string
+  storage_path: string
+  position: number
+  mime_type: string | null
+}
+
+async function uploadFile(file: File): Promise<{ path: string; uid: string }> {
   const { data: userData } = await supabase.auth.getUser()
   const uid = userData.user?.id
   if (!uid) throw new Error('not signed in')
@@ -74,6 +82,11 @@ export async function uploadReceipt(file: File): Promise<Receipt> {
     contentType: file.type || 'image/jpeg',
   })
   if (up.error) throw new Error(up.error.message)
+  return { path, uid }
+}
+
+export async function uploadReceipt(file: File): Promise<Receipt> {
+  const { path, uid } = await uploadFile(file)
   const row = await supabase
     .from('receipts')
     .insert({
@@ -88,7 +101,56 @@ export async function uploadReceipt(file: File): Promise<Receipt> {
     .select()
     .single()
   if (row.error) throw new Error(row.error.message)
-  return row.data as Receipt
+  const receipt = row.data as Receipt
+  // The first photo is also a row of its own, so "every photo of this receipt"
+  // is one list rather than a special case for the first one.
+  await supabase.from('receipt_photos').insert({
+    receipt_id: receipt.id,
+    storage_path: path,
+    position: 0,
+    mime_type: file.type || null,
+    size_bytes: file.size ?? null,
+  })
+  return receipt
+}
+
+export async function listReceiptPhotos(receiptId: string): Promise<ReceiptPhoto[]> {
+  const res = await supabase
+    .from('receipt_photos')
+    .select('id, receipt_id, storage_path, position, mime_type')
+    .eq('receipt_id', receiptId)
+    .order('position', { ascending: true })
+  return unwrap(res) as ReceiptPhoto[]
+}
+
+// A second, closer photo of the same receipt. The wide shot keeps the shop and
+// the date; the close-up is where the total and the GST line are readable.
+export async function addReceiptPhoto(receipt: Receipt, file: File): Promise<ReceiptPhoto> {
+  const { path } = await uploadFile(file)
+  const existing = await listReceiptPhotos(receipt.id)
+  const res = await supabase
+    .from('receipt_photos')
+    .insert({
+      receipt_id: receipt.id,
+      storage_path: path,
+      position: existing.length,
+      mime_type: file.type || null,
+      size_bytes: file.size ?? null,
+    })
+    .select('id, receipt_id, storage_path, position, mime_type')
+    .single()
+  if (res.error) throw new Error(res.error.message)
+  return res.data as ReceiptPhoto
+}
+
+export async function allPhotoPaths(receipt: Receipt): Promise<string[]> {
+  try {
+    const photos = await listReceiptPhotos(receipt.id)
+    if (photos.length) return photos.map((p) => p.storage_path)
+  } catch {
+    // Fall through to the single photo the receipt already names.
+  }
+  return [receipt.storage_path]
 }
 
 export async function updateReceipt(id: string, patch: Partial<Receipt>): Promise<void> {
