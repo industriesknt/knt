@@ -1,3 +1,7 @@
+## v0.10.5.2 - tap the photo in the list, not just inside the sheet
+
+- In the To sort and Filed lists, tapping the small photo of a receipt now opens that photo full screen. Tapping anywhere else on the row still opens the check sheet, so nothing about filing changed.
+- Everything else is as it was in the last version.
 ## v0.10.5.0 - tap a receipt photo to see it full screen
 
 - Tapping a receipt's photo opens it full screen on a black background, with a Close button. Works from the check sheet and from a filed receipt's detail sheet, on any photo of the receipt (a multi-photo receipt shows each one).

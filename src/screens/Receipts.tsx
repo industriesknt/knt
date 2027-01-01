@@ -44,7 +44,12 @@ function Thumb({ path, size = 56, onOpen }: { path: string; size?: number; onOpe
   }, [path])
   return (
     <div
-      onClick={onOpen}
+      onClick={(e) => {
+        if (!onOpen) return
+        // The row itself opens the check sheet; the photo opens the photo.
+        e.stopPropagation()
+        onOpen()
+      }}
       role={onOpen ? 'button' : undefined}
       aria-label={onOpen ? 'View the receipt photo' : undefined}
       style={{
@@ -477,7 +482,7 @@ export function Receipts() {
                       font: 'inherit',
                     }}
                   >
-                    <Thumb path={r.storage_path} />
+                    <Thumb path={r.storage_path} onOpen={() => setViewing(r.storage_path)} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {r.supplier || (tab === 'to_sort' ? 'Unread receipt' : 'Receipt')}
