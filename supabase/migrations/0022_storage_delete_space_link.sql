@@ -330,8 +330,15 @@ begin
   return v_count;
 end $$;
 
+-- Weeks can be voided without being destroyed: the row stays for history, it just
+-- stops being owed. Same honesty rule as a delete.
+alter table public.rent_obligations
+  add column if not exists voided_at timestamptz,
+  add column if not exists voided_reason text;
+
 -- Move the first billed week. Weeks before it that nobody has paid towards are
--- removed, so everyone starts clean; a week that has money on it stops the move.
+-- voided - kept, not owed - so everyone starts clean; a week with money on it
+-- stops the move rather than losing the payment's history.
 create or replace function public.knt_storage_start_tracking(p_from date)
 returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -350,16 +357,21 @@ begin
     raise exception 'those weeks have payments on them (% weeks); nothing was changed', v_paid;
   end if;
 
-  delete from public.rent_obligations where week_start < v_week;
+  update public.rent_obligations
+     set status = 'not_applicable',
+         voided_at = now(),
+         voided_reason = 'Tracking starts ' || to_char(v_week, 'DD/MM/YYYY')
+   where week_start < v_week
+     and voided_at is null;
   get diagnostics v_removed = row_count;
 
   update public.app_settings set rent_tracking_starts_on = v_week where id = 1;
 
   insert into public.audit_log (actor, action, entity, entity_id, detail)
   values (auth.uid(), 'update', 'app_settings', 'rent_tracking_starts_on',
-          jsonb_build_object('from_week', v_week, 'weeks_removed', v_removed));
+          jsonb_build_object('from_week', v_week, 'weeks_voided', v_removed));
 
-  return jsonb_build_object('first_week', v_week, 'weeks_removed', v_removed);
+  return jsonb_build_object('first_week', v_week, 'weeks_voided', v_removed);
 end $$;
 
 grant execute on function public.knt_storage_start_tracking(date) to authenticated;
