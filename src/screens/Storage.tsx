@@ -50,6 +50,11 @@ export function Storage() {
   const [deleted, setDeleted] = useState<{ batch: string; message: string } | null>(null)
   const undoTimer = useRef<number | null>(null)
 
+  // Only a bay or an outside spot can hold a customer's vehicle. Benches, racks
+  // and parts shelves are workshop furniture, not storage spaces, so they are not
+  // offered here.
+  const customerSpaces = (areas.data ?? []).filter((a) => a.active && (a.kind === 'bay' || a.kind === 'outside'))
+
   const weekly = (storage.data ?? []).filter((s) => s.active).reduce((sum, s) => sum + Number(s.rate_cents), 0)
   const owingByPerson = new Map((rentPeople.data ?? []).map((p) => [p.person_id, p]))
   const rowsFor = (customerId: string) => (storage.data ?? []).filter((s) => s.customer_id === customerId)
@@ -272,7 +277,7 @@ export function Storage() {
       <FormSheet open={openAgreement} onClose={() => setOpenAgreement(false)} title="Storage agreement" onSave={addAgreement} saving={busy} error={err}>
         <SelectField label="Customer" value={customerId} onChange={setCustomerId} options={[{ value: '', label: 'Choose customer' }, ...(customers.data ?? []).map((c) => ({ value: c.id, label: c.name }))]} />
         <SelectField label="Vehicle" value={vehicleId} onChange={setVehicleId} options={[{ value: '', label: 'No vehicle yet' }, ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle' }))]} />
-        <SelectField label="Where" value={areaId} onChange={setAreaId} options={[{ value: '', label: 'No space yet' }, ...(areas.data ?? []).map((a) => ({ value: a.id, label: a.name }))]} />
+        <SelectField label="Where" value={areaId} onChange={setAreaId} options={[{ value: '', label: 'No space yet' }, ...customerSpaces.map((a) => ({ value: a.id, label: a.name }))]} />
         <TextField label="Weekly rate (AUD)" value={rate} onChange={setRate} inputMode="decimal" />
         <TextField label="Start date" value={start} onChange={setStart} type="date" />
       </FormSheet>
@@ -316,7 +321,7 @@ export function Storage() {
       {/* Which space. Every bay and area, with who is already in it. */}
       <Sheet open={!!spaceFor} onClose={() => setSpaceFor(null)} title="Which space?" sub={spaceFor ? spaceFor.customer_name : undefined}>
         <Group>
-          {(areas.data ?? []).filter((a) => a.active).map((a) => {
+          {customerSpaces.map((a) => {
             const taken = occupantOf(a.id)
             const mine = spaceFor?.area_id === a.id
             return (

@@ -1,3 +1,7 @@
+## v0.11.2.0 - a storage space is a bay or an outside spot
+
+- The space list offers only places a customer's vehicle can actually sit: the bays and the outside spots. Tyre racks, parts storage and the two benches are workshop furniture, not customer spaces, so they no longer appear when he is putting someone in a space. Nothing was deleted - those areas still exist for the workshop.
+- Outside storage is four spaces now, Outside 1 to Outside 4, because he has four outside bays. The one he had marked occupied became Outside 1 and kept its mark; the other three are free.
 ## v0.11.1.0 - the app says storage, not rent
 
 - The words follow the thing he actually does. Home reads Storage outstanding and Storage due; Finance's button and the quick add say Record storage payment; the weekly screen is the Storage ledger; people are customers; settings are Storage rules and the first billed week.
