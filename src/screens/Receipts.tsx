@@ -7,6 +7,8 @@ import { downloadBlob } from '../lib/export'
 import {
   addReceiptPhoto,
   fileReceipt,
+  findReceiptByHash,
+  photoHash,
   listReceiptPhotos,
   receiptBlob,
   listReceipts,
@@ -174,10 +176,15 @@ export function Receipts() {
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
 
+  // The fields the reader could not stand behind, so each one can say so itself
+  // instead of one blanket "low confidence" for the whole sheet.
+  const unread = new Set<string>(review?.read_fields?.unread ?? [])
+
   const openReview = (r: Receipt) => {
     setReview(r)
     setAmount(r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : '')
-    setDate(r.occurred_on ?? r.captured_on ?? todayIso())
+    // Blank rather than wrong: the date comes from the receipt, never from today.
+    setDate(r.occurred_on ?? '')
     // Blank rather than wrong: a garbled supplier is worse in the description
     // than an empty field he fills in himself.
     setDescription('')
@@ -195,11 +202,20 @@ export function Receipts() {
     setErr(null)
     const list = Array.from(files)
     let last: Receipt | null = null
+    let duplicates = 0
     for (let i = 0; i < list.length; i++) {
       const step = list.length > 1 ? `Adding ${i + 1} of ${list.length}` : 'Adding the receipt'
       setBusy(step)
       let row: Receipt | null = null
       try {
+        // The same photo added twice is the same receipt: it is already in the
+        // pile, so say so rather than making a second row of it.
+        const hash = await photoHash(list[i])
+        const already = await findReceiptByHash(hash)
+        if (already) {
+          duplicates += 1
+          continue
+        }
         row = await uploadReceipt(list[i])
       } catch (e) {
         setErr(e instanceof Error ? e.message : String(e))
@@ -227,6 +243,9 @@ export function Receipts() {
     setBusy(null)
     await pile.reload()
     setTab('to_sort')
+    if (duplicates > 0) {
+      setErr(duplicates === 1 ? 'That photo is already in the pile.' : `${duplicates} of those photos were already in the pile.`)
+    }
     if (list.length === 1 && last) openReview(last)
   }
 
@@ -273,6 +292,10 @@ export function Receipts() {
     }
     if (!accountId) {
       setErr('Pick the account the money left.')
+      return
+    }
+    if (!date) {
+      setErr('Pick the date printed on the receipt.')
       return
     }
     setSaving(true)
@@ -505,10 +528,10 @@ export function Receipts() {
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {r.supplier || (tab === 'to_sort' ? 'Unread receipt' : 'Receipt')}
+                          {r.supplier || (r.read_fields ? 'Receipt' : 'Couldn\'t read this')}
                         </div>
                         <div style={{ fontSize: 13, color: 'var(--text-3)' }}>
-                          {formatDay(r.occurred_on ?? r.captured_on)}
+                          {r.occurred_on ? formatDay(r.occurred_on) : 'No date read - tap to type it in'}
                           {r.status === 'to_sort' ? ' · waiting' : ''}
                         </div>
                       </div>
@@ -614,10 +637,10 @@ export function Receipts() {
             </button>
           </div>
         )}
-        <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" />
-        <TextField label="Date on the receipt" value={date} onChange={setDate} type="date" />
-        <TextField label="Supplier" value={supplier} onChange={setSupplier} placeholder="Repco" />
-        <TextField label="GST included (AUD)" value={gst} onChange={setGst} inputMode="decimal" placeholder="0.00" />
+        <TextField label={unread.has('amount') ? 'Amount (AUD) - not read, type it in' : 'Amount (AUD)'} value={amount} onChange={setAmount} inputMode="decimal" />
+        <TextField label={unread.has('date') ? 'Date on the receipt - not read, pick it' : 'Date on the receipt'} value={date} onChange={setDate} type="date" />
+        <TextField label={unread.has('supplier') ? 'Supplier - not read, type it in' : 'Supplier'} value={supplier} onChange={setSupplier} placeholder="The shop's name" />
+        <TextField label={unread.has('gst') ? 'GST included (AUD) - not read, check the docket' : 'GST included (AUD)'} value={gst} onChange={setGst} inputMode="decimal" />
         {gstLooksHigh(centsFromInput(gst), centsFromInput(amount)) && (
           <div className="hint" style={{ padding: '0 16px 8px' }}>
             The GST reads higher than a tenth of the total, which a receipt cannot be. Check it against the receipt.

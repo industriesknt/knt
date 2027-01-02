@@ -1,3 +1,13 @@
+## v0.11.8.0 - the receipt reader reads the docket, and says what it could not read
+
+- The date now comes from the transaction line - the line carrying a time of day, usually with a weekday in front of it. A number that merely looks like a date elsewhere on the paper is ignored, and when the print is too damaged to read the year, the year is the most recent one in which that day and month had already happened. It never defaults to today.
+- A faded docket prints 13/12/2026 as "$3/12/202s". The reader now repairs those digit confusions inside a date token only, which is how this receipt reads as 13/12/2026 instead of 1 January.
+- The shop is scored against the known retailers rather than guessed: "ZURININGS" and ": NNINGS" both read as Bunnings, and a line that is only logo debris is dropped. A blank supplier beats a wrong one, so the "longest line near the top" guess is gone, and the ABN under the header is used when the logo is unreadable.
+- GST is only ever the figure printed on the GST line, including when the docket prints it as 6ST or G5T, and including when the figure lands on the line beneath the label. It is never defaulted to zero: if nothing is legible the field says it was not read.
+- Each field says for itself when it is a guess: the sheet labels exactly the fields the reader could not stand behind ("GST included (AUD) - not read, check the docket") instead of one confidence line for the whole sheet.
+- The same photo added twice is now one receipt: a photo is identified by its own bytes, and a repeat says it is already in the pile instead of making a second row.
+- Rows in To sort show the receipt's own date once it is read, and a read that failed says "Couldn't read this - tap to type it in" rather than sitting there as an unread receipt with no way forward.
+- Filing refuses a blank date instead of quietly filing it as today.
 ## v0.11.7.0 - a bay is assigned to a customer, not a vehicle
 
 - Tapping a space on the Bays screen now asks which customer is in it, and lists every customer with where they are now: "In this space", "In Bay 3", or "No space yet". One tap puts them there, and the customer moves out of wherever they were.

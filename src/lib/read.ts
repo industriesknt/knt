@@ -8,7 +8,7 @@ import type { ReadFields } from './receipts'
 const base = import.meta.env.BASE_URL
 
 // Bumped when the reader changes enough that an older read is worth redoing.
-export const READER_ID = 'tesseract-on-device-v2'
+export const READER_ID = 'tesseract-on-device-v3'
 
 // A phone photo of a receipt is a small, low-contrast strip in a big frame.
 // The reader does far better on a flattened, stretched copy: greyscale, the
@@ -144,11 +144,6 @@ function moneyValues(line: string): number[] {
   return out
 }
 
-const MONTHS: Record<string, number> = {
-  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
-  jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
-}
-
 function iso(y: number, m: number, d: number): string | null {
   if (y < 100) y += 2000
   if (m < 1 || m > 12 || d < 1 || d > 31) return null
@@ -161,35 +156,79 @@ function iso(y: number, m: number, d: number): string | null {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
+// A date token as the reader actually produces it: "$3/12/202s" is 13/12/2026.
+const DATE_TOKEN = /([0-9$sSoOlI|]{1,2})\s*[/.-]\s*([0-9$sSoOlI|]{1,2})\s*[/.-]\s*([0-9$sSoOlI|]{2,4})/g
+const TIME = /\b\d{1,2}[:.]\d{2}\b/
+const WEEKDAY = /\b(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)[a-z]*\b/i
+
+// Characters the reader confuses with digits. Only ever applied inside a date
+// token, and only where a digit is required.
+const DIGIT_FIX: Record<string, string> = {
+  $: '1', s: '5', S: '5', o: '0', O: '0', l: '1', I: '1', i: '1', '|': '1',
+  B: '8', g: '9', q: '9', Z: '2', z: '2', T: '7', '?': '7', '!': '1',
+}
+
+function repairDigits(token: string): string {
+  return token.replace(/[^\d]/g, (c) => DIGIT_FIX[c] ?? c)
+}
+
+// The year, when the print is too damaged to read it: the most recent year in
+// which that day and month had already happened. A docket is photographed within
+// days or months of the purchase, so this is the year the paper is from unless
+// the token states one in clean digits.
+function inferredYear(day: number, month: number): number {
+  const now = new Date()
+  for (let y = now.getUTCFullYear(); y >= now.getUTCFullYear() - 3; y--) {
+    if (Date.UTC(y, month - 1, day) <= Date.now() + 24 * 60 * 60 * 1000) return y
+  }
+  return now.getUTCFullYear()
+}
+
+function dateFromToken(day: string, month: string, year: string): string | null {
+  const d = Number(repairDigits(day))
+  const m = Number(repairDigits(month))
+  if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12)) return null
+  let y: number
+  if (/^\d{2,4}$/.test(year)) {
+    y = Number(year.length === 2 ? `20${year}` : year)
+    if (y < 2015 || y > new Date().getUTCFullYear()) y = inferredYear(d, m)
+  } else {
+    // Any letter in the year means those digits are not trustworthy: infer it.
+    y = inferredYear(d, m)
+  }
+  return iso(y, m, d)
+}
+
+const MONTHS: Record<string, number> = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+  jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+}
+
+// The date on a docket is the transaction line: a date, usually a time of day,
+// often a weekday in front of it. A number that merely looks like a date
+// somewhere else on the paper is not the receipt's date, and offering it is how
+// a 13/12/2026 docket came back as 1 January.
 function findDate(text: string): string | null {
-  const isoLike = text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)
-  if (isoLike) return iso(Number(isoLike[1]), Number(isoLike[2]), Number(isoLike[3]))
-
-  const dmy = text.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\b/)
-  if (dmy) {
-    const a = Number(dmy[1])
-    const b = Number(dmy[2])
-    // Australian receipts are day first. If the first number cannot be a day
-    // but can be a month, read it the other way round.
-    const dayFirst = a > 12 || b <= 12
-    return dayFirst ? iso(Number(dmy[3]), b, a) : iso(Number(dmy[3]), a, b)
+  const scored: { date: string; score: number }[] = []
+  for (const line of text.split(/\r?\n/)) {
+    const hasTime = TIME.test(line)
+    const hasWeekday = WEEKDAY.test(line)
+    const base = (hasTime ? 3 : 0) + (hasWeekday ? 2 : 0)
+    for (const token of line.matchAll(DATE_TOKEN)) {
+      const date = dateFromToken(token[1], token[2], token[3])
+      if (date) scored.push({ date, score: base })
+    }
+    // Some shops print the month as a word: "13 Dec 2026".
+    const named = line.match(/\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?,?\s*(20\d{2})?\b/i)
+    if (named) {
+      const year = named[3] ? Number(named[3]) : inferredYear(Number(named[1]), MONTHS[named[2].toLowerCase()])
+      const date = iso(year, MONTHS[named[2].toLowerCase()], Number(named[1]))
+      if (date) scored.push({ date, score: base })
+    }
   }
-
-  const named = text.match(/\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*(20\d{2}|\d{2})?\b/i)
-  if (named) {
-    const year = named[3] ? Number(named[3]) : new Date().getFullYear()
-    return iso(year, MONTHS[named[2].toLowerCase()], Number(named[1]))
-  }
-
-  // Thermal receipts print the date with odd separators that the reader often
-  // mangles: "13/120 01558" for 13/12/2015. Take the first two numbers and a
-  // plausible year, and only accept it when the day and month make a real date.
-  const loose = text.match(/\b(\d{1,2})\s*[/.\-]\s*(\d{1,2})\s*[/.\-]?\s*(20\d{2}|\d{2})\b/)
-  if (loose) {
-    const d = iso(Number(loose[3]), Number(loose[2]), Number(loose[1]))
-    if (d) return d
-  }
-  return null
+  if (!scored.length) return null
+  scored.sort((a, b) => b.score - a.score)
+  return scored[0].date
 }
 
 const NOISE = /(abn|acn|gst|tax invoice|invoice|receipt|phone|tel|fax|www\.|https?:|@|total|subtotal|change|cash|eftpos|visa|mastercard|date|time|thank|welcome|items?|qty|price)/i
@@ -197,8 +236,8 @@ const NOISE = /(abn|acn|gst|tax invoice|invoice|receipt|phone|tel|fax|www\.|http
 // Retailers whose logo the reader mangles often enough that the letters alone
 // are not enough (": NNINGS" for BUNNINGS). Matching against this list catches
 // the shop even when the top line is unreadable, and gives a clean name.
-const KNOWN_SHOPS: { match: string; name: string }[] = [
-  { match: 'BUNNINGS', name: 'Bunnings' },
+const KNOWN_SHOPS: { match: string; name: string; abn?: string }[] = [
+  { match: 'BUNNINGS', name: 'Bunnings', abn: '26008672179' },
   { match: 'SUPERCHEAP', name: 'Supercheap Auto' },
   { match: 'REPCO', name: 'Repco' },
   { match: 'AUTOBARN', name: 'Autobarn' },
@@ -213,52 +252,82 @@ const KNOWN_SHOPS: { match: string; name: string }[] = [
   { match: 'AMPOL', name: 'Ampol' },
 ]
 
-// A shop name is only matched when its letters appear in the line, or when the
-// line's first word is one letter away from it and long enough to be a name.
-// Loose matching is how a Bunnings receipt came back as Repco.
-function closeEnough(a: string, b: string): boolean {
-  const x = a.toUpperCase()
-  const y = b.toUpperCase()
-  if (x.indexOf(y) >= 0) return true
-  if (y.length < 6) return false
-  if (Math.abs(x.length - y.length) > 1) return false
-  let diff = 0
-  for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) diff++
-  return diff <= 1 && x.length === y.length
-}
-
-function findKnownShop(lines: string[]): string | null {
-  for (const line of lines.slice(0, 12)) {
-    const letters = line.replace(/[^A-Za-z]/g, '').toUpperCase()
-    if (letters.length < 4) continue
-    for (const shop of KNOWN_SHOPS) {
-      if (letters.indexOf(shop.match) >= 0) return shop.name
-      // The first word of the line is usually the logo; compare against that.
-      const first = (line.trim().split(/\s+/)[0] ?? '').replace(/[^A-Za-z]/g, '').toUpperCase()
-      if (first.length >= 6 && closeEnough(first, shop.match)) return shop.name
+function levenshtein(a: string, b: string): number {
+  const m = a.length
+  const n = b.length
+  const dp: number[][] = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)])
+  for (let j = 0; j <= n; j++) dp[0][j] = j
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
     }
   }
-  return null
+  return dp[m][n]
 }
 
-// A business name is usually the line carrying a company suffix, or failing
-// that the longest readable line near the top. A short all-caps fragment above
-// it is usually OCR noise from a logo ("ACACTA RIDGI" on a Bunnings receipt).
-function findSupplier(lines: string[]): string | null {
+// How much a line looks like a known shop's logo, 0 to 1. A logo the reader
+// mangled ("ZURININGS", ": NNINGS") keeps most of the name's letters in order,
+// which is what this measures.
+function shopScore(line: string, shop: { match: string }): number {
+  const letters = line.replace(/[^A-Za-z]/g, '').toUpperCase()
+  if (letters.length < 4) return 0
+  if (letters.indexOf(shop.match) >= 0) return 1
+  let best = 0
+  for (const word of line.toUpperCase().split(/[^A-Z]+/).filter(Boolean)) {
+    if (word.length < 4) continue
+    const ratio = 1 - levenshtein(word, shop.match) / Math.max(word.length, shop.match.length)
+    if (ratio > best) best = ratio
+  }
+  return best
+}
+
+// A shop is named only when its letters are mostly there. Below that the line is
+// logo noise, and a blank beats a wrong shop.
+function findKnownShop(lines: string[]): string | null {
+  let best = { name: null as string | null, score: 0 }
+  for (const line of lines.slice(0, 12)) {
+    for (const shop of KNOWN_SHOPS) {
+      const score = shopScore(line, shop)
+      if (score > best.score) best = { name: shop.name, score }
+    }
+  }
+  return best.score >= 0.62 ? best.name : null
+}
+
+// ABN 26 008 672 179 is printed under the Bunnings header and survives when the
+// logo does not.
+function abnIn(text: string): string | null {
+  const m = text.match(/abn[^0-9]{0,6}((?:\d[\s-]?){11})/i)
+  return m ? m[1].replace(/\D/g, '') : null
+}
+
+// A business name is a recognised shop, a line carrying a company suffix, or
+// nothing. Everything else the reader produces near the top of a receipt is
+// logo noise, which is worse in the field than an empty one.
+function findSupplier(lines: string[], text: string): string | null {
   const known = findKnownShop(lines)
   if (known) return known
-  const top = lines.slice(0, 10)
-  const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
-  const usable = (line: string) =>
-    line.length >= 3 && line.length <= 48 && /[a-z]{3,}/i.test(line) && !NOISE.test(line) && !/\d{3,}/.test(line)
-
-  const suffix = top.find((l) => usable(l) && /(pty|ltd|limited|group|holdings|company|co\.|bunnings|repco|supercheap|autobarn|trade)/i.test(l))
-  if (suffix) return clean(suffix)
-
-  const candidates = top.filter(usable)
-  if (!candidates.length) return null
-  // Most letters wins; a mangled fragment usually has fewer real letters.
-  return clean(candidates.reduce((best, l) => (l.replace(/[^a-z]/gi, '').length > best.replace(/[^a-z]/gi, '').length ? l : best)))
+  const abn = abnIn(text)
+  if (abn) {
+    const byAbn = KNOWN_SHOPS.find((shop) => shop.abn === abn)
+    if (byAbn) return byAbn.name
+  }
+  const clean = (value: string) => value.replace(/\s+/g, ' ').trim()
+  const usable = (line: string) => {
+    const value = line.trim()
+    if (value.length < 4 || value.length > 48) return false
+    if (NOISE.test(value)) return false
+    if (/\d{3,}/.test(value)) return false
+    const letters = value.replace(/[^A-Za-z]/g, '')
+    if (letters.length < 4) return false
+    if (letters.length / value.replace(/\s/g, '').length < 0.7) return false
+    // A two-letter fragment at the start ("ii GROUP ATED") means the line begins
+    // in the middle of something, which is noise rather than a company name.
+    if (value.split(/\s+/).some((t) => t.length <= 2 && /^[a-z]+$/i.test(t) && !/^(co|w|of|and|the)$/i.test(t))) return false
+    return true
+  }
+  const suffix = lines.slice(0, 10).find((l) => usable(l) && /(pty|ltd|limited|group|holdings|company)\b/i.test(l))
+  return suffix ? clean(suffix) : null
 }
 
 function findTotal(lines: string[]): { value: number | null; labelled: boolean } {
@@ -286,12 +355,16 @@ function findGst(lines: string[]): number | null {
   // worse than an empty field.
   for (let i = lines.length - 1; i >= 0; i--) {
     const line = lines[i]
-    if (!/gst|goods and services/i.test(line)) continue
+    // A faded docket prints GST as 6ST or G5T as often as GST.
+    if (!/gst|6st|g5t|goods and services/i.test(line)) continue
     const vals = moneyValues(line)
-    if (!vals.length) continue
-    const withCents = vals.filter((v) => v % 100 !== 0 || v !== 1000)
-    const pick = withCents.length ? withCents[withCents.length - 1] : vals[vals.length - 1]
-    if (pick > 0) return pick
+    if (vals.length) return vals[vals.length - 1]
+    // The figure can land on the line under the label.
+    const next = lines[i + 1]
+    if (next) {
+      const below = moneyValues(next)
+      if (below.length) return below[below.length - 1]
+    }
   }
   return null
 }
@@ -318,7 +391,7 @@ export function parseText(text: string): Parsed {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
   const total = findTotal(lines)
   return {
-    supplier: findSupplier(lines),
+    supplier: findSupplier(lines, text),
     amount: total.value,
     labelled: total.labelled,
     gst: findGst(lines),
@@ -348,7 +421,7 @@ export function trustValues(read: { supplier: string | null; amount: number | nu
 // and a wide shot does not have to carry a readable total.
 export async function readReceipts(photos: Blob[], onProgress?: (p: number) => void): Promise<ReadOutcome> {
   const worker = await getWorker(onProgress)
-  const reads: { parsed: Parsed; text: string; labelled: boolean }[] = []
+  const reads: PhotoRead[] = []
 
   for (let i = 0; i < photos.length; i++) {
     if (onProgress) onProgress(i / Math.max(1, photos.length))
@@ -369,13 +442,16 @@ export async function readReceipts(photos: Blob[], onProgress?: (p: number) => v
       },
       text: `${wholeText}\n${closeText}`.trim(),
       labelled: amountFrom.labelled,
+      // The whole frame is the only one that sees the transaction line, so its
+      // date stands on its own; a crop's date needs a second look to agree.
+      dateFromFull: far.date != null,
     })
   }
 
   return mergeReads(reads)
 }
 
-export type PhotoRead = { parsed: Parsed; text: string; labelled: boolean }
+export type PhotoRead = { parsed: Parsed; text: string; labelled: boolean; dateFromFull?: boolean }
 
 // Every photo is read separately, then the best value for each field wins.
 export function mergeReads(reads: PhotoRead[]): ReadOutcome {
@@ -428,8 +504,9 @@ export function mergeReads(reads: PhotoRead[]): ReadOutcome {
   best.amount = amountRead?.parsed.amount ?? null
   best.gst = amountRead?.parsed.gst ?? null
 
+  const fullDate = reads.find((r) => r.dateFromFull && r.parsed.date)
   const dateTally = tally(reads.map((r) => r.parsed.date)).filter((t) => t.n >= 2)
-  best.date = dateTally.length ? dateTally[0].value : null
+  best.date = fullDate?.parsed.date ?? (dateTally.length ? dateTally[0].value : null)
 
   const read = { supplier: best.supplier, amount: best.amount, gst: best.gst, date: best.date }
   trustValues(read, best.amount != null)
@@ -437,6 +514,13 @@ export function mergeReads(reads: PhotoRead[]): ReadOutcome {
   const found = [read.supplier, read.amount, read.date].filter((v) => v != null).length
   const confidence: ReadOutcome['confidence'] = found >= 3 && best.gst != null ? 'high' : found >= 2 ? 'medium' : 'low'
   const text = reads.map((r) => r.text).join('\n').trim()
+  // Which fields the reader could not stand behind. One blanket confidence for
+  // the whole sheet tells him nothing about which number to check.
+  const unread: string[] = []
+  if (read.supplier == null) unread.push('supplier')
+  if (read.amount == null) unread.push('amount')
+  if (read.date == null) unread.push('date')
+  if (best.gst == null) unread.push('gst')
 
   return {
     fields: {
@@ -446,6 +530,7 @@ export function mergeReads(reads: PhotoRead[]): ReadOutcome {
       gst_cents: best.gst,
       occurred_on: read.date,
       confidence,
+      unread,
       read_at: new Date().toISOString(),
       reader: READER_ID,
     },
@@ -482,6 +567,11 @@ export async function readReceipt(photo: Blob, onProgress?: (p: number) => void)
 
   const found = [read.supplier, read.amount, read.date].filter((v) => v != null).length
   const confidence: ReadOutcome['confidence'] = found >= 3 && read.gst != null ? 'high' : found >= 2 ? 'medium' : 'low'
+  const unread: string[] = []
+  if (read.supplier == null) unread.push('supplier')
+  if (read.amount == null) unread.push('amount')
+  if (read.date == null) unread.push('date')
+  if (read.gst == null) unread.push('gst')
 
   return {
     fields: {
@@ -491,6 +581,7 @@ export async function readReceipt(photo: Blob, onProgress?: (p: number) => void)
       gst_cents: read.gst,
       occurred_on: read.date,
       confidence,
+      unread,
       read_at: new Date().toISOString(),
       reader: READER_ID,
     },

@@ -16,6 +16,7 @@ export type Receipt = {
   gst_cents: number | null
   occurred_on: string | null
   read_fields: ReadFields | null
+  photo_hash: string | null
   transaction_id: string | null
   notes: string | null
   created_at: string
@@ -30,6 +31,8 @@ export type ReadFields = {
   gst_cents?: number | null
   occurred_on?: string | null
   confidence?: 'high' | 'medium' | 'low'
+  // The fields the reader could not stand behind, so the sheet can point at them.
+  unread?: string[]
   read_at?: string
   reader?: string
 }
@@ -85,8 +88,27 @@ async function uploadFile(file: File): Promise<{ path: string; uid: string }> {
   return { path, uid }
 }
 
+// A photo of a receipt is identified by its own bytes: the same picture added
+// twice is the same receipt, not two of them.
+export async function photoHash(file: File): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+export async function findReceiptByHash(hash: string): Promise<Receipt | null> {
+  const res = await supabase
+    .from('receipts')
+    .select('*')
+    .eq('photo_hash', hash)
+    .neq('status', 'archived')
+    .limit(1)
+  if (res.error) throw new Error(res.error.message)
+  return ((res.data ?? [])[0] as Receipt) ?? null
+}
+
 export async function uploadReceipt(file: File): Promise<Receipt> {
   const { path, uid } = await uploadFile(file)
+  const hash = await photoHash(file)
   const row = await supabase
     .from('receipts')
     .insert({
@@ -97,6 +119,7 @@ export async function uploadReceipt(file: File): Promise<Receipt> {
       uploaded_by: uid,
       status: 'to_sort',
       captured_on: todayIso(),
+      photo_hash: hash,
     })
     .select()
     .single()
