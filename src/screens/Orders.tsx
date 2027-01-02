@@ -185,7 +185,7 @@ export function Orders() {
               roles={FILTER_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
             />
             <Group>
-              {(buyers.data ?? []).slice(0, 6).map((c) => (
+              {(buyers.data ?? []).slice(0, 8).map((c) => (
                 <Row
                   key={c.id}
                   label={c.full_name}
@@ -199,6 +199,9 @@ export function Orders() {
               ))}
               {!(buyers.data ?? []).length && !buyers.loading && (
                 <Row label="Nobody matches that" sub="Type the buyer below and they are saved as a merch buyer with this order" />
+              )}
+              {(buyers.data ?? []).length > 8 && (
+                <Row label="More than 8 match" sub="Type a name, a phone number or an email to narrow it" />
               )}
             </Group>
             <TextField label="New merch buyer" value={customer} onChange={setCustomer} />
