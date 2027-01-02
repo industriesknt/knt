@@ -1,3 +1,10 @@
+## v0.11.9.0 - a pile of receipts in one go, one screen to confirm
+
+- "Snap a pile" keeps the camera coming back for the next docket until he taps Done, so a stack of receipts is one session rather than one flow each. Upload still takes several photos from the library at once.
+- Every receipt is read as it arrives, in the background, while he keeps shooting.
+- One screen at the end lists the whole pile: the shop, amount, date and GST for each, with only the fields the reader could not stand behind asking for attention ("GST - not read, check the docket"). He can fix any field, skip one, pick an account and a category for the lot, and file them all in one tap.
+- Filing refuses a receipt with no amount or no date rather than filing it as today or as zero, and says how many are waiting.
+- What is filed, what was skipped and what failed is reported on the screen afterwards.
 ## v0.11.8.0 - the receipt reader reads the docket, and says what it could not read
 
 - The date now comes from the transaction line - the line carrying a time of day, usually with a weekday in front of it. A number that merely looks like a date elsewhere on the paper is ignored, and when the print is too damaged to read the year, the year is the most recent one in which that day and month had already happened. It never defaults to today.

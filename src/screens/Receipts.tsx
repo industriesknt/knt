@@ -138,6 +138,16 @@ function PhotoViewer({ path, onClose }: { path: string | null; onClose: () => vo
   )
 }
 
+type BatchRow = {
+  receipt: Receipt
+  supplier: string
+  amount: string
+  date: string
+  gst: string
+  unread: string[]
+  skipped: boolean
+}
+
 function centsFromInput(v: string): number | null {
   if (!v.trim()) return null
   const n = Number(v)
@@ -180,6 +190,17 @@ export function Receipts() {
   // instead of one blanket "low confidence" for the whole sheet.
   const unread = new Set<string>(review?.read_fields?.unread ?? [])
 
+  // A pile is read in one go and confirmed on one screen: no opening each docket.
+  const [batch, setBatch] = useState<BatchRow[] | null>(null)
+  const [batchAccount, setBatchAccount] = useState('')
+  const [batchCategory, setBatchCategory] = useState('')
+  const [filing, setFiling] = useState(false)
+  const [batchDone, setBatchDone] = useState<string | null>(null)
+  // Snapping a pile: the camera comes back for the next docket until he says done.
+  const [capturing, setCapturing] = useState(false)
+  const shotsRef = useRef<Receipt[]>([])
+  const [shotCount, setShotCount] = useState(0)
+
   const openReview = (r: Receipt) => {
     setReview(r)
     setAmount(r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : '')
@@ -202,6 +223,7 @@ export function Receipts() {
     setErr(null)
     const list = Array.from(files)
     let last: Receipt | null = null
+    const created: Receipt[] = []
     let duplicates = 0
     for (let i = 0; i < list.length; i++) {
       const step = list.length > 1 ? `Adding ${i + 1} of ${list.length}` : 'Adding the receipt'
@@ -235,14 +257,23 @@ export function Receipts() {
         }
         await updateReceipt(row.id, patch)
         last = { ...row, ...patch }
+        created.push(last)
+        shotsRef.current = [...shotsRef.current, last]
+        setShotCount(shotsRef.current.length)
       } catch {
         setErr('That one could not be read. It is in the pile - open it and type the details.')
-        last = null
+        last = { ...row }
+        created.push(last)
+        shotsRef.current = [...shotsRef.current, last]
+        setShotCount(shotsRef.current.length)
       }
     }
     setBusy(null)
     await pile.reload()
     setTab('to_sort')
+    if (created.length > 1) {
+      openBatch(created)
+    }
     if (duplicates > 0) {
       setErr(duplicates === 1 ? 'That photo is already in the pile.' : `${duplicates} of those photos were already in the pile.`)
     }
@@ -280,6 +311,72 @@ export function Receipts() {
     } finally {
       setBusy(null)
       setSaving(false)
+    }
+  }
+
+  // Every receipt in the pile, on one screen, with only the fields the reader
+  // could not stand behind asking for attention.
+  const openBatch = (rows: Receipt[]) => {
+    setBatch(rows.map((r) => ({
+      receipt: r,
+      supplier: r.supplier ?? '',
+      amount: r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : '',
+      date: r.occurred_on ?? '',
+      gst: r.gst_cents != null ? (r.gst_cents / 100).toFixed(2) : '',
+      unread: r.read_fields?.unread ?? [],
+      skipped: false,
+    })))
+    setBatchAccount(accounts.data?.[0]?.id ?? '')
+    setBatchCategory('')
+    setBatchDone(null)
+    setErr(null)
+  }
+
+  const patchBatch = (id: string, patch: Partial<BatchRow>) => {
+    setBatch((rows) => (rows ? rows.map((r) => (r.receipt.id === id ? { ...r, ...patch } : r)) : rows))
+  }
+
+  const fileBatch = async () => {
+    if (!batch) return
+    if (!batchAccount) {
+      setErr('Pick the account the money left.')
+      return
+    }
+    const ready = batch.filter((r) => !r.skipped)
+    const missing = ready.filter((r) => !centsFromInput(r.amount) || !r.date)
+    if (missing.length) {
+      setErr(`${missing.length === 1 ? 'One receipt is' : `${missing.length} receipts are`} missing an amount or a date. Fill those in, or skip them.`)
+      return
+    }
+    setFiling(true)
+    setErr(null)
+    let filedCount = 0
+    let failed = 0
+    for (const row of ready) {
+      try {
+        await fileReceipt(row.receipt, {
+          description: row.supplier.trim() || 'Receipt',
+          amount_cents: centsFromInput(row.amount) as number,
+          occurred_on: row.date,
+          supplier: row.supplier.trim() || null,
+          gst_cents: centsFromInput(row.gst),
+          category_id: batchCategory ? Number(batchCategory) : null,
+          account_id: batchAccount,
+          notes: null,
+        })
+        filedCount += 1
+      } catch {
+        failed += 1
+      }
+    }
+    const skipped = batch.filter((r) => r.skipped).length
+    setFiling(false)
+    await Promise.all([pile.reload(), filed.reload(), accounts.reload()])
+    if (failed === 0) {
+      setBatch(null)
+      setBatchDone(`${filedCount} receipt${filedCount === 1 ? '' : 's'} filed${skipped ? `, ${skipped} left in the pile` : ''}.`)
+    } else {
+      setErr(`${filedCount} filed, ${failed} could not be filed and are still in the pile.`)
     }
   }
 
@@ -436,8 +533,13 @@ export function Receipts() {
             capture="environment"
             style={{ display: 'none' }}
             onChange={(e) => {
-              void take(e.target.files)
+              const files = e.target.files
               e.target.value = ''
+              void take(files).then(() => {
+                if (!capturing) return
+                // One docket down, straight back to the camera for the next.
+                window.setTimeout(() => cameraRef.current?.click(), 250)
+              })
             }}
           />
           <input
@@ -456,13 +558,43 @@ export function Receipts() {
               width:100%, and letting flex shrink them made the second row ride
               up over the first card on a phone. */}
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8, padding: '4px 0 0' }}>
-            <button className="btn primary" style={{ minWidth: 0 }} onClick={() => cameraRef.current?.click()}>
-              Take a photo
+            <button
+              className="btn primary"
+              style={{ minWidth: 0 }}
+              onClick={() => {
+                shotsRef.current = []
+                setShotCount(0)
+                setCapturing(true)
+                setBatchDone(null)
+                cameraRef.current?.click()
+              }}
+            >
+              Snap a pile
             </button>
             <button className="btn" style={{ minWidth: 0 }} onClick={() => uploadRef.current?.click()}>
               Upload
             </button>
           </div>
+          {capturing && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8, padding: '10px 0 0' }}>
+              <button className="btn" style={{ minWidth: 0 }} onClick={() => cameraRef.current?.click()}>
+                Another one
+              </button>
+              <button
+                className="btn"
+                style={{ minWidth: 0 }}
+                onClick={() => {
+                  setCapturing(false)
+                  const done = shotsRef.current
+                  if (done.length > 1) openBatch(done)
+                  else if (done.length === 1) openReview(done[0])
+                }}
+              >
+                Done - review {shotCount}
+              </button>
+            </div>
+          )}
+          {batchDone && <p className="hint" style={{ padding: '10px 4px 0', color: 'var(--green)' }}>{batchDone}</p>}
           {busy && <p className="hint" style={{ padding: '10px 4px 0' }}>{busy}…</p>}
           {err && <div className="form-error" style={{ margin: '10px 4px 0' }}>{err}</div>}
 
@@ -554,6 +686,82 @@ export function Receipts() {
           </p>
         </div>
       </Screen>
+
+      {/* One screen for the whole pile. */}
+      <Sheet
+        open={!!batch}
+        onClose={() => setBatch(null)}
+        title={`${batch?.length ?? 0} receipts`}
+        sub="Check the ones that need it, then file the lot."
+      >
+        {batch && (
+          <>
+            {(batch ?? []).map((row) => (
+              <div key={row.receipt.id} style={{ borderTop: '1px solid var(--line)', padding: '10px 0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px' }}>
+                  <span style={{ fontWeight: 600 }}>
+                    {row.supplier || (row.unread.length ? 'Not read' : 'Receipt')}
+                  </span>
+                  <button
+                    className="btn ghost"
+                    style={{ width: 'auto', minHeight: 30, fontSize: 13 }}
+                    onClick={() => patchBatch(row.receipt.id, { skipped: !row.skipped })}
+                  >
+                    {row.skipped ? 'Include' : 'Skip'}
+                  </button>
+                </div>
+                {!row.skipped && (
+                  <>
+                    <TextField
+                      label={row.unread.includes('amount') ? 'Amount - not read, type it in' : 'Amount'}
+                      value={row.amount}
+                      onChange={(v) => patchBatch(row.receipt.id, { amount: v })}
+                      inputMode="decimal"
+                    />
+                    <TextField
+                      label={row.unread.includes('date') ? 'Date - not read, pick it' : 'Date'}
+                      value={row.date}
+                      onChange={(v) => patchBatch(row.receipt.id, { date: v })}
+                      type="date"
+                    />
+                    <TextField
+                      label={row.unread.includes('supplier') ? 'Supplier - not read, type it in' : 'Supplier'}
+                      value={row.supplier}
+                      onChange={(v) => patchBatch(row.receipt.id, { supplier: v })}
+                    />
+                    <TextField
+                      label={row.unread.includes('gst') ? 'GST - not read, check the docket' : 'GST'}
+                      value={row.gst}
+                      onChange={(v) => patchBatch(row.receipt.id, { gst: v })}
+                      inputMode="decimal"
+                    />
+                  </>
+                )}
+              </div>
+            ))}
+            <div style={{ padding: '10px 0 0' }}>
+              <SelectField
+                label="Account for all of them"
+                value={batchAccount}
+                onChange={setBatchAccount}
+                options={(accounts.data ?? []).map((a) => ({ value: a.id, label: a.name }))}
+              />
+              <SelectField
+                label="Category for all of them"
+                value={batchCategory}
+                onChange={setBatchCategory}
+                options={[{ value: '', label: 'None' }, ...(cats.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))]}
+              />
+            </div>
+            {err && <div className="form-error" style={{ margin: '0 16px' }}>{err}</div>}
+            <div style={{ padding: '14px 16px 0' }}>
+              <button className="btn primary" disabled={filing} onClick={() => void fileBatch()}>
+                {filing ? 'Filing…' : `File ${batch.filter((r) => !r.skipped).length}`}
+              </button>
+            </div>
+          </>
+        )}
+      </Sheet>
 
       <FormSheet
         open={!!review}
