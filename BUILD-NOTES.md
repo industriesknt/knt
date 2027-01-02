@@ -1,3 +1,7 @@
+## v0.11.12.0 - the last two dates that were still written the machine's way
+
+- Settings' "Tracking starts" and a member's "Joined" now read dd/mm/yyyy like every other date in the app, instead of 2027-01-04.
+- Nothing else changed.
 ## v0.11.11.0 - the week's storage list sits on the home page
 
 - Home now carries the same this-week list the rent screen has: every customer in the week, their rate and what they have paid, what is still owing, and their status chip in the same colour the rent screen uses - green paid, amber part paid or due, red overdue. Tapping a name opens that person's ledger.

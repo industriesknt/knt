@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSettings, onboardingState, saveSettings, uploadLogo, useData } from '../lib/settings'
 import { useAuth } from '../state/auth'
+import { dmy } from '../lib/format'
 import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
 
 export function Settings() {
@@ -100,7 +101,7 @@ export function Settings() {
               <Group>
                 <Row label="Due day" value={['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][Math.max(0, Math.min(6, settings.data.rent_due_weekday - 1))]} />
                 <Row label="Grace period" value={`${settings.data.rent_grace_days} days`} />
-                <Row label="Tracking starts" value={settings.data.rent_tracking_starts_on} />
+                <Row label="Tracking starts" value={settings.data.rent_tracking_starts_on ? dmy(settings.data.rent_tracking_starts_on) : '—'} />
               </Group>
             </>
           )}

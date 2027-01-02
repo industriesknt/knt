@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { listMemberProfiles, updateMember, useData } from '../lib/members'
 import { ROLE_LABEL, ROLE_ORDER, type Role } from '../lib/roles'
 import { useAuth } from '../state/auth'
+import { dmy } from '../lib/format'
 import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
 
 export function MemberDetail() {
@@ -75,7 +76,7 @@ export function MemberDetail() {
                 <Row label="Email" value={member.email ?? '—'} />
                 <Row label="Phone" value={member.phone ?? '—'} />
                 <Row label="Role" value={ROLE_LABEL[member.role]} />
-                <Row label="Joined" value={member.joined_on ?? '—'} />
+                <Row label="Joined" value={member.joined_on ? dmy(member.joined_on) : '—'} />
                 <Row label="Status" value={member.active ? 'Active' : 'Inactive'} />
               </Group>
               <SectionTitle>Agreement</SectionTitle>
