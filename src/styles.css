@@ -190,6 +190,11 @@ input, select, textarea {
 }
 
 .row:active { background: var(--fill); }
+/* Folded sections: each one is its own card, with air between the sections and
+   between a header and the rows it opens, so three closed headers never read as
+   one continuous bar. */
+.fold-section + .fold-section { margin-top: 10px; }
+.fold-section > .group + .group { margin-top: 8px; }
 /* A section header sits in its own card above its rows, so the tint is what
    separates the category from the things in it. */
 .row.head { background: var(--fill); }

@@ -138,7 +138,7 @@ export function Bays() {
             const isOpen = fold.isOpen(group.title)
             const free = group.list.filter((b) => !b.agreement_id && !b.vehicle_id).length
             return (
-            <div key={group.title}>
+            <div key={group.title} className="fold-section">
               <Group>
                 <Row
                   head

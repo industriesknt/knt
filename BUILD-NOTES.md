@@ -1,3 +1,7 @@
+## v0.12.5.0 - closed sections have air between them
+
+- With every section closed, the three tinted header cards sat edge to edge and read as one continuous bar. Each section now stands on its own card with a gap between it and the next, and a gap between a header and the rows it opens.
+- The header tint and the status chips are unchanged.
 ## v0.12.4.0 - the section headers go back to how they were, with one tint
 
 - v0.12.3.0 restyled the Shed, Outside and Workshop headers into small capitals with a turning chevron. That was more than he asked for. They are back to exactly the card row they were: the name, the space count, "Show" or "Showing", and the chevron.
