@@ -256,6 +256,23 @@ export function Sheet({
   )
 }
 
+/**
+ * One folded section at a time, and tapping the open one shuts it.
+ *
+ * The screens that fold sections each had their own copy of "set the open one",
+ * which could open a section but never close it. This is the only implementation,
+ * so a section can never be open and refuse to close again.
+ */
+export function useFold<K extends string>() {
+  const [open, setOpen] = useState<K | null>(null)
+  return {
+    open,
+    isOpen: (key: K) => open === key,
+    toggle: (key: K) => setOpen((current) => (current === key ? null : key)),
+    close: () => setOpen(null),
+  }
+}
+
 export function Field({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <label className="field" style={{ display: 'block' }}>

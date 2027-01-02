@@ -1,3 +1,8 @@
+## v0.12.2.0 - a folded section folds back up
+
+- Tapping the open section on Bays or on Vehicle storage closes it. Before this a section could be opened and then never shut.
+- Opening one section closes the others, on both screens. There is now a single folded-section behaviour in the app instead of a copy per screen, so this cannot come back one screen at a time.
+- No other screen in the app has a section that folds.
 ## v0.12.1.0 - a space shows only what he put in it
 
 - The bay board no longer carries an owner that was guessed from linked records. A space held by a vehicle names the vehicle and nothing else; a space held by a customer names the customer and nothing else. No owner is inferred for a vehicle, and no vehicle is inferred for a customer.

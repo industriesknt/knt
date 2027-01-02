@@ -4,7 +4,7 @@ import {
   clearBay, listAreas, listBayBoard, listStorage, listStorageCustomers, listVehicles, setAreaStatus, setBayVehicle,
   setStorageSpace, useData, type BayRow,
 } from '../lib/workshop'
-import { Group, Loading, Nav, Row, Screen, SelectField, Sheet } from '../components/ui'
+import { Group, Loading, Nav, Row, Screen, SelectField, Sheet, useFold } from '../components/ui'
 
 export function Bays() {
   const nav = useNavigate()
@@ -14,8 +14,9 @@ export function Bays() {
   const customers = useData(listStorageCustomers, [])
   const vehicles = useData(listVehicles, [])
   const [picked, setPicked] = useState<BayRow | null>(null)
-  // A section at a time: the spaces stay folded until he opens Shed or Outside.
-  const [openGroup, setOpenGroup] = useState<'Shed' | 'Outside' | 'Workshop' | null>(null)
+  // A section at a time: opening one folds the others, and tapping the open one
+  // folds it away again.
+  const fold = useFold<'Shed' | 'Outside' | 'Workshop'>()
   const [areaStatus, setAreaStat] = useState('available')
   // A space is held by a customer or by a vehicle. Either one alone is a complete
   // answer, and nobody is asked for the other.
@@ -134,7 +135,7 @@ export function Bays() {
             { title: 'Outside' as const, list: (board.data ?? []).filter((b) => b.kind === 'outside') },
             { title: 'Workshop' as const, list: (board.data ?? []).filter((b) => b.kind !== 'bay' && b.kind !== 'outside') },
           ].filter((g) => g.list.length).map((group) => {
-            const isOpen = openGroup === group.title
+            const isOpen = fold.isOpen(group.title)
             const free = group.list.filter((b) => !b.agreement_id && !b.vehicle_id).length
             return (
             <div key={group.title}>
@@ -143,7 +144,7 @@ export function Bays() {
                   label={group.title}
                   sub={`${group.list.length} spaces · ${free} free`}
                   value={isOpen ? 'Showing' : 'Show'}
-                  onClick={() => setOpenGroup(group.title)}
+                  onClick={() => fold.toggle(group.title)}
                 />
               </Group>
               {isOpen && (
