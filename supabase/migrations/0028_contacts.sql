@@ -167,7 +167,10 @@ alter table public.storage_agreements
 -- The board now reads one occupancy record per space and says who or what is in
 -- it. A vehicle only counts as occupying a space when no agreement does, so a
 -- vehicle can never be a second source of truth for the same bay.
-create or replace view public.v_bay_board as
+-- It is dropped rather than replaced: the columns are reordered and added, which
+-- a replace refuses to do.
+drop view if exists public.v_bay_board;
+create view public.v_bay_board as
 select
   a.id as area_id,
   a.name as area_name,
@@ -207,6 +210,7 @@ left join public.profiles pm on pm.id = vv.owner_member_id
 where a.active;
 
 alter view public.v_bay_board set (security_invoker = true);
+grant select on public.v_bay_board to authenticated;
 
 -- One list of contacts with their roles, for every picker in the app.
 create or replace view public.v_contacts as
