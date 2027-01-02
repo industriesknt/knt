@@ -188,17 +188,30 @@ export async function similarContacts(name: string, phone?: string | null, email
 // What this contact is attached to, so the profile can show it without visiting
 // five screens.
 export type ContactLinks = {
+  orders: { id: string; label: string; placed_on: string; status: string; total_cents: number }[]
   storage: { id: string; area_name: string | null; rate_cents: number; billed: boolean; active: boolean }[]
   vehicles: { id: string; label: string; rego: string | null; area_name: string | null }[]
   rentWeeks: { outstanding_cents: number; paid_cents: number; billed_cents: number } | null
 }
 
 export async function contactLinks(contactId: string): Promise<ContactLinks> {
-  const [customers, vehicles, people] = await Promise.all([
+  const [customers, vehicles, people, orderRows] = await Promise.all([
     supabase.from('storage_customers').select('id').eq('contact_id', contactId),
     supabase.from('vehicles').select('id, nickname, make, model, rego, area_id').eq('owner_contact_id', contactId),
     supabase.from('rent_people').select('id').eq('contact_id', contactId),
+    supabase.from('orders').select('id, order_number, placed_on, status').eq('contact_id', contactId).order('placed_on', { ascending: false }),
   ])
+
+  // What they bought, newest first. The order rows are the source; the totals
+  // come from their items so an order with no items reads as zero.
+  const orderIds = ((orderRows.data ?? []) as { id: string }[]).map((o) => o.id)
+  let orderTotals: Record<string, number> = {}
+  if (orderIds.length) {
+    const { data } = await supabase.from('order_items').select('order_id, quantity, unit_price_cents').in('order_id', orderIds)
+    for (const i of (data ?? []) as { order_id: string; quantity: number; unit_price_cents: number }[]) {
+      orderTotals[i.order_id] = (orderTotals[i.order_id] ?? 0) + Number(i.quantity) * Number(i.unit_price_cents)
+    }
+  }
 
   const customerIds = (customers.data ?? []).map((r) => r.id as string)
   let storage: ContactLinks['storage'] = []
@@ -241,6 +254,13 @@ export async function contactLinks(contactId: string): Promise<ContactLinks> {
   }
 
   return {
+    orders: ((orderRows.data ?? []) as { id: string; order_number: string | null; placed_on: string; status: string }[]).map((o) => ({
+      id: o.id,
+      label: o.order_number ? `Order ${o.order_number}` : 'Merch order',
+      placed_on: o.placed_on,
+      status: o.status,
+      total_cents: orderTotals[o.id] ?? 0,
+    })),
     storage,
     vehicles: (vehicles.data ?? []).map((v) => ({
       id: v.id as string,

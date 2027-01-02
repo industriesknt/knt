@@ -7,7 +7,7 @@ import {
   type Contact, type ContactRole,
 } from '../lib/contacts'
 import { useData } from '../lib/api'
-import { money } from '../lib/format'
+import { formatDay, money } from '../lib/format'
 import { FormSheet, Group, Loading, Nav, PeopleFilter, Row, Screen, SectionTitle, Sheet, TextField } from '../components/ui'
 
 export function Contacts() {
@@ -20,7 +20,7 @@ export function Contacts() {
   const [role, setRole] = useState('all')
   const contacts = useData(() => listContacts({ search, role: role === 'all' ? undefined : (role as ContactRole) }), [search, role])
   const [detail, setDetail] = useState<Contact | null>(null)
-  const [links, setLinks] = useState<{ storage: { id: string; area_name: string | null; rate_cents: number; billed: boolean; active: boolean }[]; vehicles: { id: string; label: string; rego: string | null; area_name: string | null }[]; rentWeeks: { outstanding_cents: number; paid_cents: number; billed_cents: number } | null } | null>(null)
+  const [links, setLinks] = useState<{ orders: { id: string; label: string; placed_on: string; status: string; total_cents: number }[]; storage: { id: string; area_name: string | null; rate_cents: number; billed: boolean; active: boolean }[]; vehicles: { id: string; label: string; rego: string | null; area_name: string | null }[]; rentWeeks: { outstanding_cents: number; paid_cents: number; billed_cents: number } | null } | null>(null)
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -58,7 +58,10 @@ export function Contacts() {
   }
 
   useEffect(() => {
-    if (!routeId) return
+    if (!routeId) {
+      setDetail(null)
+      return
+    }
     let alive = true
     void (async () => {
       try {
@@ -286,7 +289,16 @@ export function Contacts() {
                   onClick={() => nav('/finance/rent')}
                 />
               )}
-              {links && !links.storage.length && !links.vehicles.length && !links.rentWeeks && (
+              {links?.orders.map((o) => (
+                <Row
+                  key={o.id}
+                  label={o.label}
+                  sub={`${formatDay(o.placed_on)} · ${o.status.replace(/_/g, ' ')}`}
+                  value={money(o.total_cents)}
+                  onClick={() => nav('/merch/orders')}
+                />
+              ))}
+              {links && !links.storage.length && !links.vehicles.length && !links.rentWeeks && !links.orders.length && (
                 <Row label="Nothing attached yet" sub="Agreements, vehicles and orders appear here as they are added" />
               )}
             </Group>
