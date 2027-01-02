@@ -3,7 +3,15 @@ import { unwrap } from './api'
 
 // One person, one record. Everything that needs a person reads this, so a name
 // or a phone number is corrected once and is right everywhere.
-export type ContactRole = 'member' | 'storage_customer' | 'vehicle_owner' | 'merch_customer' | 'supplier' | 'contractor'
+export type ContactRole =
+  | 'customer'
+  | 'supplier'
+  | 'sponsor'
+  | 'member'
+  | 'contractor'
+  | 'storage_customer'
+  | 'vehicle_owner'
+  | 'merch_customer'
 
 export type Contact = {
   id: string
@@ -20,13 +28,25 @@ export type Contact = {
 }
 
 export const ROLE_LABEL: Record<ContactRole, string> = {
+  customer: 'Customer',
+  supplier: 'Supplier',
+  sponsor: 'Sponsor',
   member: 'Member',
+  contractor: 'Contractor',
   storage_customer: 'Storage customer',
   vehicle_owner: 'Vehicle owner',
   merch_customer: 'Merch customer',
-  supplier: 'Supplier',
-  contractor: 'Contractor',
 }
+
+// The roles he ticks on the form, in the order they appear.
+export const CHOSEN_ROLES: ContactRole[] = ['customer', 'supplier', 'sponsor', 'member', 'contractor']
+
+// Roles the app works out for itself from what a contact is attached to. They
+// show on the contact but are not tick boxes: unticking a chip must never
+// detach a live agreement.
+export const DERIVED_ROLES: ContactRole[] = ['storage_customer', 'vehicle_owner', 'merch_customer']
+
+export const isDerived = (r: ContactRole) => DERIVED_ROLES.includes(r)
 
 export async function listContacts(opts: { search?: string; role?: ContactRole; includeArchived?: boolean } = {}): Promise<Contact[]> {
   let q = supabase.from('v_contacts').select('*').order('full_name')
@@ -82,6 +102,29 @@ export async function createContact(c: {
 export async function updateContact(id: string, patch: Partial<Omit<Contact, 'id' | 'roles' | 'created_at'>>): Promise<void> {
   const res = await supabase.from('contacts').update(patch).eq('id', id)
   if (res.error) throw new Error(res.error.message)
+}
+
+// Set the roles he chose. Derived roles are left alone: a contact with a live
+// storage agreement stays a storage customer whatever chips he clears.
+export async function setChosenRoles(contactId: string, roles: ContactRole[]): Promise<void> {
+  const wanted = roles.filter((r) => !isDerived(r))
+  const { data, error } = await supabase.from('contact_roles').select('role').eq('contact_id', contactId)
+  if (error) throw new Error(error.message)
+  const have = ((data ?? []) as { role: ContactRole }[]).map((r) => r.role).filter((r) => !isDerived(r))
+  for (const role of wanted) if (!have.includes(role)) await addRole(contactId, role)
+  for (const role of have) if (!wanted.includes(role)) await removeRole(contactId, role)
+}
+
+// What a role chip would mean in practice, so the form can warn instead of
+// silently changing what someone is.
+export async function roleInUse(contactId: string, role: ContactRole): Promise<string | null> {
+  if (role !== 'customer' && role !== 'storage_customer') return null
+  const { data: customers } = await supabase.from('storage_customers').select('id').eq('contact_id', contactId).is('deleted_at', null)
+  const ids = (customers ?? []).map((c) => c.id as string)
+  if (!ids.length) return null
+  const { data: agreements } = await supabase.from('storage_agreements').select('id').in('customer_id', ids).eq('active', true).is('deleted_at', null)
+  const live = (agreements ?? []).length
+  return live ? `They hold ${live === 1 ? 'a live storage agreement' : `${live} live storage agreements`}, so they stay a customer here.` : null
 }
 
 export async function addRole(contactId: string, role: ContactRole): Promise<void> {

@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../state/auth'
 import {
-  ROLE_LABEL, archiveContact, contactLinks, createContact, listContacts, similarContacts, updateContact,
-  type Contact,
+  CHOSEN_ROLES, DERIVED_ROLES, ROLE_LABEL, archiveContact, contactLinks, createContact, listContacts, roleInUse,
+  setChosenRoles, similarContacts, updateContact, isDerived,
+  type Contact, type ContactRole,
 } from '../lib/contacts'
 import { useData } from '../lib/api'
 import { money } from '../lib/format'
@@ -26,6 +27,10 @@ export function Contacts() {
   const [adding, setAdding] = useState(false)
   const [dupes, setDupes] = useState<Contact[]>([])
   const [confirmArchive, setConfirmArchive] = useState(false)
+  // What he says this contact is. Unticking a chip never detaches anything the
+  // app has worked out for itself; it only clears his own label.
+  const [chosen, setChosen] = useState<ContactRole[]>([])
+  const [roleNote, setRoleNote] = useState<string | null>(null)
 
   const canEdit = profile?.role === 'owner' || profile?.role === 'admin'
 
@@ -38,6 +43,8 @@ export function Contacts() {
     setPhone(c.phone ?? '')
     setEmail(c.email ?? '')
     setNotes(c.notes ?? '')
+    setChosen(c.roles.filter((r) => !isDerived(r)))
+    setRoleNote(null)
     setLinks(null)
     try {
       setLinks(await contactLinks(c.id))
@@ -52,6 +59,8 @@ export function Contacts() {
     setEmail('')
     setNotes('')
     setDupes([])
+    setChosen([])
+    setRoleNote(null)
     setErr(null)
     setAdding(true)
   }
@@ -70,7 +79,7 @@ export function Contacts() {
     setSaving(true)
     setErr(null)
     try {
-      const created = await createContact({ full_name: name, phone, email, notes })
+      const created = await createContact({ full_name: name, phone, email, notes, roles: chosen })
       setAdding(false)
       await contacts.reload()
       await openContact(created)
@@ -92,6 +101,7 @@ export function Contacts() {
         email: email.trim() || null,
         notes: notes.trim() || null,
       })
+      await setChosenRoles(detail.id, chosen)
       await contacts.reload()
       setDetail({ ...detail, full_name: name.trim(), phone: phone.trim() || null, email: email.trim() || null, notes: notes.trim() || null })
       setEditing(false)
@@ -117,6 +127,57 @@ export function Contacts() {
       setSaving(false)
     }
   }
+
+  const toggleRole = async (role: ContactRole) => {
+    const on = chosen.includes(role)
+    setChosen(on ? chosen.filter((r) => r !== role) : [...chosen, role])
+    if (on && detail) {
+      try {
+        setRoleNote(await roleInUse(detail.id, role))
+      } catch {
+        setRoleNote(null)
+      }
+    } else {
+      setRoleNote(null)
+    }
+  }
+
+  // The chips: what he says the contact is. The roles the app works out for
+  // itself sit beside them as plain labels, never as tick boxes.
+  const roleChips = (
+    <>
+      <div className="field" style={{ paddingBottom: 4 }}>
+        <div className="field-label">What are they?</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 4 }}>
+          {CHOSEN_ROLES.map((role) => {
+            const on = chosen.includes(role)
+            return (
+              <button
+                key={role}
+                type="button"
+                className={on ? 'btn primary' : 'btn'}
+                style={{ width: 'auto', minHeight: 32, fontSize: 14, padding: '0 14px' }}
+                onClick={() => void toggleRole(role)}
+              >
+                {ROLE_LABEL[role]}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      {detail && detail.roles.some((r) => DERIVED_ROLES.includes(r)) && (
+        <div className="field" style={{ paddingTop: 0 }}>
+          <div className="field-label">The app also has them as</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 4 }}>
+            {detail.roles.filter((r) => DERIVED_ROLES.includes(r)).map((r) => (
+              <span key={r} className="pill neutral">{ROLE_LABEL[r]}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {roleNote && <p className="hint" style={{ padding: '0 16px' }}>{roleNote}</p>}
+    </>
+  )
 
   return (
     <>
@@ -227,6 +288,7 @@ export function Contacts() {
             <TextField label="Name" value={name} onChange={setName} />
             <TextField label="Phone" value={phone} onChange={setPhone} inputMode="numeric" />
             <TextField label="Email" value={email} onChange={setEmail} type="email" inputMode="email" />
+            {roleChips}
             <TextField label="Notes" value={notes} onChange={setNotes} />
             {err && <div className="form-error">{err}</div>}
             <div style={{ padding: '16px 16px 0', display: 'grid', gap: 10 }}>
@@ -242,6 +304,7 @@ export function Contacts() {
         <TextField label="Name" value={name} onChange={setName} />
         <TextField label="Phone" value={phone} onChange={(v) => { setPhone(v); setDupes([]) }} inputMode="numeric" />
         <TextField label="Email" value={email} onChange={(v) => { setEmail(v); setDupes([]) }} type="email" inputMode="email" />
+        {roleChips}
         <TextField label="Notes" value={notes} onChange={setNotes} />
         <div style={{ padding: '10px 16px 0' }}>
           <button className="btn" onClick={() => void checkDupes()} disabled={!name.trim()}>Check for an existing contact</button>

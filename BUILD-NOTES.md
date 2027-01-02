@@ -1,3 +1,10 @@
+## v0.12.6.0 - say what a contact is when you add them
+
+- Adding or editing a contact now has a "What are they?" row of chips: Customer, Supplier, Sponsor, Member, Contractor. Tick as many as apply, at creation or later.
+- Sponsor is a role in its own right now, alongside the ones his spec listed.
+- The app still works roles out for itself from what a contact is attached to (storage customer, vehicle owner, merch customer). Those show on the contact as plain labels under "The app also has them as", never as tick boxes, so unticking a chip can never quietly detach someone from a live agreement.
+- Unticking Customer on someone who holds a live storage agreement says so: they stay a customer here. The agreement is untouched.
+- Everyone already billed for a space now carries the Customer role too, so the list reads the way he describes people.
 ## v0.12.5.0 - closed sections have air between them
 
 - With every section closed, the three tinted header cards sat edge to edge and read as one continuous bar. Each section now stands on its own card with a gap between it and the next, and a gap between a header and the rows it opens.
