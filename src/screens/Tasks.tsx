@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { addTask, listApprovals, listTasks, setTaskDone, useData } from '../lib/tasks'
 import { listMembers } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
 
 export function Tasks() {
   const nav = useNavigate()
@@ -109,7 +109,7 @@ export function Tasks() {
           { value: 'high', label: 'High' },
           { value: 'urgent', label: 'Urgent' },
         ]} />
-        <TextField label="Due" value={due} onChange={setDue} type="date" />
+        <DateField label="Due" value={due} onChange={setDue} />
         <SelectField label="Who" value={assignee} onChange={setAssignee} options={[{ value: '', label: 'Anyone' }, ...(members.data ?? []).map((m) => ({ value: m.id, label: m.full_name }))]} />
         <SelectField label="Repeats" value={recurrence} onChange={setRecurrence} options={[
           { value: 'none', label: 'Does not repeat' },

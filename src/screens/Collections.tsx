@@ -4,7 +4,7 @@ import { listCollections, saveCollection, useData, type Collection } from '../li
 import { listProductRows } from '../lib/merch'
 import { supabase } from '../lib/supabase'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, Sheet, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, Sheet, TextField } from '../components/ui'
 
 export function Collections() {
   const nav = useNavigate()
@@ -76,7 +76,7 @@ export function Collections() {
 
       <FormSheet open={open} onClose={() => setOpen(false)} title="New collection" onSave={save} saving={busy} error={err}>
         <TextField label="Name" value={name} onChange={setName} placeholder="Street Sweeper Collection" />
-        <TextField label="Release date" value={release} onChange={setRelease} type="date" />
+        <DateField label="Release date" value={release} onChange={setRelease} />
         <TextField label="Production budget (AUD)" value={budget} onChange={setBudget} inputMode="decimal" />
       </FormSheet>
 

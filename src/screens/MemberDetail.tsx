@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { listMemberProfiles, updateMember, useData } from '../lib/members'
 import { ROLE_LABEL, ROLE_ORDER, type Role } from '../lib/roles'
 import { useAuth } from '../state/auth'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
 
 export function MemberDetail() {
   const nav = useNavigate()
@@ -94,7 +94,7 @@ export function MemberDetail() {
         <TextField label="Full name" value={name} onChange={setName} />
         <TextField label="Phone" value={phone} onChange={setPhone} inputMode="numeric" />
         <SelectField label="Role" value={role} onChange={(v) => setRole(v as Role)} options={ROLE_ORDER.map((r) => ({ value: r, label: ROLE_LABEL[r] }))} />
-        <TextField label="Joined" value={joined} onChange={setJoined} type="date" />
+        <DateField label="Joined" value={joined} onChange={setJoined} />
         <TextField label="Ownership %" value={ownership} onChange={setOwnership} inputMode="decimal" placeholder="e.g. 16.67" />
         <TextField label="Contribution agreement" value={contribution} onChange={setContribution} placeholder="What they put in" />
         <TextField label="Notes" value={notes} onChange={setNotes} />

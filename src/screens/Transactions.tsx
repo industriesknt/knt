@@ -14,7 +14,7 @@ import {
 } from '../lib/api'
 import { listRentPeople } from '../lib/rent'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SelectField, Sheet, TextField, Empty, SwipeRow, UndoBar } from '../components/ui'
+import { DateField, Empty, FormSheet, Group, Loading, Nav, Row, Screen, SelectField, Sheet, SwipeRow, TextField, UndoBar } from '../components/ui'
 
 export function Transactions({ kind }: { kind?: string }) {
   const nav = useNavigate()
@@ -179,7 +179,7 @@ export function Transactions({ kind }: { kind?: string }) {
           ]}
         />
         <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" />
-        <TextField label="Date" value={date} onChange={setDate} type="date" />
+        <DateField label="Date" value={date} onChange={setDate} />
         <TextField label="Description" value={description} onChange={setDescription} placeholder="Hoist transport" />
         <SelectField
           label="Account"

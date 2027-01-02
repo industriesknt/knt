@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { dmy } from '../lib/format'
 
 export function Nav({ title, back, right }: { title?: string; back?: () => void; right?: ReactNode }) {
   return (
@@ -282,6 +283,49 @@ export function TextField({
   return (
     <Field label={label}>
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} type={type} inputMode={inputMode} />
+    </Field>
+  )
+}
+
+/**
+ * A date the way he writes them: dd/mm/yyyy on the face of the field, whatever
+ * the phone's locale says. The picker still does the picking - the phone's own
+ * calendar sits invisibly over the text, because tapping a calendar is faster
+ * than typing a date on a phone - but its month-first rendering never reaches
+ * the screen. Blank stays blank: an empty field reads dd/mm/yyyy in grey.
+ */
+export function DateField({
+  label,
+  value,
+  onChange,
+  placeholder = 'dd/mm/yyyy',
+}: {
+  label?: string
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+}) {
+  return (
+    <Field label={label}>
+      <div className="field-date">
+        <span className={value ? undefined : 'field-date-empty'}>{value ? dmy(value) : placeholder}</span>
+        <input
+          type="date"
+          aria-label={label ?? 'Date'}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onClick={(e) => {
+            // Chrome and Safari open the calendar from a click; without this the
+            // invisible input just takes focus and nothing appears.
+            const el = e.currentTarget as HTMLInputElement & { showPicker?: () => void }
+            try {
+              el.showPicker?.()
+            } catch {
+              // A picker that refuses to open leaves the field tappable anyway.
+            }
+          }}
+        />
+      </div>
     </Field>
   )
 }

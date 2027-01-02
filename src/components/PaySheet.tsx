@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { listObligations, recordRentPayment, syncPersonWeeks, type RentPerson } from '../lib/rent'
 import { listAccounts, todayIso, useData } from '../lib/api'
 import { addDays, formatDate, money } from '../lib/format'
-import { FormSheet, SelectField, TextField } from './ui'
+import { DateField, FormSheet, SelectField, TextField } from './ui'
 
 export function PaySheet({
   open,
@@ -150,8 +150,8 @@ export function PaySheet({
         options={[{ value: '', label: 'Choose person' }, ...people.map((p) => ({ value: p.person_id, label: p.full_name }))]}
       />
       <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="250.00" />
-      <TextField label="Covers from" value={coverFrom} onChange={setCoverFrom} type="date" />
-      <TextField label="Covers to" value={coverTo} onChange={setCoverTo} type="date" />
+      <DateField label="Covers from" value={coverFrom} onChange={setCoverFrom} />
+      <DateField label="Covers to" value={coverTo} onChange={setCoverTo} />
       <div className="hint" style={{ padding: '2px 16px 8px' }}>
         {!coverFilled
           ? 'Leave the two covered days empty and the money goes to the oldest unpaid week first.'
@@ -166,7 +166,7 @@ export function PaySheet({
                     ? 'This payment covers all of it.'
                     : `This payment covers ${money(Math.round(Number(amount || 0) * 100))} of it, starting at the first week.`)}
       </div>
-      <TextField label="Date received" value={date} onChange={setDate} type="date" />
+      <DateField label="Date received" value={date} onChange={setDate} />
       <SelectField
         label="Paid into"
         value={accountId}

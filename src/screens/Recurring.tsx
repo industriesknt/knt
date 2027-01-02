@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listCategories, listRecurring, saveRecurring, todayIso, useData } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SelectField, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SelectField, TextField } from '../components/ui'
 
 export function Recurring() {
   const nav = useNavigate()
@@ -78,7 +78,7 @@ export function Recurring() {
           { value: 'quarterly', label: 'Quarterly' },
           { value: 'yearly', label: 'Yearly' },
         ]} />
-        <TextField label="Next due" value={nextDue} onChange={setNextDue} type="date" />
+        <DateField label="Next due" value={nextDue} onChange={setNextDue} />
         <SelectField label="Category" value={categoryId} onChange={setCategoryId} options={[{ value: '', label: 'No category' }, ...(cats.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))]} />
       </FormSheet>
     </>

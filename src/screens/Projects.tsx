@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { listProjects, saveProject, useData } from '../lib/jobs'
 import { listVehicles } from '../lib/workshop'
 import { money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SelectField, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SelectField, TextField } from '../components/ui'
 
 const statuses = [
   { value: 'planning', label: 'Planning' },
@@ -97,7 +97,7 @@ export function Projects() {
         <SelectField label="Vehicle" value={vehicleId} onChange={setVehicleId} options={[{ value: '', label: 'No vehicle' }, ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle' }))]} />
         <SelectField label="Status" value={status} onChange={setStatus} options={statuses} />
         <TextField label="Budget (AUD)" value={budget} onChange={setBudget} inputMode="decimal" placeholder="0.00" />
-        <TextField label="Target date" value={target} onChange={setTarget} type="date" />
+        <DateField label="Target date" value={target} onChange={setTarget} />
       </FormSheet>
     </>
   )

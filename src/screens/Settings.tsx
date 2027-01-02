@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSettings, onboardingState, saveSettings, uploadLogo, useData } from '../lib/settings'
 import { useAuth } from '../state/auth'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, TextField } from '../components/ui'
 
 export function Settings() {
   const nav = useNavigate()
@@ -162,7 +162,7 @@ export function Settings() {
           ]}
         />
         <TextField label="Grace days before overdue" value={grace} onChange={setGrace} inputMode="numeric" />
-        <TextField label="Storage tracking starts" value={trackingStart} onChange={setTrackingStart} type="date" />
+        <DateField label="Storage tracking starts" value={trackingStart} onChange={setTrackingStart} />
       </FormSheet>
     </>
   )

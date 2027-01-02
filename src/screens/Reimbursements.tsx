@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listMembers, listReimbursements, saveReimbursement, todayIso, useData, type Reimbursement } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Pill, Row, Screen, SelectField, Sheet, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Pill, Row, Screen, SelectField, Sheet, TextField } from '../components/ui'
 
 export function Reimbursements() {
   const nav = useNavigate()
@@ -95,7 +95,7 @@ export function Reimbursements() {
         <SelectField label="Who paid" value={memberId} onChange={setMemberId} options={[{ value: '', label: 'Choose member' }, ...(members.data ?? []).map((m) => ({ value: m.id, label: m.full_name }))]} />
         <TextField label="What they bought" value={description} onChange={setDescription} />
         <TextField label="Amount (AUD)" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0.00" />
-        <TextField label="Date paid" value={paidOn} onChange={setPaidOn} type="date" />
+        <DateField label="Date paid" value={paidOn} onChange={setPaidOn} />
       </FormSheet>
 
       <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail?.description} sub={detail ? money(Number(detail.amount_cents)) : undefined}>

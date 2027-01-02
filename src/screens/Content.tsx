@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listContent, saveContent, useData, type ContentItem } from '../lib/extras'
 import { formatDay } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, Sheet, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, Sheet, TextField } from '../components/ui'
 
 export function Content() {
   const nav = useNavigate()
@@ -88,7 +88,7 @@ export function Content() {
         <TextField label="Title" value={title} onChange={setTitle} placeholder="S14 first start" />
         <TextField label="Hook" value={hook} onChange={setHook} placeholder="First 2 seconds" />
         <TextField label="Caption" value={caption} onChange={setCaption} />
-        <TextField label="Post on" value={postOn} onChange={setPostOn} type="date" />
+        <DateField label="Post on" value={postOn} onChange={setPostOn} />
       </FormSheet>
 
       <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail?.title} sub="Enter the numbers after it goes up">

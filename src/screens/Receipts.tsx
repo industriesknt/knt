@@ -18,19 +18,7 @@ import {
   type Receipt,
   type ReceiptPhoto,
 } from '../lib/receipts'
-import {
-  FormSheet,
-  Group,
-  Loading,
-  Nav,
-  Row,
-  Screen,
-  SelectField,
-  Sheet,
-  SwipeRow,
-  TextField,
-  UndoBar,
-} from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SelectField, Sheet, SwipeRow, TextField, UndoBar } from '../components/ui'
 
 function Thumb({ path, size = 56, onOpen }: { path: string; size?: number; onOpen?: () => void }) {
   const [url, setUrl] = useState<string | null>(null)
@@ -718,12 +706,11 @@ export function Receipts() {
                       onChange={(v) => patchBatch(row.receipt.id, { amount: v })}
                       inputMode="decimal"
                     />
-                    <TextField
+                    <DateField
                       label={row.unread.includes('date') ? 'Date - not read, pick it' : 'Date'}
                       value={row.date}
                       onChange={(v) => patchBatch(row.receipt.id, { date: v })}
-                      type="date"
-                    />
+                      />
                     <TextField
                       label={row.unread.includes('supplier') ? 'Supplier - not read, type it in' : 'Supplier'}
                       value={row.supplier}
@@ -846,7 +833,7 @@ export function Receipts() {
           </div>
         )}
         <TextField label={unread.has('amount') ? 'Amount (AUD) - not read, type it in' : 'Amount (AUD)'} value={amount} onChange={setAmount} inputMode="decimal" />
-        <TextField label={unread.has('date') ? 'Date on the receipt - not read, pick it' : 'Date on the receipt'} value={date} onChange={setDate} type="date" />
+        <DateField label={unread.has('date') ? 'Date on the receipt - not read, pick it' : 'Date on the receipt'} value={date} onChange={setDate} />
         <TextField label={unread.has('supplier') ? 'Supplier - not read, type it in' : 'Supplier'} value={supplier} onChange={setSupplier} placeholder="The shop's name" />
         <TextField label={unread.has('gst') ? 'GST included (AUD) - not read, check the docket' : 'GST included (AUD)'} value={gst} onChange={setGst} inputMode="decimal" />
         {gstLooksHigh(centsFromInput(gst), centsFromInput(amount)) && (

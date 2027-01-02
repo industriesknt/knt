@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listDocs, saveDoc, uploadDoc, useData } from '../lib/extras'
 import { formatDay } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, TextField } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, TextField } from '../components/ui'
 
 export function Documents() {
   const nav = useNavigate()
@@ -63,7 +63,7 @@ export function Documents() {
       <FormSheet open={open} onClose={() => setOpen(false)} title="Add a document" onSave={save} saving={busy} error={err}>
         <TextField label="Name" value={name} onChange={setName} />
         <TextField label="Folder" value={folder} onChange={setFolder} placeholder="Agreements" />
-        <TextField label="Expires" value={expires} onChange={setExpires} type="date" />
+        <DateField label="Expires" value={expires} onChange={setExpires} />
         <label className="field" style={{ display: 'block' }}>
           <div className="field-label">File</div>
           <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />

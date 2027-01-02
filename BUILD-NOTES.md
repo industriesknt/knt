@@ -1,3 +1,7 @@
+## v0.11.10.0 - every date reads dd/mm/yyyy, whatever the phone is set to
+
+- Date fields now show the date the way he writes it - 13/12/2026 - on every screen, in every language setting. The phone's own calendar still opens on a tap and still does the picking; it just no longer decides how the date is written on the field. An empty date shows dd/mm/yyyy in grey instead of a blank box.
+- That includes the receipt batch screen, so a pile confirmed on a phone set to month-first shows 13/12/2026 rather than 12/13/2026.
 ## v0.11.9.0 - a pile of receipts in one go, one screen to confirm
 
 - "Snap a pile" keeps the camera coming back for the next docket until he taps Done, so a stack of receipts is one session rather than one flow each. Upload still takes several photos from the library at once.

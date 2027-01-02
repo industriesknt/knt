@@ -8,9 +8,7 @@ import {
 import { listRentPeople } from '../lib/rent'
 import { listAccounts, saveTransaction, todayIso } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import {
-  FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, SwipeRow, TextField, Tile, UndoBar,
-} from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, SwipeRow, TextField, Tile, UndoBar } from '../components/ui'
 import { useAuth } from '../state/auth'
 
 export function Storage() {
@@ -313,7 +311,7 @@ export function Storage() {
           options={[{ value: 'yes', label: 'Yes - pays weekly' }, { value: 'no', label: 'No - our own, no charge' }]}
         />
         {billed === 'yes' && <TextField label="Weekly rate (AUD)" value={rate} onChange={setRate} inputMode="decimal" />}
-        <TextField label="Start date" value={start} onChange={setStart} type="date" />
+        <DateField label="Start date" value={start} onChange={setStart} />
       </FormSheet>
 
       <Sheet open={!!paying} onClose={() => setPaying(null)} title="Record a storage payment" sub="Goes into Finance as storage income.">
