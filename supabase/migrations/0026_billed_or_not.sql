@@ -26,9 +26,9 @@ select
   a.start_date,
   a.end_date,
   a.active,
-  a.billed,
   c.rent_person_id,
-  a.rent_agreement_id
+  a.rent_agreement_id,
+  a.billed
 from public.storage_agreements a
 join public.storage_customers c on c.id = a.customer_id
 left join public.vehicles v on v.id = a.vehicle_id
