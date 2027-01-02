@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../state/auth'
 import {
-  CHOSEN_ROLES, DERIVED_ROLES, ROLE_LABEL, archiveContact, contactLinks, createContact, listContacts, roleInUse,
+  CHOSEN_ROLES, DERIVED_ROLES, FILTER_ROLES, ROLE_LABEL, archiveContact, contactLinks, createContact, getContact, listContacts, roleInUse,
   setChosenRoles, similarContacts, updateContact, isDerived,
   type Contact, type ContactRole,
 } from '../lib/contacts'
@@ -12,6 +12,9 @@ import { FormSheet, Group, Loading, Nav, PeopleFilter, Row, Screen, SectionTitle
 
 export function Contacts() {
   const nav = useNavigate()
+  // Another screen can send him straight to one person, so an order can open
+  // the buyer it was sold to.
+  const { id: routeId } = useParams()
   const { profile } = useAuth()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('all')
@@ -53,6 +56,23 @@ export function Contacts() {
       setLinks(null)
     }
   }
+
+  useEffect(() => {
+    if (!routeId) return
+    let alive = true
+    void (async () => {
+      try {
+        const c = await getContact(routeId)
+        if (alive && c) await openContact(c)
+      } catch {
+        /* a missing contact just leaves the list */
+      }
+    })()
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeId])
 
   const startAdd = () => {
     setName('')
@@ -197,7 +217,7 @@ export function Contacts() {
               onSearch={setSearch}
               role={role}
               onRole={setRole}
-              roles={CHOSEN_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
+              roles={FILTER_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
             />
           </div>
 
@@ -228,7 +248,7 @@ export function Contacts() {
         </div>
       </Screen>
 
-      <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail?.full_name} sub={detail?.roles.map((r) => ROLE_LABEL[r]).join(' · ') || undefined}>
+      <Sheet open={!!detail} onClose={() => { setDetail(null); if (routeId) nav('/more/contacts') }} title={detail?.full_name} sub={detail?.roles.map((r) => ROLE_LABEL[r]).join(' · ') || undefined}>
         {detail && !editing && (
           <>
             <Group>

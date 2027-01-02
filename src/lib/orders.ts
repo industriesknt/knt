@@ -53,12 +53,20 @@ export async function listOrders(): Promise<OrderRow[]> {
   return rows.map((r) => ({ ...r, total_cents: Number(r.total_cents), units: Number(r.units) })) as OrderRow[]
 }
 
+// Who the order was sold to, so the order can open that person's record.
+export async function orderBuyerId(orderId: string): Promise<string | null> {
+  const { data, error } = await supabase.from('orders').select('contact_id').eq('id', orderId).maybeSingle()
+  if (error) return null
+  return ((data as { contact_id: string | null } | null)?.contact_id) ?? null
+}
+
 export async function listOrderItems(orderId: string): Promise<OrderItem[]> {
   return unwrap(await supabase.from('order_items').select('*').eq('order_id', orderId)) as OrderItem[]
 }
 
 export async function createOrder(input: {
   customer_name: string
+  contact_id?: string | null
   email: string | null
   phone: string | null
   delivery_method: string

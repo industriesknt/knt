@@ -46,6 +46,10 @@ export const CHOSEN_ROLES: ContactRole[] = ['customer', 'supplier', 'sponsor', '
 // detach a live agreement.
 export const DERIVED_ROLES: ContactRole[] = ['storage_customer', 'vehicle_owner', 'merch_customer']
 
+// What a filter offers: the roles he ticks, plus Merch customer so the people
+// who bought a shirt can be found as their own kind rather than as customers.
+export const FILTER_ROLES: ContactRole[] = [...CHOSEN_ROLES, 'merch_customer']
+
 export const isDerived = (r: ContactRole) => DERIVED_ROLES.includes(r)
 
 export async function listContacts(opts: { search?: string; role?: ContactRole; includeArchived?: boolean } = {}): Promise<Contact[]> {
@@ -97,6 +101,29 @@ export async function createContact(c: {
   ) as Contact
   for (const role of c.roles ?? []) await addRole(row.id, role)
   return { ...row, roles: (c.roles ?? []) as ContactRole[] }
+}
+
+// A merch buyer is made by the order that sold to them, never by the contact
+// form. They carry the merch label and nothing else: Customer is his to give,
+// and an order never gives it.
+export async function createMerchBuyer(b: { full_name: string; phone?: string | null; email?: string | null }): Promise<Contact> {
+  const name = b.full_name.trim()
+  if (!name) throw new Error('A buyer needs a name.')
+  const row = unwrap(
+    await supabase
+      .from('contacts')
+      .insert({ full_name: name, kind: 'person', phone: b.phone?.trim() || null, email: b.email?.trim() || null })
+      .select()
+      .single(),
+  ) as Contact
+  await addRole(row.id, 'merch_customer')
+  return { ...row, roles: ['merch_customer'] as ContactRole[] }
+}
+
+// Someone already on the books who bought merch: the label joins their other
+// roles and nothing else about them changes.
+export async function markMerchBuyer(contactId: string): Promise<void> {
+  await addRole(contactId, 'merch_customer')
 }
 
 export async function updateContact(id: string, patch: Partial<Omit<Contact, 'id' | 'roles' | 'created_at'>>): Promise<void> {

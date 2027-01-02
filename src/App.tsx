@@ -91,6 +91,7 @@ function Shell() {
         <Route path="/finance/rent/people" element={<RentPeople />} />
         <Route path="/finance/rent/person/:id" element={<RentPerson />} />
         <Route path="/more/contacts" element={<Contacts />} />
+        <Route path="/more/contacts/:id" element={<Contacts />} />
         <Route path="/more/members" element={<Members />} />
         <Route path="/more/members/:id" element={<MemberDetail />} />
         <Route path="/more/permissions" element={<Permissions />} />
