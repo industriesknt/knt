@@ -68,6 +68,7 @@ export function Row({
   onClick,
   disabled,
   strong,
+  head,
 }: {
   label: ReactNode
   sub?: ReactNode
@@ -77,6 +78,8 @@ export function Row({
   onClick?: () => void
   disabled?: boolean
   strong?: boolean
+  /** A section header: same row, tinted so it reads as the bar over the rows. */
+  head?: boolean
 }) {
   const content = (
     <>
@@ -95,7 +98,7 @@ export function Row({
   )
   if (onClick || disabled) {
     return (
-      <button className="row" onClick={onClick} disabled={disabled}>
+      <button className={`row${head ? ' head' : ''}`} onClick={onClick} disabled={disabled}>
         {content}
       </button>
     )
@@ -267,36 +270,6 @@ export function Sheet({
         <div className="sheet-body">{children}</div>
       </div>
     </>
-  )
-}
-
-/**
- * The bar that sits over a folded section. It is deliberately not a row: rows
- * carry a 16px name and a value, headers carry small capitals and a count, so a
- * glance down the screen separates the groups from the things inside them.
- */
-export function FoldHeader({
-  title,
-  sub,
-  open,
-  onToggle,
-}: {
-  title: string
-  sub?: string
-  open: boolean
-  onToggle: () => void
-}) {
-  return (
-    <button className="fold-head" onClick={onToggle} aria-expanded={open}>
-      <span className="fold-head-title">{title}</span>
-      <span className="fold-head-right">
-        {sub && <span className="fold-head-sub">{sub}</span>}
-        <span className="fold-head-action">{open ? 'Showing' : 'Show'}</span>
-        <svg className={`fold-chevron${open ? ' open' : ''}`} width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden>
-          <path d="M1 1l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-    </button>
   )
 }
 

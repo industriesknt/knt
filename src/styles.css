@@ -190,6 +190,9 @@ input, select, textarea {
 }
 
 .row:active { background: var(--fill); }
+/* A section header sits in its own card above its rows, so the tint is what
+   separates the category from the things in it. */
+.row.head { background: var(--fill); }
 .row[disabled] { opacity: 0.6; }
 .row-main { flex: 1; min-width: 0; }
 .row-label { font-size: 16px; }
@@ -223,30 +226,6 @@ input, select, textarea {
 .pill.warn { color: var(--amber); background: color-mix(in srgb, var(--amber) 16%, transparent); }
 .pill.bad { color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
 .pill.neutral { color: var(--text-2); background: var(--fill); }
-
-.fold-head {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 16px 16px 7px;
-  background: transparent;
-  border: 0;
-  text-align: left;
-}
-.fold-head-title {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.fold-head-right { display: flex; align-items: center; gap: 7px; }
-.fold-head-sub { font-size: 13px; color: var(--text-2); }
-.fold-head-action { font-size: 13px; color: var(--text-2); }
-.fold-chevron { color: var(--text-3); transition: transform 0.18s ease; }
-.fold-chevron.open { transform: rotate(90deg); }
 
 /* ---------- metric tiles ---------- */
 

@@ -1,3 +1,8 @@
+## v0.12.4.0 - the section headers go back to how they were, with one tint
+
+- v0.12.3.0 restyled the Shed, Outside and Workshop headers into small capitals with a turning chevron. That was more than he asked for. They are back to exactly the card row they were: the name, the space count, "Show" or "Showing", and the chevron.
+- The only change left on them is a tint on that card, so a category bar reads differently from the bay rows underneath it. No new colours, no new type.
+- The status chips from v0.12.3.0 stay: green Available, red Occupied, amber Marked occupied, in the same colours the storage ledger uses.
 ## v0.12.3.0 - a space tells you its state at a glance
 
 - Every bay row now carries its state in colour, in the same chips the storage ledger uses: green Available, red Occupied, amber Marked occupied. A name in the sub line tells you who or what is in it.

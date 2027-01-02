@@ -8,7 +8,7 @@ import {
 import { listRentPeople } from '../lib/rent'
 import { listAccounts, saveTransaction, todayIso } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { DateField, FoldHeader, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, SwipeRow, TextField, Tile, UndoBar, useFold } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, SwipeRow, TextField, Tile, UndoBar, useFold } from '../components/ui'
 import { useAuth } from '../state/auth'
 
 export function Storage() {
@@ -374,12 +374,15 @@ export function Storage() {
           const free = group.list.filter((a) => !heldBy(a.id) && a.status !== 'occupied').length
           return (
           <div key={group.title}>
-            <FoldHeader
-              title={group.title}
-              sub={`${group.list.length} spaces · ${free} free`}
-              open={isOpen}
-              onToggle={() => fold.toggle(group.title)}
-            />
+            <Group>
+              <Row
+                head
+                label={group.title}
+                sub={`${group.list.length} spaces · ${free} free`}
+                value={isOpen ? 'Showing' : 'Show'}
+                onClick={() => fold.toggle(group.title)}
+              />
+            </Group>
             {isOpen && (
             <Group>
               {group.list.map((a) => {

@@ -4,7 +4,7 @@ import {
   clearBay, listAreas, listBayBoard, listStorage, listStorageCustomers, listVehicles, setAreaStatus, setBayVehicle,
   setStorageSpace, useData, type BayRow,
 } from '../lib/workshop'
-import { FoldHeader, Group, Loading, Nav, Row, Screen, SelectField, Sheet, useFold } from '../components/ui'
+import { Group, Loading, Nav, Row, Screen, SelectField, Sheet, useFold } from '../components/ui'
 
 export function Bays() {
   const nav = useNavigate()
@@ -139,12 +139,15 @@ export function Bays() {
             const free = group.list.filter((b) => !b.agreement_id && !b.vehicle_id).length
             return (
             <div key={group.title}>
-              <FoldHeader
-                title={group.title}
-                sub={`${group.list.length} spaces · ${free} free`}
-                open={isOpen}
-                onToggle={() => fold.toggle(group.title)}
-              />
+              <Group>
+                <Row
+                  head
+                  label={group.title}
+                  sub={`${group.list.length} spaces · ${free} free`}
+                  value={isOpen ? 'Showing' : 'Show'}
+                  onClick={() => fold.toggle(group.title)}
+                />
+              </Group>
               {isOpen && (
                 <Group>
                   {group.list.map((b) => (
