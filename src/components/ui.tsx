@@ -177,12 +177,16 @@ export function Tile({
   label,
   value,
   note,
+  tag,
+  tone,
   onClick,
   small,
 }: {
   label: string
   value: ReactNode
   note?: string
+  tag?: string
+  tone?: 'ok' | 'warn' | 'bad' | 'neutral'
   onClick?: () => void
   small?: boolean
 }) {
@@ -190,7 +194,17 @@ export function Tile({
     <button className="tile" onClick={onClick}>
       <div className="tile-label">{label}</div>
       <div className={`tile-value${small ? ' small' : ''}`}>{value}</div>
-      {note && <div className="tile-note">{note}</div>}
+      {(note || tag) && (
+        <div className="tile-note">
+          {note}
+          {tag && tone && (
+            <>
+              {note ? ' · ' : ''}
+              <Pill tone={tone}>{tag}</Pill>
+            </>
+          )}
+        </div>
+      )}
     </button>
   )
 }

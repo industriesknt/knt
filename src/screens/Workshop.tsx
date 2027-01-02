@@ -24,7 +24,14 @@ export function Workshop() {
           <div className="large-title">Workshop</div>
 
           <div className="tiles">
-            <Tile label="Bays in use" value={`${occupied} of ${bays.length || 6}`} note="Current" onClick={() => nav('/workshop/bays')} />
+            <Tile
+            label="Bays in use"
+            value={`${occupied} of ${bays.length || 6}`}
+            note="Current"
+            tag={occupied >= (bays.length || 6) ? 'Full' : `${(bays.length || 6) - occupied} free`}
+            tone={occupied >= (bays.length || 6) ? 'bad' : 'ok'}
+            onClick={() => nav('/workshop/bays')}
+          />
             <Tile label="Storage income" value={money(storageWeekly)} note="Per week" onClick={() => nav('/workshop/storage')} />
           </div>
 
@@ -34,7 +41,8 @@ export function Workshop() {
           <Group>
             <Row
               label="Bay Management"
-              value={`${occupied} of ${bays.length || 6} in use`}
+              tag={occupied >= (bays.length || 6) ? 'Full' : `${(bays.length || 6) - occupied} free`}
+              tone={occupied >= (bays.length || 6) ? 'bad' : 'ok'}
               onClick={() => nav('/workshop/bays')}
             />
           </Group>

@@ -153,8 +153,12 @@ export function Bays() {
                     <Row
                       key={b.area_id}
                       label={b.area_name}
-                      sub={occupantText(b) ?? (b.area_status === 'available' ? 'Available' : `Marked ${b.area_status}`)}
-                      value={b.occupant_kind ? 'Occupied' : 'Empty'}
+                      sub={occupantText(b) ?? undefined}
+                      // The status wears the same colours as the storage ledger
+                      // chips: green for a free space, red for one in use, amber
+                      // for one he marked by hand.
+                      tag={b.occupant_kind ? 'Occupied' : b.area_status === 'available' ? 'Available' : 'Marked occupied'}
+                      tone={b.occupant_kind ? 'bad' : b.area_status === 'available' ? 'ok' : 'warn'}
                       onClick={() => open(b)}
                     />
                   ))}
@@ -195,8 +199,9 @@ export function Bays() {
                 <Row
                   key={c.id}
                   label={c.name}
-                  sub={!rows.length ? 'No agreement yet' : here ? 'In this space' : spaceName ? `In ${spaceName}` : 'No space yet'}
-                  value={here ? 'Here' : 'Put here'}
+                  sub={undefined}
+                  tag={here ? 'In this space' : spaceName ? `In ${spaceName}` : !rows.length ? 'No agreement yet' : 'No space yet'}
+                  tone={here ? 'neutral' : spaceName ? 'warn' : 'neutral'}
                   onClick={() => !here && void assign(c.id)}
                 />
               )
@@ -214,8 +219,9 @@ export function Bays() {
                 <Row
                   key={v.id}
                   label={v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle'}
-                  sub={[v.rego, here ? 'In this space' : elsewhere ? `In ${elsewhere}` : 'No space yet'].filter(Boolean).join(' · ')}
-                  value={here ? 'Here' : 'Put here'}
+                  sub={v.rego ?? undefined}
+                  tag={here ? 'In this space' : elsewhere ? `In ${elsewhere}` : 'No space yet'}
+                  tone={here ? 'neutral' : elsewhere ? 'warn' : 'neutral'}
                   onClick={() => !here && void assignVehicle(v.id)}
                 />
               )

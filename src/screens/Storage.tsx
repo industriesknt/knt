@@ -408,7 +408,16 @@ export function Storage() {
                               ? 'Occupied, no customer assigned yet'
                               : 'Free'
                     }
-                    value={mine ? 'Here' : taken || held ? 'Taken' : 'Put here'}
+                    tag={
+                      mine
+                        ? 'This customer'
+                        : taken || held
+                          ? 'Taken'
+                          : marked
+                            ? 'Marked occupied'
+                            : 'Free'
+                    }
+                    tone={mine ? 'neutral' : taken || held ? 'bad' : marked ? 'warn' : 'ok'}
                     onClick={() => spaceFor && !taken && !held && void assignSpace(spaceFor, a.id)}
                   />
                 )
