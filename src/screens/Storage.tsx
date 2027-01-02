@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  deleteStorageAgreement, deleteStorageCustomer, linkStoragePerson, listAreas, listStorage, listStorageCustomers,
+  deleteStorageAgreement, deleteStorageCustomer, linkStoragePerson, listAreas, listBayBoard, listStorage, listStorageCustomers,
   listVehicles, restoreStorageBatch, saveStorageAgreement, saveStorageCustomer, setStorageBilled, setStorageSpace, useData,
   type StorageCustomer, type StorageRow,
 } from '../lib/workshop'
@@ -18,6 +18,8 @@ export function Storage() {
   // policy as well as here. Everyone else sees the agreement, not the person.
   const managesCustomers = profile?.role === 'owner' || profile?.role === 'admin'
   const storage = useData(listStorage, [])
+  // Who or what holds a space, from the same board the Bays screen reads.
+  const board = useData(listBayBoard, [])
   const customers = useData(listStorageCustomers, [])
   const vehicles = useData(listVehicles, [])
   const areas = useData(listAreas, [])
@@ -65,6 +67,7 @@ export function Storage() {
   const owingByPerson = new Map((rentPeople.data ?? []).map((p) => [p.person_id, p]))
   const rowsFor = (customerId: string) => (storage.data ?? []).filter((s) => s.customer_id === customerId)
   const occupantOf = (areaId: string) => (storage.data ?? []).find((s) => s.area_id === areaId && s.active)
+  const heldBy = (areaId: string) => (board.data ?? []).find((b) => b.area_id === areaId && b.occupant_kind)
   const personFor = (c: StorageCustomer | null) => (c?.rent_person_id ? owingByPerson.get(c.rent_person_id) : undefined)
 
   const addCustomer = async () => {
@@ -367,7 +370,7 @@ export function Storage() {
           { title: 'Outside' as const, list: outsideSpaces },
         ].filter((g) => g.list.length).map((group) => {
           const isOpen = openGroup === group.title
-          const free = group.list.filter((a) => !occupantOf(a.id) && a.status !== 'occupied').length
+          const free = group.list.filter((a) => !heldBy(a.id) && a.status !== 'occupied').length
           return (
           <div key={group.title}>
             <Group>
@@ -382,6 +385,7 @@ export function Storage() {
             <Group>
               {group.list.map((a) => {
                 const taken = occupantOf(a.id)
+                const held = heldBy(a.id)
                 const mine = spaceFor?.area_id === a.id
                 // A bay he marked occupied by hand has a car in it even if no
                 // customer has been assigned yet. Say so rather than call it free.
@@ -390,9 +394,21 @@ export function Storage() {
                   <Row
                     key={a.id}
                     label={a.name}
-                    sub={mine ? 'This customer' : taken ? taken.customer_name : marked ? 'Occupied, no customer assigned yet' : 'Free'}
-                    value={mine ? 'Here' : taken ? 'Taken' : 'Put here'}
-                    onClick={() => spaceFor && !taken && void assignSpace(spaceFor, a.id)}
+                    sub={
+                      mine
+                        ? 'This customer'
+                        : taken
+                          ? taken.customer_name
+                          : held?.occupant_kind === 'vehicle'
+                            // A vehicle holding the space is named as a vehicle. No
+                            // owner is guessed for it.
+                            ? `${held.occupant_label ?? 'A vehicle'} is in this space`
+                            : marked
+                              ? 'Occupied, no customer assigned yet'
+                              : 'Free'
+                    }
+                    value={mine ? 'Here' : taken || held ? 'Taken' : 'Put here'}
+                    onClick={() => spaceFor && !taken && !held && void assignSpace(spaceFor, a.id)}
                   />
                 )
               })}

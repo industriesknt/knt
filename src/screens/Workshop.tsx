@@ -11,7 +11,9 @@ export function Workshop() {
   const [plan, setPlan] = useState<string | null>(null)
 
   const bays = (board.data ?? []).filter((b) => b.kind === 'bay')
-  const occupied = bays.filter((b) => b.vehicle_id).length
+  // A bay is in use when a customer or a vehicle holds it. Reading only the
+  // vehicle would count a paying customer's bay as free.
+  const occupied = bays.filter((b) => b.occupant_kind).length
   const storageWeekly = (storage.data ?? []).filter((s) => s.active).reduce((sum, s) => sum + Number(s.rate_cents), 0)
 
   return (

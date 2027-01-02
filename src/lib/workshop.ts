@@ -18,7 +18,6 @@ export type BayRow = {
   rego: string | null
   vehicle_status: string | null
   ownership_type: string | null
-  vehicle_owner: string | null
   // 'customer' or 'vehicle' or null. A space is held by one or the other, and
   // never has to be told both.
   occupant_kind: 'customer' | 'vehicle' | null
