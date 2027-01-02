@@ -1,3 +1,8 @@
+## v0.12.1.0 - a space shows only what he put in it
+
+- The bay board no longer carries an owner that was guessed from linked records. A space held by a vehicle names the vehicle and nothing else; a space held by a customer names the customer and nothing else. No owner is inferred for a vehicle, and no vehicle is inferred for a customer.
+- The space picker in Vehicle storage now sees a space held by a vehicle, says "that vehicle is in this space", and will not offer it to a customer. Before this it offered the space and the database refused it.
+- Workshop's "Bays in use" counted only bays with a vehicle in them, so a paying customer's bay read as free. It counts both now.
 ## v0.12.0.0 - stage 1: one record per person (contacts)
 
 - Contacts are now the master record for people. A person is created once and can hold several roles at the same time: member, storage customer, vehicle owner, merch customer, supplier, contractor. Nothing is copied between the old tables, they point at the contact instead.
