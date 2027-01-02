@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listAreas, listBayBoard, listVehicles, moveVehicle, setAreaStatus, useData, type BayRow } from '../lib/workshop'
-import { Group, Loading, Nav, Row, Screen, SelectField, Sheet } from '../components/ui'
+import { Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet } from '../components/ui'
 
 export function Bays() {
   const nav = useNavigate()
@@ -49,18 +49,26 @@ export function Bays() {
           <div className="large-title">Bays</div>
           <p className="subtitle">Tap an area to put a car in it or free it up.</p>
           {board.loading && !board.data && <Loading />}
-          <Group>
-            {(board.data ?? []).map((b) => (
-              <Row
-                key={b.area_id}
-                label={b.area_name}
-                sub={b.vehicle_id ? [b.vehicle_name, b.rego, b.vehicle_owner].filter(Boolean).join(' · ') : b.area_status}
-                value={b.vehicle_id ? (b.vehicle_status ?? '').replace('_', ' ') : 'Empty'}
-                onClick={() => open(b)}
-              />
-            ))}
-          </Group>
-          <p className="hint">Areas are configurable: rename, add or retire them in the database seed. The six bays plus outside storage, tyre racks, parts storage, welding bench and wiring bench are set up.</p>
+          {[
+            { title: 'Shed', list: (board.data ?? []).filter((b) => b.kind === 'bay') },
+            { title: 'Outside', list: (board.data ?? []).filter((b) => b.kind === 'outside') },
+            { title: 'Workshop', list: (board.data ?? []).filter((b) => b.kind !== 'bay' && b.kind !== 'outside') },
+          ].filter((g) => g.list.length).map((group) => (
+            <div key={group.title}>
+              <SectionTitle>{group.title}</SectionTitle>
+              <Group>
+                {group.list.map((b) => (
+                  <Row
+                    key={b.area_id}
+                    label={b.area_name}
+                    sub={b.vehicle_id ? [b.vehicle_name, b.rego, b.vehicle_owner].filter(Boolean).join(' · ') : b.area_status}
+                    value={b.vehicle_id ? (b.vehicle_status ?? '').replace('_', ' ') : 'Empty'}
+                    onClick={() => open(b)}
+                  />
+                ))}
+              </Group>
+            </div>
+          ))}
         </div>
       </Screen>
 

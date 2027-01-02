@@ -1,3 +1,6 @@
+## v0.11.5.0 - spaces are grouped into the shed and outside
+
+- Every place a space is listed now has two sections: Shed (Bays 1-6) and Outside (Outside 1-4). The space picker, the "where" choice when creating an agreement, and the Bays screen all group them that way, and the Bays screen keeps its workshop furniture in its own section.
 ## v0.11.4.0 - a bay with a car in it does not read as free
 
 - A bay he marked occupied by hand now says "Occupied, no customer assigned yet" in the space list instead of "Free", so the picker cannot tell him a bay is empty when he knows a car is in it. He can still put a customer there in one tap.

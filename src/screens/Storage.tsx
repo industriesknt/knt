@@ -55,6 +55,10 @@ export function Storage() {
   // and parts shelves are workshop furniture, not storage spaces, so they are not
   // offered here.
   const customerSpaces = (areas.data ?? []).filter((a) => a.active && (a.kind === 'bay' || a.kind === 'outside'))
+  // Two kinds of space: inside the shed and outside it. Everything that lists
+  // spaces groups them that way.
+  const shedSpaces = customerSpaces.filter((a) => a.kind === 'bay')
+  const outsideSpaces = customerSpaces.filter((a) => a.kind === 'outside')
 
   const weekly = (storage.data ?? []).filter((s) => s.active && s.billed !== false).reduce((sum, s) => sum + Number(s.rate_cents), 0)
   const owingByPerson = new Map((rentPeople.data ?? []).map((p) => [p.person_id, p]))
@@ -294,7 +298,11 @@ export function Storage() {
       <FormSheet open={openAgreement} onClose={() => setOpenAgreement(false)} title="Storage agreement" onSave={addAgreement} saving={busy} error={err}>
         <SelectField label="Customer" value={customerId} onChange={setCustomerId} options={[{ value: '', label: 'Choose customer' }, ...(customers.data ?? []).map((c) => ({ value: c.id, label: c.name }))]} />
         <SelectField label="Vehicle" value={vehicleId} onChange={setVehicleId} options={[{ value: '', label: 'No vehicle yet' }, ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle' }))]} />
-        <SelectField label="Where" value={areaId} onChange={setAreaId} options={[{ value: '', label: 'No space yet' }, ...customerSpaces.map((a) => ({ value: a.id, label: a.name }))]} />
+        <SelectField label="Where" value={areaId} onChange={setAreaId} options={[
+            { value: '', label: 'No space yet' },
+            ...shedSpaces.map((a) => ({ value: a.id, label: `Shed · ${a.name}` })),
+            ...outsideSpaces.map((a) => ({ value: a.id, label: `Outside · ${a.name}` })),
+          ]} />
         <SelectField
           label="Receives payment"
           value={billed}
@@ -353,24 +361,32 @@ export function Storage() {
             />
           </Group>
         )}
-        <Group>
-          {customerSpaces.map((a) => {
-            const taken = occupantOf(a.id)
-            const mine = spaceFor?.area_id === a.id
-            // A bay he marked occupied by hand has a car in it even if no customer
-            // has been assigned yet. Say so rather than calling it free.
-            const marked = a.status === 'occupied'
-            return (
-              <Row
-                key={a.id}
-                label={a.name}
-                sub={mine ? 'This customer' : taken ? taken.customer_name : marked ? 'Occupied, no customer assigned yet' : 'Free'}
-                value={mine ? 'Here' : taken ? 'Taken' : 'Put here'}
-                onClick={() => spaceFor && !taken && void assignSpace(spaceFor, a.id)}
-              />
-            )
-          })}
-        </Group>
+        {[
+          { title: 'Shed', list: shedSpaces },
+          { title: 'Outside', list: outsideSpaces },
+        ].filter((g) => g.list.length).map((group) => (
+          <div key={group.title}>
+            <SectionTitle>{group.title}</SectionTitle>
+            <Group>
+              {group.list.map((a) => {
+                const taken = occupantOf(a.id)
+                const mine = spaceFor?.area_id === a.id
+                // A bay he marked occupied by hand has a car in it even if no
+                // customer has been assigned yet. Say so rather than call it free.
+                const marked = a.status === 'occupied'
+                return (
+                  <Row
+                    key={a.id}
+                    label={a.name}
+                    sub={mine ? 'This customer' : taken ? taken.customer_name : marked ? 'Occupied, no customer assigned yet' : 'Free'}
+                    value={mine ? 'Here' : taken ? 'Taken' : 'Put here'}
+                    onClick={() => spaceFor && !taken && void assignSpace(spaceFor, a.id)}
+                  />
+                )
+              })}
+            </Group>
+          </div>
+        ))}
         {spaceFor?.area_id && (
           <div style={{ padding: '12px 16px 0' }}>
             <button className="btn" onClick={() => spaceFor && void assignSpace(spaceFor, null)}>Take them out of a space</button>
