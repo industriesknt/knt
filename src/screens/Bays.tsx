@@ -152,7 +152,7 @@ export function Bays() {
                     <Row
                       key={b.area_id}
                       label={b.area_name}
-                      sub={occupantText(b) ?? b.area_status}
+                      sub={occupantText(b) ?? (b.area_status === 'available' ? 'Available' : `Marked ${b.area_status}`)}
                       value={b.occupant_kind ? 'Occupied' : 'Empty'}
                       onClick={() => open(b)}
                     />
