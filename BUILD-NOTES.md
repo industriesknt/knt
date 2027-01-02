@@ -1,3 +1,10 @@
+## v0.11.7.0 - a bay is assigned to a customer, not a vehicle
+
+- Tapping a space on the Bays screen now asks which customer is in it, and lists every customer with where they are now: "In this space", "In Bay 3", or "No space yet". One tap puts them there, and the customer moves out of wherever they were.
+- It reads the same customer list and the same free/occupied rule as the space picker, so the two screens can never disagree.
+- A customer with no agreement yet says so rather than being assignable to nothing: the agreement is what carries the space.
+- "Take them out of this space" clears it, and the area status is still there for a bay he wants marked occupied without a customer.
+- The bay list itself shows the customer's name instead of a vehicle, with "no charge" beside the ones who do not pay.
 ## v0.11.6.0 - the space sections fold away
 
 - Shed and Outside are folded shut until he taps one, and only one is open at a time: tapping Shed shows the bays, tapping Outside swaps to the outside spots. Each section shows how many spaces it holds and how many are free, so the screen opens as two lines instead of a list of ten bays.
