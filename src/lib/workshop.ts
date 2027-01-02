@@ -63,6 +63,7 @@ export type StorageRow = {
   start_date: string
   end_date: string | null
   active: boolean
+  billed: boolean
   rent_person_id: string | null
   rent_agreement_id: string | null
 }
@@ -141,6 +142,13 @@ export async function setStorageSpace(agreementId: string, areaId: string | null
   if (error) throw new Error(error.message)
 }
 
+// A space can be taken by someone who does not pay for it - the crew's own cars.
+// The bay stays occupied; no weekly charge is raised.
+export async function setStorageBilled(agreementId: string, billed: boolean): Promise<void> {
+  const res = await supabase.from('storage_agreements').update({ billed }).eq('id', agreementId)
+  if (res.error) throw new Error(res.error.message)
+}
+
 // Tie a storage customer to the person the rent engine bills, so the customer row
 // shows what they owe and payments land on their weeks.
 export async function linkStoragePerson(customerId: string, personId: string): Promise<number> {
@@ -168,6 +176,7 @@ export async function saveStorageAgreement(a: {
   rate_cents: number
   start_date: string
   active?: boolean
+  billed?: boolean
   notes?: string | null
 }): Promise<void> {
   const res = a.id

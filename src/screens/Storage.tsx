@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   deleteStorageAgreement, deleteStorageCustomer, linkStoragePerson, listAreas, listStorage, listStorageCustomers,
-  listVehicles, restoreStorageBatch, saveStorageAgreement, saveStorageCustomer, setStorageSpace, useData,
+  listVehicles, restoreStorageBatch, saveStorageAgreement, saveStorageCustomer, setStorageBilled, setStorageSpace, useData,
   type StorageCustomer, type StorageRow,
 } from '../lib/workshop'
 import { listRentPeople } from '../lib/rent'
@@ -40,6 +40,7 @@ export function Storage() {
   const [vehicleId, setVehicleId] = useState('')
   const [areaId, setAreaId] = useState('')
   const [rate, setRate] = useState('50')
+  const [billed, setBilled] = useState('yes')
   const [start, setStart] = useState(todayIso())
 
   // A customer's own sheet: their agreements, where each one sits, and delete.
@@ -55,7 +56,7 @@ export function Storage() {
   // offered here.
   const customerSpaces = (areas.data ?? []).filter((a) => a.active && (a.kind === 'bay' || a.kind === 'outside'))
 
-  const weekly = (storage.data ?? []).filter((s) => s.active).reduce((sum, s) => sum + Number(s.rate_cents), 0)
+  const weekly = (storage.data ?? []).filter((s) => s.active && s.billed !== false).reduce((sum, s) => sum + Number(s.rate_cents), 0)
   const owingByPerson = new Map((rentPeople.data ?? []).map((p) => [p.person_id, p]))
   const rowsFor = (customerId: string) => (storage.data ?? []).filter((s) => s.customer_id === customerId)
   const occupantOf = (areaId: string) => (storage.data ?? []).find((s) => s.area_id === areaId && s.active)
@@ -92,8 +93,9 @@ export function Storage() {
         customer_id: customerId,
         vehicle_id: vehicleId || null,
         area_id: areaId || null,
-        rate_cents: Math.round(Number(rate) * 100),
+        rate_cents: billed === 'yes' ? Math.round(Number(rate) * 100) : 0,
         start_date: start,
+        billed: billed === 'yes',
       })
       setOpenAgreement(false)
       await Promise.all([storage.reload(), areas.reload()])
@@ -186,6 +188,21 @@ export function Storage() {
     }
   }
 
+  // The toggle that says whether this space is paid for. A bay taken by one of the
+  // crew is occupied but never billed.
+  const toggleBilled = async (row: StorageRow) => {
+    setBusy(true)
+    setErr(null)
+    try {
+      await setStorageBilled(row.id, row.billed === false)
+      await storage.reload()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const linkPerson = async (customer: StorageCustomer, personId: string) => {
     setBusy(true)
     setErr(null)
@@ -223,7 +240,7 @@ export function Storage() {
                 <Row
                   label={s.customer_name || 'Storage customer'}
                   sub={[s.nickname || [s.make, s.model].filter(Boolean).join(' '), s.area_name ?? 'No space yet', `from ${formatDay(s.start_date)}`].filter(Boolean).join(' · ')}
-                  value={`${money(Number(s.rate_cents))}/wk`}
+                  value={s.billed === false ? 'No charge' : `${money(Number(s.rate_cents))}/wk`}
                   onClick={() => setSpaceFor(s)}
                 />
               </SwipeRow>
@@ -251,7 +268,7 @@ export function Storage() {
                     <SwipeRow key={c.id} onDelete={() => setConfirm({ kind: 'customer', id: c.id, name: c.name, agreements: rows.length })}>
                       <Row
                         label={c.name}
-                        sub={rows.length ? rows.map((r) => `${r.area_name ?? 'no space'} · ${money(Number(r.rate_cents))}/wk`).join(' · ') : [c.phone, c.email].filter(Boolean).join(' · ') || 'No contact details'}
+                        sub={rows.length ? rows.map((r) => `${r.area_name ?? 'no space'} · ${r.billed === false ? 'no charge' : `${money(Number(r.rate_cents))}/wk`}`).join(' · ') : [c.phone, c.email].filter(Boolean).join(' · ') || 'No contact details'}
                         value={person ? `${money(Number(person.outstanding_cents))} owing` : undefined}
                         onClick={() => setCustomerSheet(c)}
                       />
@@ -278,7 +295,13 @@ export function Storage() {
         <SelectField label="Customer" value={customerId} onChange={setCustomerId} options={[{ value: '', label: 'Choose customer' }, ...(customers.data ?? []).map((c) => ({ value: c.id, label: c.name }))]} />
         <SelectField label="Vehicle" value={vehicleId} onChange={setVehicleId} options={[{ value: '', label: 'No vehicle yet' }, ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle' }))]} />
         <SelectField label="Where" value={areaId} onChange={setAreaId} options={[{ value: '', label: 'No space yet' }, ...customerSpaces.map((a) => ({ value: a.id, label: a.name }))]} />
-        <TextField label="Weekly rate (AUD)" value={rate} onChange={setRate} inputMode="decimal" />
+        <SelectField
+          label="Receives payment"
+          value={billed}
+          onChange={setBilled}
+          options={[{ value: 'yes', label: 'Yes - pays weekly' }, { value: 'no', label: 'No - our own, no charge' }]}
+        />
+        {billed === 'yes' && <TextField label="Weekly rate (AUD)" value={rate} onChange={setRate} inputMode="decimal" />}
         <TextField label="Start date" value={start} onChange={setStart} type="date" />
       </FormSheet>
 
@@ -295,7 +318,7 @@ export function Storage() {
                 <Row
                   key={r.id}
                   label={r.area_name ?? 'No space yet'}
-                  sub={`${money(Number(r.rate_cents))}/wk · from ${formatDay(r.start_date)}`}
+                  sub={`${r.billed === false ? 'No charge' : `${money(Number(r.rate_cents))}/wk`} · from ${formatDay(r.start_date)}`}
                   value={occupantOf(r.area_id ?? '') ? 'Change' : 'Choose'}
                   onClick={() => setSpaceFor(r)}
                 />
@@ -320,6 +343,16 @@ export function Storage() {
 
       {/* Which space. Every bay and area, with who is already in it. */}
       <Sheet open={!!spaceFor} onClose={() => setSpaceFor(null)} title="Which space?" sub={spaceFor ? spaceFor.customer_name : undefined}>
+        {spaceFor && (
+          <Group>
+            <Row
+              label="Receives payment"
+              sub={spaceFor.billed === false ? 'No charge - takes the space, pays nothing' : 'Pays weekly for this space'}
+              value={spaceFor.billed === false ? 'No' : 'Yes'}
+              onClick={() => void toggleBilled(spaceFor)}
+            />
+          </Group>
+        )}
         <Group>
           {customerSpaces.map((a) => {
             const taken = occupantOf(a.id)

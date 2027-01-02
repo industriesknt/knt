@@ -1,3 +1,9 @@
+## v0.11.3.0 - a space can be ours, not paid for
+
+- Some bays hold the crew's own cars. An assignment now carries whether it is paid for: set "Receives payment" to No and the bay still shows as taken, but no weekly charge is raised and it never counts as storage income.
+- The toggle is part of the assignment, not a hidden setting: it sits in the agreement form and again at the top of the space list, so putting someone in a bay and deciding whether they pay happen in the same place.
+- A no-charge agreement reads "No charge" wherever the weekly rate would be, so it can't be mistaken for a paying customer.
+- The weekly income tile counts only the agreements that pay.
 ## v0.11.2.0 - a storage space is a bay or an outside spot
 
 - The space list offers only places a customer's vehicle can actually sit: the bays and the outside spots. Tyre racks, parts storage and the two benches are workshop furniture, not customer spaces, so they no longer appear when he is putting someone in a space. Nothing was deleted - those areas still exist for the workshop.
