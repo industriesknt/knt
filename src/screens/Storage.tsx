@@ -47,6 +47,9 @@ export function Storage() {
   const [customerSheet, setCustomerSheet] = useState<StorageCustomer | null>(null)
   const [spaceFor, setSpaceFor] = useState<StorageRow | null>(null)
   const [linkFor, setLinkFor] = useState<StorageCustomer | null>(null)
+  // The space list opens a section at a time: the bays stay out of the way until
+  // he picks Shed or Outside.
+  const [openGroup, setOpenGroup] = useState<'Shed' | 'Outside' | null>(null)
   const [confirm, setConfirm] = useState<{ kind: 'customer' | 'agreement'; id: string; name: string; agreements: number } | null>(null)
   const [deleted, setDeleted] = useState<{ batch: string; message: string } | null>(null)
   const undoTimer = useRef<number | null>(null)
@@ -362,11 +365,22 @@ export function Storage() {
           </Group>
         )}
         {[
-          { title: 'Shed', list: shedSpaces },
-          { title: 'Outside', list: outsideSpaces },
-        ].filter((g) => g.list.length).map((group) => (
+          { title: 'Shed' as const, list: shedSpaces },
+          { title: 'Outside' as const, list: outsideSpaces },
+        ].filter((g) => g.list.length).map((group) => {
+          const open = openGroup === group.title
+          const free = group.list.filter((a) => !occupantOf(a.id) && a.status !== 'occupied').length
+          return (
           <div key={group.title}>
-            <SectionTitle>{group.title}</SectionTitle>
+            <Group>
+              <Row
+                label={group.title}
+                sub={`${group.list.length} spaces · ${free} free`}
+                value={open ? 'Hide' : 'Show'}
+                onClick={() => setOpenGroup(open ? null : group.title)}
+              />
+            </Group>
+            {open && (
             <Group>
               {group.list.map((a) => {
                 const taken = occupantOf(a.id)
@@ -385,8 +399,10 @@ export function Storage() {
                 )
               })}
             </Group>
+            )}
           </div>
-        ))}
+          )
+        })}
         {spaceFor?.area_id && (
           <div style={{ padding: '12px 16px 0' }}>
             <button className="btn" onClick={() => spaceFor && void assignSpace(spaceFor, null)}>Take them out of a space</button>
