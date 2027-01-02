@@ -271,6 +271,36 @@ export function Sheet({
 }
 
 /**
+ * The bar that sits over a folded section. It is deliberately not a row: rows
+ * carry a 16px name and a value, headers carry small capitals and a count, so a
+ * glance down the screen separates the groups from the things inside them.
+ */
+export function FoldHeader({
+  title,
+  sub,
+  open,
+  onToggle,
+}: {
+  title: string
+  sub?: string
+  open: boolean
+  onToggle: () => void
+}) {
+  return (
+    <button className="fold-head" onClick={onToggle} aria-expanded={open}>
+      <span className="fold-head-title">{title}</span>
+      <span className="fold-head-right">
+        {sub && <span className="fold-head-sub">{sub}</span>}
+        <span className="fold-head-action">{open ? 'Showing' : 'Show'}</span>
+        <svg className={`fold-chevron${open ? ' open' : ''}`} width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden>
+          <path d="M1 1l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </button>
+  )
+}
+
+/**
  * One folded section at a time, and tapping the open one shuts it.
  *
  * The screens that fold sections each had their own copy of "set the open one",

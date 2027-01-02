@@ -4,6 +4,7 @@
 - The same chips run through the space pickers on Bays and Vehicle storage, so a taken space reads red, a free one green, and one he marked by hand amber, wherever spaces are listed.
 - Workshop's "Bays in use" and the Bay Management row show how many are free in green, or Full in red.
 - No new colours: green, amber and red are the app's existing status set.
+- Section headers on Bays and Vehicle storage now read as headers: small capitals, a heavier weight, the space count, and a chevron that turns when the section opens. They no longer look like just another bay row.
 ## v0.12.2.0 - a folded section folds back up
 
 - Tapping the open section on Bays or on Vehicle storage closes it. Before this a section could be opened and then never shut.
