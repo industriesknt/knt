@@ -357,11 +357,14 @@ export function Storage() {
           {customerSpaces.map((a) => {
             const taken = occupantOf(a.id)
             const mine = spaceFor?.area_id === a.id
+            // A bay he marked occupied by hand has a car in it even if no customer
+            // has been assigned yet. Say so rather than calling it free.
+            const marked = a.status === 'occupied'
             return (
               <Row
                 key={a.id}
                 label={a.name}
-                sub={mine ? 'This customer' : taken ? taken.customer_name : 'Free'}
+                sub={mine ? 'This customer' : taken ? taken.customer_name : marked ? 'Occupied, no customer assigned yet' : 'Free'}
                 value={mine ? 'Here' : taken ? 'Taken' : 'Put here'}
                 onClick={() => spaceFor && !taken && void assignSpace(spaceFor, a.id)}
               />

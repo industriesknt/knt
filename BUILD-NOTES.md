@@ -1,3 +1,6 @@
+## v0.11.4.0 - a bay with a car in it does not read as free
+
+- A bay he marked occupied by hand now says "Occupied, no customer assigned yet" in the space list instead of "Free", so the picker cannot tell him a bay is empty when he knows a car is in it. He can still put a customer there in one tap.
 ## v0.11.3.0 - a space can be ours, not paid for
 
 - Some bays hold the crew's own cars. An assignment now carries whether it is paid for: set "Receives payment" to No and the bay still shows as taken, but no weekly charge is raised and it never counts as storage income.
