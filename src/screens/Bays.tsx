@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  listAreas, listBayBoard, listStorage, listStorageCustomers, setAreaStatus, setStorageSpace, useData, type BayRow,
+  clearBay, listAreas, listBayBoard, listStorage, listStorageCustomers, listVehicles, setAreaStatus, setBayVehicle,
+  setStorageSpace, useData, type BayRow,
 } from '../lib/workshop'
 import { Group, Loading, Nav, Row, Screen, SelectField, Sheet } from '../components/ui'
 
@@ -11,22 +12,41 @@ export function Bays() {
   const areas = useData(listAreas, [])
   const storage = useData(listStorage, [])
   const customers = useData(listStorageCustomers, [])
+  const vehicles = useData(listVehicles, [])
   const [picked, setPicked] = useState<BayRow | null>(null)
   // A section at a time: the spaces stay folded until he opens Shed or Outside.
   const [openGroup, setOpenGroup] = useState<'Shed' | 'Outside' | 'Workshop' | null>(null)
   const [areaStatus, setAreaStat] = useState('available')
+  // A space is held by a customer or by a vehicle. Either one alone is a complete
+  // answer, and nobody is asked for the other.
+  const [mode, setMode] = useState<'customer' | 'vehicle'>('customer')
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
-  // Who is in this space comes from the storage side, the same list the space
-  // picker uses, so both screens say the same thing.
-  const occupantOf = (areaId: string) => (storage.data ?? []).find((s) => s.area_id === areaId && s.active)
+  // Billing detail for the customer holding a space comes from the storage side,
+  // the same list the space picker uses.
+  const storageOf = (areaId: string) => (storage.data ?? []).find((s) => s.area_id === areaId && s.active)
   const rowsFor = (customerId: string) => (storage.data ?? []).filter((s) => s.customer_id === customerId && s.active)
+
+  // What to write on the row: the board already knows who or what holds the
+  // space, so the customer name and the vehicle name can never disagree.
+  const occupantText = (b: BayRow) => {
+    if (!b.occupant_kind) return null
+    const label = b.occupant_label ?? (b.occupant_kind === 'vehicle' ? 'Vehicle' : 'Customer')
+    const row = b.occupant_kind === 'customer' ? storageOf(b.area_id) : undefined
+    if (row && row.billed === false) return `${label} · no charge`
+    return label
+  }
 
   const open = (b: BayRow) => {
     setPicked(b)
     setAreaStat(b.area_status ?? 'available')
+    setMode(b.occupant_kind === 'vehicle' ? 'vehicle' : 'customer')
     setErr(null)
+  }
+
+  const refresh = async () => {
+    await Promise.all([board.reload(), storage.reload(), customers.reload(), vehicles.reload(), areas.reload()])
   }
 
   // Put a customer in this space. Their agreement follows them, so moving someone
@@ -43,7 +63,23 @@ export function Bays() {
     setErr(null)
     try {
       await setStorageSpace(row.id, picked.area_id)
-      await Promise.all([board.reload(), storage.reload(), areas.reload()])
+      await refresh()
+      setPicked(null)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Put a vehicle in this space on its own: no customer named, no charge raised.
+  const assignVehicle = async (vehicleId: string) => {
+    if (!picked) return
+    setSaving(true)
+    setErr(null)
+    try {
+      await setBayVehicle(picked.area_id, vehicleId)
+      await refresh()
       setPicked(null)
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
@@ -54,13 +90,12 @@ export function Bays() {
 
   const clearSpace = async () => {
     if (!picked) return
-    const occupant = occupantOf(picked.area_id)
-    if (!occupant) return
     setSaving(true)
     setErr(null)
     try {
-      await setStorageSpace(occupant.id, null)
-      await Promise.all([board.reload(), storage.reload(), areas.reload()])
+      if (picked.occupant_kind === 'vehicle') await clearBay(picked.area_id)
+      else if (picked.agreement_id) await setStorageSpace(picked.agreement_id, null)
+      await refresh()
       setPicked(null)
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
@@ -84,13 +119,15 @@ export function Bays() {
     }
   }
 
+  const hereElsewhere = (areaId: string | null) => (areas.data ?? []).find((a) => a.id === areaId)?.name ?? null
+
   return (
     <>
-      <Screen onRefresh={() => void Promise.all([board.reload(), storage.reload(), customers.reload(), areas.reload()])}>
+      <Screen onRefresh={() => void refresh()}>
         <Nav back={() => nav('/workshop')} />
         <div className="screen-inner">
           <div className="large-title">Bays</div>
-          <p className="subtitle">Tap a space to say which customer is in it.</p>
+          <p className="subtitle">Tap a space to say who or what is in it.</p>
           {board.loading && !board.data && <Loading />}
           {[
             { title: 'Shed' as const, list: (board.data ?? []).filter((b) => b.kind === 'bay') },
@@ -98,7 +135,7 @@ export function Bays() {
             { title: 'Workshop' as const, list: (board.data ?? []).filter((b) => b.kind !== 'bay' && b.kind !== 'outside') },
           ].filter((g) => g.list.length).map((group) => {
             const isOpen = openGroup === group.title
-            const free = group.list.filter((b) => !b.vehicle_id && b.area_status !== 'occupied').length
+            const free = group.list.filter((b) => !b.agreement_id && !b.vehicle_id).length
             return (
             <div key={group.title}>
               <Group>
@@ -115,8 +152,8 @@ export function Bays() {
                     <Row
                       key={b.area_id}
                       label={b.area_name}
-                      sub={occupantOf(b.area_id) ? (occupantOf(b.area_id)!.billed === false ? `${occupantOf(b.area_id)!.customer_name} · no charge` : occupantOf(b.area_id)!.customer_name) : b.area_status}
-                      value={occupantOf(b.area_id) ? 'Occupied' : 'Empty'}
+                      sub={occupantText(b) ?? b.area_status}
+                      value={b.occupant_kind ? 'Occupied' : 'Empty'}
                       onClick={() => open(b)}
                     />
                   ))}
@@ -128,28 +165,69 @@ export function Bays() {
         </div>
       </Screen>
 
-      <Sheet open={!!picked} onClose={() => setPicked(null)} title={picked?.area_name} sub="Which customer is in this space?">
-        <Group>
-          {(customers.data ?? []).map((c) => {
-            const rows = rowsFor(c.id)
-            const here = rows.some((r) => r.area_id === picked?.area_id)
-            const elsewhere = rows.find((r) => r.area_id && r.area_id !== picked?.area_id)
-            const spaceName = elsewhere ? (areas.data ?? []).find((a) => a.id === elsewhere.area_id)?.name : null
-            return (
-              <Row
-                key={c.id}
-                label={c.name}
-                sub={!rows.length ? 'No agreement yet' : here ? 'In this space' : spaceName ? `In ${spaceName}` : 'No space yet'}
-                value={here ? 'Here' : 'Put here'}
-                onClick={() => !here && void assign(c.id)}
-              />
-            )
-          })}
-          {!(customers.data ?? []).length && <Row label="No customers yet" sub="Add one in Vehicle storage" />}
-        </Group>
-        {occupantOf(picked?.area_id ?? '') && (
+      <Sheet open={!!picked} onClose={() => setPicked(null)} title={picked?.area_name} sub="Who or what is in this space?">
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8, padding: '0 16px 10px' }}>
+          <button
+            className={mode === 'customer' ? 'btn primary' : 'btn'}
+            style={{ minWidth: 0, minHeight: 34, fontSize: 15 }}
+            onClick={() => setMode('customer')}
+          >
+            A customer
+          </button>
+          <button
+            className={mode === 'vehicle' ? 'btn primary' : 'btn'}
+            style={{ minWidth: 0, minHeight: 34, fontSize: 15 }}
+            onClick={() => setMode('vehicle')}
+          >
+            A vehicle
+          </button>
+        </div>
+
+        {mode === 'customer' && (
+          <Group>
+            {(customers.data ?? []).map((c) => {
+              const rows = rowsFor(c.id)
+              const here = rows.some((r) => r.area_id === picked?.area_id)
+              const elsewhere = rows.find((r) => r.area_id && r.area_id !== picked?.area_id)
+              const spaceName = elsewhere ? hereElsewhere(elsewhere.area_id) : null
+              return (
+                <Row
+                  key={c.id}
+                  label={c.name}
+                  sub={!rows.length ? 'No agreement yet' : here ? 'In this space' : spaceName ? `In ${spaceName}` : 'No space yet'}
+                  value={here ? 'Here' : 'Put here'}
+                  onClick={() => !here && void assign(c.id)}
+                />
+              )
+            })}
+            {!(customers.data ?? []).length && <Row label="No customers yet" sub="Add one in Vehicle storage" />}
+          </Group>
+        )}
+
+        {mode === 'vehicle' && (
+          <Group>
+            {(vehicles.data ?? []).map((v) => {
+              const here = v.area_id === picked?.area_id
+              const elsewhere = v.area_id && v.area_id !== picked?.area_id ? hereElsewhere(v.area_id) : null
+              return (
+                <Row
+                  key={v.id}
+                  label={v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle'}
+                  sub={[v.rego, here ? 'In this space' : elsewhere ? `In ${elsewhere}` : 'No space yet'].filter(Boolean).join(' · ')}
+                  value={here ? 'Here' : 'Put here'}
+                  onClick={() => !here && void assignVehicle(v.id)}
+                />
+              )
+            })}
+            {!(vehicles.data ?? []).length && <Row label="No vehicles yet" sub="Add one in Vehicles" />}
+          </Group>
+        )}
+
+        {picked?.occupant_kind && (
           <div style={{ padding: '12px 16px 0' }}>
-            <button className="btn" onClick={() => void clearSpace()} disabled={saving}>Take them out of this space</button>
+            <button className="btn" onClick={() => void clearSpace()} disabled={saving}>
+              {picked.occupant_kind === 'vehicle' ? 'Take the vehicle out of this space' : 'Take them out of this space'}
+            </button>
           </div>
         )}
         <div className="group" style={{ margin: '12px 16px 0' }}>

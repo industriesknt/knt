@@ -1,0 +1,268 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../state/auth'
+import {
+  ROLE_LABEL, archiveContact, contactLinks, createContact, listContacts, similarContacts, updateContact,
+  type Contact,
+} from '../lib/contacts'
+import { useData } from '../lib/api'
+import { money } from '../lib/format'
+import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, Sheet, TextField } from '../components/ui'
+
+export function Contacts() {
+  const nav = useNavigate()
+  const { profile } = useAuth()
+  const [search, setSearch] = useState('')
+  const contacts = useData(() => listContacts({ search }), [search])
+  const [detail, setDetail] = useState<Contact | null>(null)
+  const [links, setLinks] = useState<{ storage: { id: string; area_name: string | null; rate_cents: number; billed: boolean; active: boolean }[]; vehicles: { id: string; label: string; rego: string | null; area_name: string | null }[]; rentWeeks: { outstanding_cents: number; paid_cents: number; billed_cents: number } | null } | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+  const [notes, setNotes] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [dupes, setDupes] = useState<Contact[]>([])
+  const [confirmArchive, setConfirmArchive] = useState(false)
+
+  const canEdit = profile?.role === 'owner' || profile?.role === 'admin'
+
+  const openContact = async (c: Contact) => {
+    setDetail(c)
+    setEditing(false)
+    setConfirmArchive(false)
+    setErr(null)
+    setName(c.full_name)
+    setPhone(c.phone ?? '')
+    setEmail(c.email ?? '')
+    setNotes(c.notes ?? '')
+    setLinks(null)
+    try {
+      setLinks(await contactLinks(c.id))
+    } catch {
+      setLinks(null)
+    }
+  }
+
+  const startAdd = () => {
+    setName('')
+    setPhone('')
+    setEmail('')
+    setNotes('')
+    setDupes([])
+    setErr(null)
+    setAdding(true)
+  }
+
+  // Before a new contact is made, look for one that already looks like them.
+  const checkDupes = async () => {
+    if (!name.trim()) return
+    try {
+      setDupes((await similarContacts(name, phone, email)).filter((c) => c.full_name.toLowerCase() !== name.trim().toLowerCase() || (phone && c.phone === phone)))
+    } catch {
+      setDupes([])
+    }
+  }
+
+  const saveNew = async () => {
+    setSaving(true)
+    setErr(null)
+    try {
+      const created = await createContact({ full_name: name, phone, email, notes })
+      setAdding(false)
+      await contacts.reload()
+      await openContact(created)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const saveEdit = async () => {
+    if (!detail) return
+    setSaving(true)
+    setErr(null)
+    try {
+      await updateContact(detail.id, {
+        full_name: name.trim(),
+        phone: phone.trim() || null,
+        email: email.trim() || null,
+        notes: notes.trim() || null,
+      })
+      await contacts.reload()
+      setDetail({ ...detail, full_name: name.trim(), phone: phone.trim() || null, email: email.trim() || null, notes: notes.trim() || null })
+      setEditing(false)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const archive = async () => {
+    if (!detail) return
+    setSaving(true)
+    setErr(null)
+    try {
+      await archiveContact(detail.id, !detail.archived)
+      await contacts.reload()
+      setDetail({ ...detail, archived: !detail.archived })
+      setConfirmArchive(false)
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <>
+      <Screen onRefresh={() => void contacts.reload()}>
+        <Nav
+          back={() => nav('/more')}
+          right={canEdit ? <button className="btn ghost" style={{ width: 'auto', minHeight: 34, fontSize: 15 }} onClick={startAdd}>Add</button> : undefined}
+        />
+        <div className="screen-inner">
+          <div className="large-title">Contacts</div>
+          <p className="subtitle">One record per person, with every hat they wear.</p>
+
+          <div className="group" style={{ marginBottom: 12 }}>
+            <TextField label="Search" value={search} onChange={setSearch} placeholder="Name, phone or email" />
+          </div>
+
+          {contacts.loading && !contacts.data && <Loading />}
+          {contacts.error && <div className="form-error">{contacts.error}</div>}
+          <Group>
+            {(contacts.data ?? []).map((c) => (
+              <Row
+                key={c.id}
+                label={c.full_name}
+                sub={
+                  c.roles.length
+                    ? c.roles.map((r) => ROLE_LABEL[r]).join(' · ')
+                    : c.phone || c.email || 'No roles yet'
+                }
+                value={c.archived ? 'Archived' : undefined}
+                onClick={() => void openContact(c)}
+              />
+            ))}
+            {!(contacts.data ?? []).length && !contacts.loading && (
+              <Row
+                label={search ? 'Nobody matches that' : 'No contacts yet'}
+                sub={search ? 'Try part of a name, a phone number or an email' : 'They are created as you add members, storage customers and suppliers'}
+              />
+            )}
+          </Group>
+          {!canEdit && <p className="hint">Only an owner or administrator can change contacts.</p>}
+        </div>
+      </Screen>
+
+      <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail?.full_name} sub={detail?.roles.map((r) => ROLE_LABEL[r]).join(' · ') || undefined}>
+        {detail && !editing && (
+          <>
+            <Group>
+              <Row label="Phone" value={detail.phone ?? '—'} />
+              <Row label="Email" value={detail.email ?? '—'} />
+              {detail.notes && <Row label="Notes" value={detail.notes} />}
+              <Row label="Status" value={detail.archived ? 'Archived' : 'Active'} />
+            </Group>
+
+            <SectionTitle>What they are attached to</SectionTitle>
+            <Group>
+              {links === null && <Row label="Loading" />}
+              {links && links.storage.map((s) => (
+                <Row
+                  key={s.id}
+                  label={s.area_name ?? 'No space'}
+                  sub={s.billed ? `${money(s.rate_cents)} a week` : 'No charge'}
+                  value={s.active ? 'Holding' : 'Ended'}
+                  onClick={() => nav('/workshop/storage')}
+                />
+              ))}
+              {links && links.vehicles.map((v) => (
+                <Row
+                  key={v.id}
+                  label={v.label}
+                  sub={[v.rego, v.area_name].filter(Boolean).join(' · ') || 'No space'}
+                  onClick={() => nav(`/workshop/vehicles/${v.id}`)}
+                />
+              ))}
+              {links?.rentWeeks && (
+                <Row
+                  label="Storage ledger"
+                  sub={`${money(links.rentWeeks.billed_cents)} billed · ${money(links.rentWeeks.paid_cents)} paid`}
+                  value={links.rentWeeks.outstanding_cents > 0 ? money(links.rentWeeks.outstanding_cents) : 'Square'}
+                  onClick={() => nav('/finance/rent')}
+                />
+              )}
+              {links && !links.storage.length && !links.vehicles.length && !links.rentWeeks && (
+                <Row label="Nothing attached yet" sub="Agreements, vehicles and orders appear here as they are added" />
+              )}
+            </Group>
+
+            {canEdit && (
+              <div style={{ padding: '16px 16px 0', display: 'grid', gap: 10 }}>
+                <button className="btn" onClick={() => setEditing(true)}>Edit details</button>
+                {!confirmArchive ? (
+                  <button className="btn" onClick={() => setConfirmArchive(true)}>{detail.archived ? 'Bring back' : 'Archive'}</button>
+                ) : (
+                  <button className="btn danger" disabled={saving} onClick={() => void archive()}>
+                    {saving ? 'Saving…' : detail.archived ? 'Bring this contact back' : 'Archive this contact'}
+                  </button>
+                )}
+                {detail.archived === false && confirmArchive && (
+                  <p className="hint">Archiving hides them from pickers. Their agreements, vehicles and history stay exactly where they are.</p>
+                )}
+              </div>
+            )}
+            {err && <div className="form-error">{err}</div>}
+          </>
+        )}
+
+        {detail && editing && (
+          <>
+            <TextField label="Name" value={name} onChange={setName} />
+            <TextField label="Phone" value={phone} onChange={setPhone} inputMode="numeric" />
+            <TextField label="Email" value={email} onChange={setEmail} type="email" inputMode="email" />
+            <TextField label="Notes" value={notes} onChange={setNotes} />
+            {err && <div className="form-error">{err}</div>}
+            <div style={{ padding: '16px 16px 0', display: 'grid', gap: 10 }}>
+              <button className="btn primary" disabled={saving} onClick={() => void saveEdit()}>{saving ? 'Saving…' : 'Save'}</button>
+              <button className="btn" onClick={() => setEditing(false)}>Cancel</button>
+            </div>
+            <p className="hint" style={{ padding: '10px 16px 0' }}>Changing a name here changes it everywhere, because everything points at this record.</p>
+          </>
+        )}
+      </Sheet>
+
+      <FormSheet open={adding} onClose={() => setAdding(false)} title="Add a contact" sub="Only a name is needed." onSave={saveNew} saving={saving} error={err} saveLabel="Create contact">
+        <TextField label="Name" value={name} onChange={setName} />
+        <TextField label="Phone" value={phone} onChange={(v) => { setPhone(v); setDupes([]) }} inputMode="numeric" />
+        <TextField label="Email" value={email} onChange={(v) => { setEmail(v); setDupes([]) }} type="email" inputMode="email" />
+        <TextField label="Notes" value={notes} onChange={setNotes} />
+        <div style={{ padding: '10px 16px 0' }}>
+          <button className="btn" onClick={() => void checkDupes()} disabled={!name.trim()}>Check for an existing contact</button>
+        </div>
+        {dupes.length > 0 && (
+          <Group>
+            {dupes.map((d) => (
+              <Row
+                key={d.id}
+                label={d.full_name}
+                sub={[d.phone, d.email].filter(Boolean).join(' · ') || 'Already in contacts'}
+                value="Use this"
+                onClick={() => {
+                  setAdding(false)
+                  void openContact(d)
+                }}
+              />
+            ))}
+          </Group>
+        )}
+      </FormSheet>
+    </>
+  )
+}

@@ -9,12 +9,20 @@ export type BayRow = {
   kind: string
   area_status: string
   sort_order: number
+  agreement_id: string | null
+  customer_id: string | null
+  contact_id: string | null
+  contact_name: string | null
   vehicle_id: string | null
   vehicle_name: string | null
   rego: string | null
   vehicle_status: string | null
   ownership_type: string | null
   vehicle_owner: string | null
+  // 'customer' or 'vehicle' or null. A space is held by one or the other, and
+  // never has to be told both.
+  occupant_kind: 'customer' | 'vehicle' | null
+  occupant_label: string | null
 }
 
 export type Vehicle = {
@@ -139,6 +147,18 @@ export async function restoreStorageBatch(batch: string): Promise<void> {
 // Put an agreement in a space, or clear it. The area's own status follows.
 export async function setStorageSpace(agreementId: string, areaId: string | null): Promise<void> {
   const { error } = await supabase.rpc('knt_storage_set_space', { p_agreement: agreementId, p_area: areaId })
+  if (error) throw new Error(error.message)
+}
+
+// A vehicle can hold a space on its own, with no customer named and no charge
+// raised. The database creates the hold and moves the car in one step.
+export async function setBayVehicle(areaId: string, vehicleId: string): Promise<void> {
+  const { error } = await supabase.rpc('knt_bay_put_vehicle', { p_area: areaId, p_vehicle: vehicleId })
+  if (error) throw new Error(error.message)
+}
+
+export async function clearBay(areaId: string): Promise<void> {
+  const { error } = await supabase.rpc('knt_bay_clear', { p_area: areaId })
   if (error) throw new Error(error.message)
 }
 

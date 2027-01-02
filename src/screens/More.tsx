@@ -33,6 +33,7 @@ export function More() {
 
           <SectionTitle>Business</SectionTitle>
           <Group>
+            <Row label="Contacts" sub="People, customers, suppliers" onClick={() => nav('/more/contacts')} />
             <Row label="Members" onClick={() => nav('/more/members')} />
             <Row label="Tasks" onClick={() => nav('/tasks')} />
             <Row label="Content" onClick={() => nav('/content')} />

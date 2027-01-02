@@ -1,3 +1,12 @@
+## v0.12.0.0 - stage 1: one record per person (contacts)
+
+- Contacts are now the master record for people. A person is created once and can hold several roles at the same time: member, storage customer, vehicle owner, merch customer, supplier, contractor. Nothing is copied between the old tables, they point at the contact instead.
+- The six storage customers and the six storage-ledger people are now one record each, paired by exact name and listed below in the notes. The accounts, suppliers, orders and vehicles all link to contacts as they are used.
+- New Contacts screen under More: search by name, phone or email, open a person to see every role and everything they are attached to (their space, their rate, their vehicles, what they owe), edit their details in one place, and archive instead of deleting. Editing a name changes it everywhere, because everything points at this record.
+- Adding a contact checks for an existing one first and offers it, rather than making a second record of the same person.
+- Bays: a space is now held by a customer or by a vehicle. Either one alone is a complete answer and the app never asks for the other. Tap a space, choose "A customer" or "A vehicle", and the space takes whichever you picked. A vehicle holding a space raises no charge and needs no customer. Taking it out clears the space and the vehicle's location together.
+- The bay board reads one occupancy record per space, so a vehicle can never be a second, disagreeing source of truth for the same bay.
+- Nothing was deleted. Every old table keeps its rows, its ids and its foreign keys, and the storage ledger, receipts and Home are untouched.
 ## v0.11.12.0 - the last two dates that were still written the machine's way
 
 - Settings' "Tracking starts" and a member's "Joined" now read dd/mm/yyyy like every other date in the app, instead of 2027-01-04.
