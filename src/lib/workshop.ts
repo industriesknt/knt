@@ -46,6 +46,7 @@ export type Vehicle = {
 
 export type StorageCustomer = {
   id: string
+  contact_id: string | null
   name: string
   phone: string | null
   email: string | null

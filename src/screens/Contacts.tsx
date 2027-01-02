@@ -8,13 +8,14 @@ import {
 } from '../lib/contacts'
 import { useData } from '../lib/api'
 import { money } from '../lib/format'
-import { FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, Sheet, TextField } from '../components/ui'
+import { FormSheet, Group, Loading, Nav, PeopleFilter, Row, Screen, SectionTitle, Sheet, TextField } from '../components/ui'
 
 export function Contacts() {
   const nav = useNavigate()
   const { profile } = useAuth()
   const [search, setSearch] = useState('')
-  const contacts = useData(() => listContacts({ search }), [search])
+  const [role, setRole] = useState('all')
+  const contacts = useData(() => listContacts({ search, role: role === 'all' ? undefined : (role as ContactRole) }), [search, role])
   const [detail, setDetail] = useState<Contact | null>(null)
   const [links, setLinks] = useState<{ storage: { id: string; area_name: string | null; rate_cents: number; billed: boolean; active: boolean }[]; vehicles: { id: string; label: string; rego: string | null; area_name: string | null }[]; rentWeeks: { outstanding_cents: number; paid_cents: number; billed_cents: number } | null } | null>(null)
   const [editing, setEditing] = useState(false)
@@ -190,8 +191,14 @@ export function Contacts() {
           <div className="large-title">Contacts</div>
           <p className="subtitle">One record per person, with every hat they wear.</p>
 
-          <div className="group" style={{ marginBottom: 12 }}>
-            <TextField label="Search" value={search} onChange={setSearch} placeholder="Name, phone or email" />
+          <div style={{ marginBottom: 12 }}>
+            <PeopleFilter
+              search={search}
+              onSearch={setSearch}
+              role={role}
+              onRole={setRole}
+              roles={CHOSEN_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
+            />
           </div>
 
           {contacts.loading && !contacts.data && <Loading />}

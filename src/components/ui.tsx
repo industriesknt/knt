@@ -364,6 +364,47 @@ export function DateField({
   )
 }
 
+/**
+ * Narrow a list of people to the ones he means: search by name, phone or email,
+ * then tap a role. Used by every place that picks a person, so the filter is the
+ * same everywhere and there is only one of it.
+ */
+export function PeopleFilter({
+  search,
+  onSearch,
+  role,
+  onRole,
+  roles,
+}: {
+  search: string
+  onSearch: (v: string) => void
+  role: string
+  onRole: (v: string) => void
+  roles: { value: string; label: string }[]
+}) {
+  return (
+    <div style={{ padding: '4px 16px 6px' }}>
+      <TextField label="Search" value={search} onChange={onSearch} placeholder="Name, phone or email" />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 8 }}>
+        {[{ value: 'all', label: 'Anyone' }, ...roles].map((r) => {
+          const on = role === r.value
+          return (
+            <button
+              key={r.value}
+              type="button"
+              className={on ? 'btn primary' : 'btn'}
+              style={{ width: 'auto', minHeight: 30, fontSize: 13, padding: '0 12px' }}
+              onClick={() => onRole(r.value)}
+            >
+              {r.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export function SelectField({
   label,
   value,

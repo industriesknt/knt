@@ -1,3 +1,8 @@
+## v0.12.7.0 - find the right person in any picker
+
+- Every place a person is chosen now has the same filter: a search box (name, phone or email) and role chips (Anyone, Customer, Supplier, Sponsor, Member, Contractor).
+- It is on the Contacts list, on the customer list when putting someone in a bay, and on the customer picker when writing a storage agreement.
+- One filter component, used by all of them, so they cannot drift apart.
 ## v0.12.6.0 - say what a contact is when you add them
 
 - Adding or editing a contact now has a "What are they?" row of chips: Customer, Supplier, Sponsor, Member, Contractor. Tick as many as apply, at creation or later.

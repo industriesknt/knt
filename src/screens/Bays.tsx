@@ -4,7 +4,8 @@ import {
   clearBay, listAreas, listBayBoard, listStorage, listStorageCustomers, listVehicles, setAreaStatus, setBayVehicle,
   setStorageSpace, useData, type BayRow,
 } from '../lib/workshop'
-import { Group, Loading, Nav, Row, Screen, SelectField, Sheet, useFold } from '../components/ui'
+import { Group, Loading, Nav, PeopleFilter, Row, Screen, SelectField, Sheet, useFold } from '../components/ui'
+import { listContacts, CHOSEN_ROLES, ROLE_LABEL, type ContactRole } from '../lib/contacts'
 
 export function Bays() {
   const nav = useNavigate()
@@ -22,6 +23,21 @@ export function Bays() {
   // answer, and nobody is asked for the other.
   const [mode, setMode] = useState<'customer' | 'vehicle'>('customer')
   const [saving, setSaving] = useState(false)
+  // Narrow the customer list to who he means, without leaving the sheet.
+  const [search, setSearch] = useState('')
+  const [role, setRole] = useState('all')
+  const contacts = useData(listContacts, [])
+  const rolesOf = (customerId: string) => {
+    const c = (customers.data ?? []).find((x) => x.id === customerId)
+    const contact = (contacts.data ?? []).find((x) => x.id === c?.contact_id)
+    return contact?.roles ?? []
+  }
+  const shownCustomers = (customers.data ?? []).filter((c) => {
+    const s = search.trim().toLowerCase()
+    const matchesText = !s || c.name.toLowerCase().includes(s) || (c.phone ?? '').toLowerCase().includes(s) || (c.email ?? '').toLowerCase().includes(s)
+    const matchesRole = role === 'all' || rolesOf(c.id).includes(role as ContactRole)
+    return matchesText && matchesRole
+  })
   const [err, setErr] = useState<string | null>(null)
 
   // Billing detail for the customer holding a space comes from the storage side,
@@ -190,8 +206,18 @@ export function Bays() {
         </div>
 
         {mode === 'customer' && (
+          <PeopleFilter
+            search={search}
+            onSearch={setSearch}
+            role={role}
+            onRole={setRole}
+            roles={CHOSEN_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
+          />
+        )}
+
+        {mode === 'customer' && (
           <Group>
-            {(customers.data ?? []).map((c) => {
+            {shownCustomers.map((c) => {
               const rows = rowsFor(c.id)
               const here = rows.some((r) => r.area_id === picked?.area_id)
               const elsewhere = rows.find((r) => r.area_id && r.area_id !== picked?.area_id)
@@ -207,7 +233,12 @@ export function Bays() {
                 />
               )
             })}
-            {!(customers.data ?? []).length && <Row label="No customers yet" sub="Add one in Vehicle storage" />}
+            {!shownCustomers.length && (
+              <Row
+                label={(customers.data ?? []).length ? 'Nobody matches that' : 'No customers yet'}
+                sub={(customers.data ?? []).length ? 'Try another name or another role' : 'Add one in Vehicle storage'}
+              />
+            )}
           </Group>
         )}
 

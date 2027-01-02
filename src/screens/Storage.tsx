@@ -8,7 +8,8 @@ import {
 import { listRentPeople } from '../lib/rent'
 import { listAccounts, saveTransaction, todayIso } from '../lib/api'
 import { formatDay, money } from '../lib/format'
-import { DateField, FormSheet, Group, Loading, Nav, Row, Screen, SectionTitle, SelectField, Sheet, SwipeRow, TextField, Tile, UndoBar, useFold } from '../components/ui'
+import { DateField, FormSheet, Group, Loading, Nav, PeopleFilter, Row, Screen, SectionTitle, SelectField, Sheet, SwipeRow, TextField, Tile, UndoBar, useFold } from '../components/ui'
+import { listContacts, CHOSEN_ROLES, ROLE_LABEL, type ContactRole } from '../lib/contacts'
 import { useAuth } from '../state/auth'
 
 export function Storage() {
@@ -20,11 +21,22 @@ export function Storage() {
   const storage = useData(listStorage, [])
   // Who or what holds a space, from the same board the Bays screen reads.
   const board = useData(listBayBoard, [])
+  // Narrow the customer list when writing an agreement, by name or by role.
+  const contacts = useData(listContacts, [])
+  const [custSearch, setCustSearch] = useState('')
+  const [custRole, setCustRole] = useState('all')
   const customers = useData(listStorageCustomers, [])
   const vehicles = useData(listVehicles, [])
   const areas = useData(listAreas, [])
   const accounts = useData(listAccounts, [])
   const rentPeople = useData(listRentPeople, [])
+  const customerChoices = (customers.data ?? []).filter((c) => {
+    const s = custSearch.trim().toLowerCase()
+    const text = !s || c.name.toLowerCase().includes(s) || (c.phone ?? '').toLowerCase().includes(s) || (c.email ?? '').toLowerCase().includes(s)
+    const contact = (contacts.data ?? []).find((k) => k.id === c.contact_id)
+    const byRole = custRole === 'all' || (contact?.roles ?? []).includes(custRole as ContactRole)
+    return text && byRole
+  })
 
   const [openCustomer, setOpenCustomer] = useState(false)
   const [openAgreement, setOpenAgreement] = useState(false)
@@ -301,7 +313,22 @@ export function Storage() {
       </FormSheet>
 
       <FormSheet open={openAgreement} onClose={() => setOpenAgreement(false)} title="Storage agreement" onSave={addAgreement} saving={busy} error={err}>
-        <SelectField label="Customer" value={customerId} onChange={setCustomerId} options={[{ value: '', label: 'Choose customer' }, ...(customers.data ?? []).map((c) => ({ value: c.id, label: c.name }))]} />
+        <PeopleFilter
+          search={custSearch}
+          onSearch={setCustSearch}
+          role={custRole}
+          onRole={setCustRole}
+          roles={CHOSEN_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
+        />
+        <SelectField
+          label="Customer"
+          value={customerId}
+          onChange={setCustomerId}
+          options={[
+            { value: '', label: customerChoices.length ? 'Choose customer' : 'Nobody matches that' },
+            ...customerChoices.map((c) => ({ value: c.id, label: c.name })),
+          ]}
+        />
         <SelectField label="Vehicle" value={vehicleId} onChange={setVehicleId} options={[{ value: '', label: 'No vehicle yet' }, ...(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.nickname || [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle' }))]} />
         <SelectField label="Where" value={areaId} onChange={setAreaId} options={[
             { value: '', label: 'No space yet' },
