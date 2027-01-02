@@ -52,7 +52,9 @@ alter table public.vehicles add column if not exists owner_contact_id uuid refer
 -- One contact per row of each of these tables, and one row per contact: a
 -- person cannot be two storage customers or two members.
 create unique index if not exists profiles_contact_key on public.profiles (contact_id) where contact_id is not null;
-create unique index if not exists storage_customers_contact_key on public.storage_customers (contact_id) where contact_id is not null;
+-- A deleted customer row is history: it may point at the same contact as the
+-- live row that replaced it, so only live rows are held to one per contact.
+create unique index if not exists storage_customers_contact_key on public.storage_customers (contact_id) where contact_id is not null and deleted_at is null;
 create unique index if not exists rent_people_contact_key on public.rent_people (contact_id) where contact_id is not null;
 create unique index if not exists suppliers_contact_key on public.suppliers (contact_id) where contact_id is not null;
 
