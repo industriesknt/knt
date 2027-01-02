@@ -81,7 +81,7 @@ export function Home() {
           <Tile label="Expected this week" value={money(rentExpected)} note="Storage due" onClick={() => nav('/finance/rent')} />
         </div>
 
-        {rentRows.length > 0 && (
+        {(rentPeople.data ?? []).length > 0 && (
           <>
             <SectionTitle>Storage this week</SectionTitle>
             <Group>
@@ -96,6 +96,9 @@ export function Home() {
                   onClick={() => nav(`/finance/rent/person/${o.person_id}`)}
                 />
               ))}
+              {rentRows.length === 0 && (
+                <Row label="Nothing billed this week" sub="Weeks run Monday to Sunday" />
+              )}
             </Group>
           </>
         )}
