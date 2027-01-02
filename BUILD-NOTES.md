@@ -1,3 +1,22 @@
+## v0.12.8.2 - the buyer list shows everyone who matches
+
+- The buyer list on a new order shows the first eight matches instead of six, so a short contacts list shows everyone, and says so when there are more to narrow down.
+
+## v0.12.8.1 - the person's record shows what they bought
+
+- A contact's record now lists their merch orders under what they are attached to: date, status and what they paid. Tapping one goes to Orders.
+- The empty line there says agreements, vehicles and orders appear as they are added, and now that is true of orders.
+
+## v0.12.8.0 - a merch buyer is its own kind of person
+
+- The buyer on a new order is now a person the app knows: search the ones already on the books, or type a new name and the order saves them.
+- A buyer made by an order is a Merch customer, with that label only. Customer stays his to give, and an order never gives it.
+- When the buyer already exists (say a storage customer buying a shirt), the order attaches to that one record and adds the Merch customer label. Their other roles are untouched, so one person stays one person.
+- The Contacts filter gains a Merch customer chip, so the people who bought a shirt can be found as their own kind. Filtering by Customer still shows business customers only.
+- Bay and storage agreement pickers still list people who hold a storage customer record, so a merch buyer never appears there.
+- Searching with the Merch customer chip on finds a buyer by name, phone or email, the same search the rest of Contacts uses.
+- An order opens the buyer it was sold to: the order's sheet has a Buyer row that goes straight to that person's record.
+
 ## v0.12.7.0 - find the right person in any picker
 
 - Every place a person is chosen now has the same filter: a search box (name, phone or email) and role chips (Anyone, Customer, Supplier, Sponsor, Member, Contractor).
