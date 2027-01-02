@@ -1,3 +1,8 @@
+## v0.11.11.0 - the week's storage list sits on the home page
+
+- Home now carries the same this-week list the rent screen has: every customer in the week, their rate and what they have paid, what is still owing, and their status chip in the same colour the rent screen uses - green paid, amber part paid or due, red overdue. Tapping a name opens that person's ledger.
+- The list is the rent screen's own data, read the same way, so the two screens can never disagree.
+- The week's storage rows are brought up to date when Home opens, so a week that has not been opened on the rent screen yet still shows everyone it should.
 ## v0.11.10.0 - every date reads dd/mm/yyyy, whatever the phone is set to
 
 - Date fields now show the date the way he writes it - 13/12/2026 - on every screen, in every language setting. The phone's own calendar still opens on a tap and still does the picking; it just no longer decides how the date is written on the field. An empty date shows dd/mm/yyyy in grey instead of a blank box.

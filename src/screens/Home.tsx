@@ -4,7 +4,7 @@ import { listAccounts, listPurchases, listRecurring, listSavings, listTransactio
 import { addDays, money } from '../lib/finance'
 import { Group, Nav, Row, Screen, SectionTitle, Tile } from '../components/ui'
 import { formatDay } from '../lib/format'
-import { listObligations, listRentPeople } from '../lib/rent'
+import { listObligations, listRentPeople, statusLabel, statusTone, syncRent } from '../lib/rent'
 import { listApprovals } from '../lib/tasks'
 import { listProductRows } from '../lib/merch'
 import { listBookings } from '../lib/jobs'
@@ -20,7 +20,13 @@ export function Home() {
   const week = mondayOfWeek()
   const txns = useData(() => listTransactions({ from: week, to: addDays(week, 6) }), [week])
   const rentPeople = useData(listRentPeople, [])
-  const rentWeek = useData(() => listObligations({ week }), [week])
+  // The week's rows are created by rent_sync. Home asks for them the same way the
+  // rent screen does, so the list is never empty just because that screen has not
+  // been opened yet this week.
+  const rentWeek = useData(async () => {
+    await syncRent()
+    return listObligations({ week })
+  }, [week])
   const approvals = useData(listApprovals, [])
   const products = useData(listProductRows, [])
   const bookings = useData(listBookings, [])
@@ -38,6 +44,8 @@ export function Home() {
   const dueSoon = (bills.data ?? []).filter((b) => b.active && b.next_due_on <= addDays(week, 14))
   const rentOutstanding = (rentPeople.data ?? []).reduce((s, p) => s + Math.max(0, Number(p.outstanding_cents)), 0)
   const rentExpected = (rentWeek.data ?? []).reduce((s, o) => s + Number(o.amount_due_cents), 0)
+  const rentRows = rentWeek.data ?? []
+  const rentName = (id: string) => (rentPeople.data ?? []).find((p) => p.person_id === id)?.full_name ?? 'Person'
   const lowStock = (products.data ?? []).filter((p) => p.variant_count > 0 && p.available <= 0).length
   const todayIso = new Date().toISOString().slice(0, 10)
   const bookingsToday = (bookings.data ?? []).filter((b) => b.status === 'confirmed' && b.starts_at.slice(0, 10) === todayIso).length
@@ -72,6 +80,25 @@ export function Home() {
           <Tile label="Storage outstanding" value={money(rentOutstanding)} note="All members" onClick={() => nav('/finance/rent')} />
           <Tile label="Expected this week" value={money(rentExpected)} note="Storage due" onClick={() => nav('/finance/rent')} />
         </div>
+
+        {rentRows.length > 0 && (
+          <>
+            <SectionTitle>Storage this week</SectionTitle>
+            <Group>
+              {rentRows.map((o) => (
+                <Row
+                  key={o.id}
+                  label={rentName(o.person_id)}
+                  sub={`${money(Number(o.rate_cents))} rate · ${money(Number(o.paid_cents))} paid`}
+                  value={Number(o.remaining_cents) > 0 ? money(Number(o.remaining_cents)) : '—'}
+                  tag={statusLabel(o.status)}
+                  tone={statusTone(o.status)}
+                  onClick={() => nav(`/finance/rent/person/${o.person_id}`)}
+                />
+              ))}
+            </Group>
+          </>
+        )}
 
         {weekRows.length > 0 && (
           <>
