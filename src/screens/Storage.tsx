@@ -368,7 +368,7 @@ export function Storage() {
           { title: 'Shed' as const, list: shedSpaces },
           { title: 'Outside' as const, list: outsideSpaces },
         ].filter((g) => g.list.length).map((group) => {
-          const open = openGroup === group.title
+          const isOpen = openGroup === group.title
           const free = group.list.filter((a) => !occupantOf(a.id) && a.status !== 'occupied').length
           return (
           <div key={group.title}>
@@ -376,11 +376,11 @@ export function Storage() {
               <Row
                 label={group.title}
                 sub={`${group.list.length} spaces · ${free} free`}
-                value={open ? 'Hide' : 'Show'}
-                onClick={() => setOpenGroup(open ? null : group.title)}
+                value={isOpen ? 'Showing' : 'Show'}
+                onClick={() => setOpenGroup(group.title)}
               />
             </Group>
-            {open && (
+            {isOpen && (
             <Group>
               {group.list.map((a) => {
                 const taken = occupantOf(a.id)

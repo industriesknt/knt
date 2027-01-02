@@ -1,7 +1,7 @@
 ## v0.11.6.0 - the space sections fold away
 
-- Shed and Outside are folded shut until he taps one. Each section shows how many spaces it holds and how many are free, so the screen opens as two lines instead of a list of ten bays.
-- The same on the Bays screen: Shed, Outside and Workshop start closed and open on a tap.
+- Shed and Outside are folded shut until he taps one, and only one is open at a time: tapping Shed shows the bays, tapping Outside swaps to the outside spots. Each section shows how many spaces it holds and how many are free, so the screen opens as two lines instead of a list of ten bays.
+- The same on the Bays screen, with its Workshop section folded too.
 ## v0.11.5.0 - spaces are grouped into the shed and outside
 
 - Every place a space is listed now has two sections: Shed (Bays 1-6) and Outside (Outside 1-4). The space picker, the "where" choice when creating an agreement, and the Bays screen all group them that way, and the Bays screen keeps its workshop furniture in its own section.

@@ -56,7 +56,7 @@ export function Bays() {
             { title: 'Outside' as const, list: (board.data ?? []).filter((b) => b.kind === 'outside') },
             { title: 'Workshop' as const, list: (board.data ?? []).filter((b) => b.kind !== 'bay' && b.kind !== 'outside') },
           ].filter((g) => g.list.length).map((group) => {
-            const open = openGroup === group.title
+            const isOpen = openGroup === group.title
             const free = group.list.filter((b) => !b.vehicle_id && b.area_status !== 'occupied').length
             return (
             <div key={group.title}>
@@ -64,11 +64,11 @@ export function Bays() {
                 <Row
                   label={group.title}
                   sub={`${group.list.length} spaces · ${free} free`}
-                  value={open ? 'Hide' : 'Show'}
-                  onClick={() => setOpenGroup(open ? null : group.title)}
+                  value={isOpen ? 'Showing' : 'Show'}
+                  onClick={() => setOpenGroup(group.title)}
                 />
               </Group>
-              {open && (
+              {isOpen && (
                 <Group>
                   {group.list.map((b) => (
                     <Row
